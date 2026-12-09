@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LORD CHESS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#262522;color:white;font-family:Arial,sans-serif}
+main{max-width:520px;margin:auto;padding:14px}
+h1{text-align:center;margin:12px 0;color:#a3c875}
+.subtitle{text-align:center;color:#aaa;font-size:13px}
+button,input{font:inherit;border:0;border-radius:7px;padding:13px}
+button{background:#81b64c;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45}
+input{background:#393835;color:white;width:100%;margin:8px 0}
+.actions{display:flex;gap:8px;margin:10px 0}
+.actions button{flex:1}
+.secondary{background:#454440}
+.player{display:flex;align-items:center;justify-content:space-between;padding:12px 0;font-weight:bold}
+#board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;overflow:hidden;border-radius:4px}
+.square{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;font-size:clamp(25px,10vw,56px);cursor:pointer;user-select:none;touch-action:manipulation}
+.light{background:#eeeed2}
+.dark{background:#769656}
+.white{color:#fff;text-shadow:0 1px 2px #000,-1px 0 #222,1px 0 #222}
+.black{color:#171717;text-shadow:0 1px 1px #777}
+.selected{box-shadow:inset 0 0 0 5px #f4d03f}
+.last{background:#baca44}
+.target:after{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:#0005}
+.coord{position:absolute;font-size:10px;color:#333;left:3px;top:2px}
+#status{text-align:center;background:#393835;padding:12px;border-radius:6px;margin:12px 0}
+#history{font-size:13px;color:#ccc;line-height:1.8;overflow:auto;max-height:110px}
+.clock{background:#111;padding:8px 14px;border-radius:5px;font-size:21px;font-variant-numeric:tabular-nums}
+#promotion{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:5}
+#promotion div{background:#333;padding:20px;border-radius:10px;text-align:center}
+#promotion button{font-size:30px;margin:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>♞ LORD CHESS</h1>
+<p class="subtitle">Xadrez online entre amigos</p>
+
+<section id="lobby">
+<button id="create" style="width:100%" disabled>Criar partida online</button>
+<input id="code" placeholder="Código da partida">
+<button id="join" class="secondary" style="width:100%" disabled>Entrar na partida</button>
+</section>
+
+<div id="invite" hidden>
+<input id="link" readonly>
+<button id="share" style="width:100%">Compartilhar convite</button>
+</div>
+
+<div class="player">
+<span id="opponent">♚ Adversário</span>
+<span class="clock" id="clockTop">10:00</span>
+</div>
+
+<div id="board"></div>
+
+<div class="player">
+<span id="me">♔ Você</span>
+<span class="clock" id="clockBottom">10:00</span>
+</div>
+
+<div id="status">Conectando ao servidor...</div>
+
+<div class="actions">
+<button id="draw" class="secondary" disabled>Empate</button>
+<button id="resign" class="secondary" disabled>Desistir</button>
+<button id="home" class="secondary">Nova sala</button>
+</div>
+
+<div id="history"></div>
+</main>
+
+<div id="promotion">
+<div>
+<p>Promover peão</p>
+<button data-piece="q">♕</button>
+<button data-piece="r">♖</button>
+<button data-piece="b">♗</button>
+<button data-piece="n">♘</button>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getDatabase, ref, set, get, onValue, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
+
+const config = {
+apiKey:"AIzaSyBjDsHyxkT5qr3-BhxSTlnIfzcN1z5z-To",
+authDomain:"lord-chess.firebaseapp.com",
+databaseURL:"https://lord-chess-default-rtdb.firebaseio.com",
+projectId:"lord-chess",
+storageBucket:"lord-chess.firebasestorage.app",
+messagingSenderId:"670538033938",
+appId:"1:670538033938:web:18f871391053fdc2d961cb"
+};
+
+const app=initializeApp(config);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const $=id=>document.getElementById(id);
+let game=new Chess();
+let uid="",room="",color="w",state=null;
+let selected=null,targets=[],pending=null;
+let unsubscribe=null,busy=false,offset=0;
+let lastMove=null;
+
+const pieces={
+wp:"♟︎",wr:"♜",wn:"♞",wb:"♝",wq:"♛",wk:"♚",
+bp:"♟︎",br:"♜",bn:"♞",bb:"♝",bq:"♛",bk:"♚"
+};
+
+function message(t){$("status").textContent=t}
+function now(){return Date.now()+offset}
+function roomRef(){return ref(db,"rooms/"+room)}
+function movesOf(s){return Array.isArray(s.moves)?s.moves:Object.values(s.moves||{})}
+
+function loadGame(s){
+const g=new Chess();
+for(const m of movesOf(s))g.move(m);
+return g;
+}
+
+function drawBoard(){
+const board=$("board");
+board.innerHTML="";
+const files=color==="w"?"abcdefgh":"hgfedcba";
+for(let r=0;r<8;r++){
+const rank=color==="w"?8-r:r+1;
+for(let c=0;c<8;c++){
+const square=files[c]+rank;
+const p=game.get(square);
+const el=document.createElement("div");
+el.className="square "+((r+c)%2?"dark":"light");
+if(lastMove&&(lastMove.from===square||lastMove.to===square))el.classList.add("last");
+if(selected===square)el.classList.add("selected");
+if(targets.includes(square))el.classList.add("target");
+if(p){
+const span=document.createElement("span");
+span.className=p.color==="w"?"white":"black";
+span.textContent=pieces[p.color+p.type];
+el.appendChild(span);
+}
+if(c===0||r===7){
+const label=document.createElement("small");
+label.className="coord";
+label.textContent=(c===0?rank:"")+(r===7?files[c]:"");
+el.appendChild(label);
+}
+el.onclick=()=>selectSquare(square);
+board.appendChild(el);
+}}
+$("history").textContent=game.history().map((m,i)=>(i%2===0?(Math.floor(i/2)+1)+". ":"")+m).join(" ");
+}
+
+function canPlay(){
+return state&&state.black&&!state.result&&!game.isGameOver()&&game.turn()===color&&!busy;
+}
+
+function selectSquare(square){
+if(!canPlay())return;
+const p=game.get(square);
+if(selected&&targets.includes(square)){
+const from=selected;
+const choices=game.moves({square:from,verbose:true}).filter(m=>m.to===square);
+if(choices.some(m=>m.promotion)){
+pending={from,to:square};
+$("promotion").style.display="flex";
+}else sendMove({from,to:square});
+return;
+}
+selected=p&&p.color===color?square:null;
+targets=selected?game.moves({square:selected,verbose:true}).map(m=>m.to):[];
+drawBoard();
+}
+
+function clockValues(s,g){
+let w=s.whiteTime??600000;
+let b=s.blackTime??600000;
+if(s.black&&s.started&&!s.result&&!g.isGameOver()){
+const elapsed=Math.max(0,now()-s.started);
+if(g.turn()==="w")w-=elapsed;
+else b-=elapsed;
+}
+return {w:Math.max(0,w),b:Math.max(0,b)};
+}
+
+function formatTime(ms){
+const n=Math.ceil(ms/1000);
+return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
+}
+
+function updateClocks(){
+if(!state)return;
+const t=clockValues(state,game);
+$("clockTop").textContent=formatTime(t[color==="w"?"b":"w"]);
+$("clockBottom").textContent=formatTime(t[color]);
+if(state.black&&!state.result&&!game.isGameOver()&&t[game.turn()]<=0&&!busy){
+finishTimeout();
+}
+}
+
+async function finishTimeout(){
+if(busy)return;
+busy=true;
+try{
+await runTransaction(roomRef(),s=>{
+if(!s||s.result||!s.black)return;
+const g=loadGame(s),t=clockValues(s,g);
+if(g.isGameOver()||t[g.turn()]>0)return;
+return {...s,whiteTime:t.w,blackTime:t.b,result:g.turn()==="w"?"Pretas venceram por tempo":"Brancas venceram por tempo"};
+});
+}catch(e){message(e.message)}
+finally{busy=false}
+}
+
+async function sendMove(move){
+if(!canPlay())return;
+busy=true;
+try{
+const count=movesOf(state).length;
+await runTransaction(roomRef(),s=>{
+if(!s||s.result||!s.black||movesOf(s).length!==count)return;
+const g=loadGame(s);
+if(g.turn()!==color||g.isGameOver())return;
+const t=clockValues(s,g);
+if(t[color]<=0)return;
+let m;
+try{m=g.move(move)}catch{return}
+const moves=[...movesOf(s),{from:m.from,to:m.to,...(m.promotion?{promotion:m.promotion}:{})}];
+let result="";
+if(g.isCheckmate())result=color==="w"?"Brancas venceram por xeque-mate":"Pretas venceram por xeque-mate";
+else if(g.isDraw())result="Partida empatada";
+return {...s,moves,whiteTime:t.w,blackTime:t.b,started:serverTimestamp(),drawOffer:"",result};
+});
+}catch(e){message("Erro na jogada: "+e.message)}
+finally{busy=false;selected=null;targets=[];drawBoard()}
+}
+
+function watchRoom(id){
+if(unsubscribe)unsubscribe();
+room=id;
+$("lobby").hidden=true;
+unsubscribe=onValue(roomRef(),snap=>{
+state=snap.val();
+if(!state){message("Sala não encontrada.");return}
+color=state.white===uid?"w":"b";
+if(state.white!==uid&&state.black!==uid){
+message("Você não participa desta sala.");return;
+}
+try{game=loadGame(state)}catch{message("Partida inválida.");return}
+lastMove=movesOf(state).at(-1)||null;
+selected=null;targets=[];
+$("me").textContent=color==="w"?"♔ Você · Brancas":"♚ Você · Pretas";
+$("opponent").textContent=color==="w"?"♚ Adversário":"♔ Adversário";
+$("invite").hidden=!!state.black;
+$("link").value=location.origin+location.pathname+"?room="+room;
+$("draw").disabled=!state.black||!!state.result||game.isGameOver();
+$("resign").disabled=$("draw").disabled;
+$("draw").textContent=state.drawOffer&&state.drawOffer!==uid?"Aceitar empate":"Empate";
+message(state.result||(game.isCheckmate()?"Xeque-mate!":game.isDraw()?"Empate":!state.black?"Aguardando seu amigo...":state.drawOffer&&state.drawOffer!==uid?"Seu amigo ofereceu empate":(game.turn()===color?"Sua vez":"Vez do adversário")+(game.isCheck()?" · Xeque!":"")));
+drawBoard();updateClocks();
+},e=>message("Erro de acesso: "+e.message));
+}
+
+$("create").onclick=async()=>{
+try{
+const id=crypto.randomUUID().replaceAll("-","");
+await set(ref(db,"rooms/"+id),{
+white:uid,whiteTime:600000,blackTime:600000,created:serverTimestamp()
+});
+watchRoom(id);
+}catch(e){message(e.message)}
+};
+
+async function joinRoom(id){
+id=id.trim();
+if(!/^[a-f0-9]{32}$/.test(id)){message("Código de sala inválido.");return}
+try{
+const path=ref(db,"rooms/"+id);
+const snap=await get(path);
+const s=snap.val();
+if(!s){message("Sala não encontrada.");return}
+if(s.white!==uid&&s.black!==uid){
+if(s.black){message("Sala cheia.");return}
+const joined=await runTransaction(ref(db,"rooms/"+id+"/black"),old=>old?undefined:uid);
+if(!joined.committed){message("Sala ocupada.");return}
+}
+watchRoom(id);
+const current=(await get(path)).val();
+if(current.black&&!current.started){
+await runTransaction(path,v=>v&&v.black&&!v.started?{...v,started:serverTimestamp()}:undefined);
+}
+}catch(e){message("Não foi possível entrar: "+e.message)}
+}
+
+$("join").onclick=()=>joinRoom($("code").value);
+$("share").onclick=async()=>{
+const url=$("link").value;
+try{
+if(navigator.share)await navigator.share({title:"LORD CHESS",text:"Vamos jogar xadrez!",url});
+else{await navigator.clipboard.writeText(url);message("Convite copiado!")}
+}catch{ $("link").select(); }
+};
+
+$("resign").onclick=async()=>{
+if(!confirm("Deseja desistir?"))return;
+try{
+await runTransaction(roomRef(),s=>s&&!s.result&&!loadGame(s).isGameOver()?{...s,result:color==="w"?"Pretas venceram por desistência":"Brancas venceram por desistência"}:undefined);
+}catch(e){message(e.message)}
+};
+
+$("draw").onclick=async()=>{
+try{
+await runTransaction(roomRef(),s=>{
+if(!s||s.result||!s.black||loadGame(s).isGameOver())return;
+if(s.drawOffer&&s.drawOffer!==uid)return {...s,result:"Empate por acordo"};
+return {...s,drawOffer:uid};
+});
+}catch(e){message(e.message)}
+};
+
+$("home").onclick=()=>{
+location.href=location.origin+location.pathname;
+};
+
+document.querySelectorAll("[data-piece]").forEach(b=>b.onclick=()=>{
+$("promotion").style.display="none";
+if(pending)sendMove({...pending,promotion:b.dataset.piece});
+pending=null;
+});
+
+drawBoard();
+setInterval(updateClocks,250);
+
+try{
+const credential=await signInAnonymously(auth);
+uid=credential.user.uid;
+onValue(ref(db,".info/serverTimeOffset"),s=>offset=s.val()||0);
+$("create").disabled=false;
+$("join").disabled=false;
+message("Conectado! Crie uma partida.");
+const id=new URLSearchParams(location.search).get("room");
+if(id)await joinRoom(id);
+}catch(e){message("Erro de conexão: "+e.message)}
+</script>
+</body>
+</html>
