@@ -154,7 +154,7 @@ const MODEL_FILES = {
   scubby: { file: 'scubby.glb.b64.txt', bytes: 2189724 },
   foxy: { file: 'foxy.glb.b64.txt', bytes: 1736168 },
 };
-const ASSET_VERSION = '20261218-4';
+const ASSET_VERSION = '20261218-6';
 function modelUrl(base, key) {
   const file = MODEL_FILES[key]?.file || key + '.glb';
   return base + file + (file.endsWith('.b64.txt') ? '?v=' + ASSET_VERSION : '');
@@ -1601,7 +1601,9 @@ export async function createScene3D(container, options = {}) {
      o emote, evita o tranco de a câmera recuar a cada 👍. */
   function raisedPawPoint(seat) {
     const actor = actors[seat];
-    const point = actor ? actor.local(-0.30, 1.22, 0.46) : seatLocal(seat, -0.30, 1.22, 0.46);
+    // longe da câmera e sobre a borda do tabuleiro: perto, a pata virava
+    // um borrão gigante e torto ocupando metade da tela de quem mandou
+    const point = actor ? actor.local(-0.20, 1.18, 0.60) : seatLocal(seat, -0.20, 1.18, 0.60);
     if (seat !== 'player') return point;
     const n = point.clone().project(camera);
     const edge = point.clone().add(V3(0.10, 0, 0)).project(camera);
@@ -1654,16 +1656,16 @@ export async function createScene3D(container, options = {}) {
     const enter = clamp(age / 280, 0, 1);
     const leave = clamp((dur - age) / 340, 0, 1);
     // diâmetro em pixels do palco: grande no celular, sem virar cartaz no monitor
-    const d = clamp(Math.min(viewW, viewH) * 0.24, 80, 128);
+    const d = clamp(Math.min(viewW, viewH) * 0.11, 40, 56);
     /* A posição sai da ponta do gesto projetada na câmera de agora, então o
        medalhão flutua logo acima da pata levantada; sem modelo ou na câmera
        elevada a mesma geometria da cadeira dá o lugar, e o clamp garante o
        medalhão inteiro dentro do palco em qualquer aspecto. */
-    const tip = raisedPawPoint('player').add(V3(0, 0.19, 0)).project(camera);
-    const margin = 8;
-    const cx = clamp((tip.x + 1) / 2 * viewW, d / 2 + margin, Math.max(viewW - d / 2 - margin, d / 2 + margin));
-    const cy = clamp((1 - tip.y) / 2 * viewH - d / 2 - 6,
-      d / 2 + margin, Math.max(viewH - d / 2 - margin, d / 2 + margin));
+    // apoio discreto no canto, nunca sobre a pata: o gesto se lê na mão.
+    // Só aparece de verdade quando não há modelo para fazer o gesto.
+    const margin = 10;
+    const cx = viewW - d / 2 - margin;
+    const cy = d / 2 + margin;
     // entra com um pulinho e leve inclinação, flutua, e sai subindo e encolhendo
     const scale = (0.32 + 0.68 * easeOutBack(enter)) * (0.84 + 0.16 * smooth(leave));
     const rise = (1 - easeOut(enter)) * 26 - (1 - smooth(leave)) * 16
@@ -1672,7 +1674,7 @@ export async function createScene3D(container, options = {}) {
     playerEmoteEl.style.width = d + 'px';
     playerEmoteEl.style.height = d + 'px';
     playerEmoteEl.style.transform = `translate(${cx - d / 2}px, ${cy - d / 2 + rise}px) rotate(${tilt}deg) scale(${scale})`;
-    playerEmoteEl.style.opacity = String(clamp(age / 90, 0, 1) * smooth(clamp((dur - age) / 300, 0, 1)));
+    playerEmoteEl.style.opacity = String((actors.player ? 0 : 0.92) * clamp(age / 90, 0, 1) * smooth(clamp((dur - age) / 300, 0, 1)));
     playerEmoteEl.style.visibility = 'visible';
     playerEmoteEmoji.style.fontSize = Math.round(d * 0.58) + 'px';
     // o emoji acompanha a piada: o dedo do meio balança, a joia pula, o negativo afunda
@@ -1697,12 +1699,12 @@ export async function createScene3D(container, options = {}) {
     if (!sprite) return;
     const f = emote.age / emote.dur;
     const env = smooth(clamp(f / 0.22, 0, 1)) * smooth(clamp((1 - f) / 0.25, 0, 1));
-    sprite.position.copy(seatLocal(seat, -0.40, 1.52, 0.46));
+    sprite.position.copy(seatLocal(seat, -0.46, 1.58, 0.46));
     sprite.position.y += Math.sin(clamp(f, 0, 1) * Math.PI) * 0.05;
-    const scale = 0.34 * (0.55 + 0.45 * env);
+    const scale = 0.16 * (0.55 + 0.45 * env);
     sprite.scale.set(scale, scale, 1);
-    sprite.material.opacity = clamp(env * 1.6, 0, 1);
-    sprite.visible = true;
+    sprite.material.opacity = actors[seat] ? 0 : clamp(env * 1.6, 0, 1);
+    sprite.visible = !actors[seat];
   }
   /* Chamado de dentro do frame(), logo antes de a cena desenhar: é este o
      quadro pintado que faz o relógio do emote andar. */
@@ -1774,7 +1776,7 @@ export async function createScene3D(container, options = {}) {
   function paintLoading() {
     // reconciliação: ator sentado nunca convive com pílula do próprio assento
     for (const [seat] of [...loadingJobs]) if (actors[seat]) loadingJobs.delete(seat);
-    if (!loadingJobs.size) { loadingEl.style.opacity = '0'; return; }
+    if (!loadingJobs.size) { loadingEl.style.opacity = '0'; loadingEl.style.visibility = 'hidden'; loadingEl.textContent = ''; return; }
     const job = loadingJobs.values().next().value;
     const st = job.state || {};
     const parts = [];
@@ -1786,7 +1788,7 @@ export async function createScene3D(container, options = {}) {
       else if (st.received) parts.push((st.received / 1048576).toFixed(1).replace('.', ',') + ' MB');
     }
     loadingEl.textContent = job.label + '…' + (parts.length ? ' ' + parts.join(' · ') : '');
-    loadingEl.style.opacity = '1';
+    loadingEl.style.visibility = 'visible'; loadingEl.style.opacity = '1';
   }
 
   /* Watchdog da pílula: independente do loop de render (que pode estar a
@@ -1925,7 +1927,7 @@ export async function createScene3D(container, options = {}) {
       basePos: root.position.clone(),
       focus: V3(0, PIECE_Y, 0), focusGoal: V3(0, PIECE_Y, 0),
       shift: 0, lean: 0, reaction: null, glanceUntil: 0,
-      paws: {}, rest: {}, armLen: {}, phase: seat === 'player' ? 2.1 : 0,
+      paws: {}, rest: {}, armLen: {}, phase: seat === 'player' ? 2.1 : 0, sleeves: {},
     };
     const local = (x, y, z) => root.localToWorld(V3(x, y, z));
     actor.local = local;
@@ -1964,6 +1966,7 @@ export async function createScene3D(container, options = {}) {
       actor.armLen[s] = { l1: S.distanceTo(E), l2: E.distanceTo(W), shoulderRest: S };
       // pata apoiada na mesa, ao lado do tabuleiro — nunca sobre uma casa
       actor.rest[s] = local(sign * cfg.pawX, TABLE_Y + (seat === 'player' ? 0.072 : 0.035), cfg.pawZ);
+      (actor.baseRest ||= {})[s] = actor.rest[s].clone();
       actor.paws[s] = { pos: actor.rest[s].clone(), pitch: 0.10, curl: 0, gesture: null, gestureEnv: 0 };
     }
     return actor;
@@ -2003,23 +2006,71 @@ export async function createScene3D(container, options = {}) {
     const gesture = actor.paws[s].gesture;
     const gestureEnv = actor.paws[s].gestureEnv || 0;
     if (gesture && gestureEnv > 0.01) {
-      /* O rig tem quatro dedos: Digit1 = polegar, Digit2 = indicador,
-         Digit3 = médio, Digit4 = anelar/mínimo. O gesto é a mão de verdade:
-         só o dedo do recado fica esticado e os outros fecham. O emoji é apoio. */
+      /* Orientação completa da mão, seguindo as referências do Henrique:
+         dedo do meio de frente para quem recebe (palma para o oponente,
+         dedo isolado para cima, punho fechado); joia com o punho de frente
+         e o dedão para cima; joia pra baixo é o mesmo punho virado, dedão
+         para baixo. Quem manda vê o dorso legível, quem recebe vê a palma.
+         O quadro da mão sai dos próprios ossos: dedo = palma->médio,
+         lado = indicador->mínimo, normal da palma = lado x dedo. */
+      const byDigit = {};
+      for (const dgt of b.digits) {
+        const m = /Digit(\d)(\d)/.exec(dgt.name);
+        if (m) (byDigit[m[1]] ||= {})[m[2]] = dgt;
+      }
+      const wp = (o) => o.getWorldPosition(V3());
+      // direção do dedo é knuckle->ponta; palma->knuckle é o comprimento
+      // da mão, não a direção dos dedos (confundir os dois torcia tudo)
+      const curFinger = wp(byDigit[3][2]).sub(wp(byDigit[3][1])).normalize();
+      const curSide = wp(byDigit[2][1]).sub(wp(byDigit[4][1])).normalize();
+      const curNormal = V3().crossVectors(curSide, curFinger).normalize();
+      curSide.crossVectors(curFinger, curNormal).normalize();
+      const F = actor.forward, U = V3(0, 1, 0);
+      const want = gesture === 'middle'
+        ? { finger: U.clone().addScaledVector(F, 0.18).normalize(), normal: F.clone() }
+        : gesture === 'thumbUp'
+          ? { finger: U.clone(), normal: F.clone().addScaledVector(actor.right, -0.30).normalize() }
+          : { finger: F.clone(), normal: U.clone().negate() };
+      const wantSide = V3().crossVectors(want.finger, want.normal).normalize();
+      want.normal.crossVectors(wantSide, want.finger).normalize();
+      const qCur = new T.Quaternion().setFromRotationMatrix(
+        new T.Matrix4().makeBasis(curSide, curFinger, curNormal));
+      const qWant = new T.Quaternion().setFromRotationMatrix(
+        new T.Matrix4().makeBasis(wantSide, want.finger, want.normal));
+      const delta = qWant.multiply(qCur.invert());
+      delta.slerp(new T.Quaternion(), 1 - gestureEnv);
+      rotateBoneWorld(b.palm, delta);
+      /* Dedos: só o do recado esticado, os outros fecham de verdade em
+         torno do eixo lateral da mão já orientada (positivo = ponta do
+         dedo em direção à palma). O rig tem quatro dedos: Digit1 polegar,
+         Digit2 indicador, Digit3 médio, Digit4 anelar/mínimo. */
+      const side = wantSide;
       const extended = gesture === 'middle' ? '3' : '1';
       for (const dgt of b.digits) {
         const m = /Digit(\d)(\d)/.exec(dgt.name);
         if (!m) continue;
         const joint = Number(m[2]);
         if (m[1] === extended) {
-          rotateBoneAxis(dgt, actor.right, -0.16 * gestureEnv);
+          rotateBoneAxis(dgt, side, -0.10 * gestureEnv);
         } else {
-          // no negativo a palma vira de cabeça para baixo: o sinal inverte
-          // para os outros dedos fecharem em vez de abrirem para baixo
-          const sign = gesture === 'thumbDown' ? -1 : 1;
-          rotateBoneAxis(dgt, actor.right, sign * gestureEnv * (joint === 1 ? 0.82 : 0.66));
+          const bend = joint === 1 ? 1.05 : joint === 2 ? 0.92 : 0.70;
+          rotateBoneAxis(dgt, side, bend * gestureEnv);
           if (gesture === 'middle' && m[1] === '1' && joint === 1)
-            rotateBoneAxis(dgt, actor.forward, 0.55 * gestureEnv);
+            rotateBoneAxis(dgt, F, -0.45 * gestureEnv);   // polegar atravessa a frente
+        }
+      }
+      // o dedo do recado apontado de verdade: médio para cima, dedão
+      // para cima ou para baixo, sem depender da torção que veio do IK
+      const ext = byDigit[extended];
+      if (ext?.[1] && ext?.[2]) {
+        const aimDir = gesture === 'thumbDown' ? U.clone().negate() : U.clone();
+        aimBoneDir(ext[1], ext[2], aimDir, gestureEnv);
+        if (gesture !== 'middle') {
+          // dedão para fora da silhueta do punho, senão some atrás dos
+          // dedos fechados para quem está do outro lado da mesa
+          const thumbSide = Math.sign(wp(ext[1]).sub(wp(b.palm)).dot(wantSide)) || 1;
+          rotateBoneAxis(ext[1], F, -thumbSide * 0.90 * gestureEnv
+            * (gesture === 'thumbDown' ? -1 : 1));
         }
       }
     } else if (curl > 0.01) {
@@ -2104,6 +2155,19 @@ export async function createScene3D(container, options = {}) {
       }
     }
     if (!emote) { actor.paws.R.gesture = null; actor.paws.R.gestureEnv = 0; }
+    /* Braços acompanham o olhar em primeira pessoa: olhando para baixo,
+       as patas avançam e sobem um pouco junto com a câmera, em vez de o
+       antebraço terminar cortado no meio do quadro. Só a pata em repouso
+       segue; lance e emote têm alvo próprio. */
+    if (actor.seat === 'player' && cameraMode === 'first' && !spectator && actor.baseRest) {
+      const off = V3(look.yaw * 0.05, -look.pitch * 0.04, 0)
+        .addScaledVector(actor.forward, -look.pitch * 0.10 - Math.abs(look.yaw) * 0.02);
+      for (const s of ['L', 'R']) {
+        const next = actor.baseRest[s].clone().add(off);
+        if (actor.paws[s].pos.distanceTo(actor.rest[s]) < 0.012) actor.paws[s].pos.copy(next);
+        actor.rest[s].copy(next);
+      }
+    }
     actor.root.updateMatrixWorld(true);
     solveArm(actor, 'L');
     solveArm(actor, 'R');
@@ -2165,7 +2229,7 @@ export async function createScene3D(container, options = {}) {
       if (key === undefined || gens[seat] !== seatRequests[seat]) continue;
       if (actorKeys[seat] === key && (!key || actors[seat])) continue;
       actorKeys[seat] = key;
-      if (actors[seat]) { scene.remove(actors[seat].root); actors[seat] = null; }
+      if (actors[seat]) { scene.remove(actors[seat].root); Object.values(actors[seat].sleeves || {}).forEach((m) => scene.remove(m)); actors[seat] = null; }
       if (!key) continue;
       const job = {
         label: seat === 'opponent' ? 'Chamando seu adversário' : 'Preparando suas patas',
@@ -2350,11 +2414,11 @@ export async function createScene3D(container, options = {}) {
       if (!look.dragging && Math.hypot(dx, dy) > 10) look.dragging = true;
       if (look.dragging) {
         look.targetYaw = clamp(look.targetYaw + (e.movementX || 0) * 0.0038, -0.85, 0.85);
-        look.targetPitch = clamp(look.targetPitch - (e.movementY || 0) * 0.0032, -0.42, 0.52);
+        look.targetPitch = clamp(look.targetPitch - (e.movementY || 0) * 0.0032, -0.30, 0.52);
         // sem movementX (alguns toques), usa o deslocamento desde o último ponto
         if (!e.movementX && !e.movementY && look.lastXY) {
           look.targetYaw = clamp(look.targetYaw + (e.clientX - look.lastXY[0]) * 0.0038, -0.85, 0.85);
-          look.targetPitch = clamp(look.targetPitch - (e.clientY - look.lastXY[1]) * 0.0032, -0.42, 0.52);
+          look.targetPitch = clamp(look.targetPitch - (e.clientY - look.lastXY[1]) * 0.0032, -0.30, 0.52);
         }
         look.lastXY = [e.clientX, e.clientY];
         look.lastDragAt = now();
@@ -2679,6 +2743,10 @@ export async function createScene3D(container, options = {}) {
       look.pitch += (look.targetPitch - look.pitch) * lk;
       camera.rotateY(-look.yaw);
       camera.rotateX(look.pitch);
+      // olhando para baixo a câmera recua e sobe um pouco: o antebraço
+      // inteiro cabe no quadro e o recorte do braço sai pela borda,
+      // em vez de terminar cortado no meio da tela
+      if (look.pitch < 0) { camera.translateZ(-look.pitch * 0.22); camera.position.y += -look.pitch * 0.05; }
       if (t - look.lastSentAt > 120
         && (Math.abs(look.yaw - look.sentYaw) > 0.012 || Math.abs(look.pitch - look.sentPitch) > 0.012)) {
         look.lastSentAt = t; look.sentYaw = look.yaw; look.sentPitch = look.pitch;
