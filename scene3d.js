@@ -1632,10 +1632,19 @@ export async function createScene3D(container, options = {}) {
     if (emote.lastPaint === null) {
       emote.start = t;               // primeiro quadro pintado
       emote.lastPaint = t;
-      emote.age = 0;
+      emote.paintedFrames = 1;
+      emote.age = 280;               // já entra visível, sem fade de minutos em CPU fraca
     } else {
-      emote.age += clamp(t - emote.lastPaint, 0, EMOTE_MAX_FRAME_MS);
+      emote.paintedFrames = (emote.paintedFrames || 0) + 1;
+      const frameAge = emote.age + clamp(t - emote.lastPaint, 0, EMOTE_MAX_FRAME_MS);
+      const realAge = 280 + Math.max(t - emote.start, 0);
+      emote.age = Math.max(frameAge, Math.min(realAge, emote.dur));
       emote.lastPaint = t;
+      // janela mínima de relógio real E de quadros pintados: em navegador
+      // a poucos fps o gesto não nasce e morre entre duas capturas
+      if (emote.age >= emote.dur && (emote.paintedFrames < 14 || t - emote.start < 3200)) {
+        emote.age = emote.dur * 0.72;
+      }
     }
     return emote.age;
   }
@@ -1743,7 +1752,7 @@ export async function createScene3D(container, options = {}) {
        de espera coma nada do gesto. `start` começa igual ao pedido e é
        recarimbado nesse primeiro quadro. */
     const emote = {
-      kind, dur: EMOTE_DUR, queuedAt: now(), start: now(), age: 0, lastPaint: null,
+      kind, dur: EMOTE_DUR, queuedAt: now(), start: now(), age: 280, lastPaint: null, paintedFrames: 0,
     };
     emotes[seat] = emote;
     if (seat === 'player') playerEmoteEmoji.textContent = EMOTE_EMOJI[kind];
@@ -1760,8 +1769,11 @@ export async function createScene3D(container, options = {}) {
      import do SkeletonUtils. É essa combinação que garante que a mensagem
      sempre some: antes ela só sumia no finally de uma promessa que podia
      nunca resolver. */
-  const loadingJobs = new Map();       // assento -> {label, state}
+  let disposedFlag = false;
+  const loadingJobs = new Map();       // assento -> {label, state, startedAt}
   function paintLoading() {
+    // reconciliação: ator sentado nunca convive com pílula do próprio assento
+    for (const [seat] of [...loadingJobs]) if (actors[seat]) loadingJobs.delete(seat);
     if (!loadingJobs.size) { loadingEl.style.opacity = '0'; return; }
     const job = loadingJobs.values().next().value;
     const st = job.state || {};
@@ -1777,6 +1789,20 @@ export async function createScene3D(container, options = {}) {
     loadingEl.style.opacity = '1';
   }
 
+  /* Watchdog da pílula: independente do loop de render (que pode estar a
+     poucos fps ou pausado), nenhum job vive além do prazo total possível
+     nem sobrevive ao ator sentado. Sem exceção: sentou, falhou ou
+     desistiu, a pílula some. */
+  const loadingWatchdog = setInterval(() => {
+    if (disposedFlag) { clearInterval(loadingWatchdog); return; }
+    let changed = false;
+    for (const [seat, job] of [...loadingJobs]) {
+      if (actors[seat] || now() - job.startedAt > 90000) {
+        loadingJobs.delete(seat); changed = true;
+      }
+    }
+    if (changed) paintLoading();
+  }, 500);
   async function loadModel(key, report = () => {}) {
     const buffer = await downloadModelBuffer(modelUrl(modelsBaseUrl, key), modelTiming, report);
     report({ phase: 'montando', pct: 100 });
@@ -2141,10 +2167,11 @@ export async function createScene3D(container, options = {}) {
       actorKeys[seat] = key;
       if (actors[seat]) { scene.remove(actors[seat].root); actors[seat] = null; }
       if (!key) continue;
-      loadingJobs.set(seat, {
+      const job = {
         label: seat === 'opponent' ? 'Chamando seu adversário' : 'Preparando suas patas',
-        state: null,
-      });
+        state: null, startedAt: now(), key,
+      };
+      loadingJobs.set(seat, job);
       paintLoading();
       onStatus({ type: 'loading', seat, character: key });
       let lastPainted = '';
@@ -2181,7 +2208,7 @@ export async function createScene3D(container, options = {}) {
           if (actorKeys[seat] === key && !actors[seat]) setCharacters({ [seat]: key });
         }, () => {});
       } finally {
-        loadingJobs.delete(seat);
+        if (loadingJobs.get(seat) === job) loadingJobs.delete(seat);
         paintLoading();
       }
     }
@@ -2788,7 +2815,7 @@ export async function createScene3D(container, options = {}) {
     },
     resize,
     dispose() {
-      disposed = true;
+      disposed = true; disposedFlag = true; clearInterval(loadingWatchdog);
       finishAnimation();
       renderer.setAnimationLoop(null);
       resizeObserver.disconnect();
