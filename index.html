@@ -6,6 +6,7 @@ header{flex-wrap:nowrap;gap:2px;padding:8px;min-height:56px}header h1{min-width:
 #toast46{position:fixed;top:64px;left:50%;transform:translateX(-50%);width:min(94vw,440px);z-index:1000;background:#36342f;color:#fff;border:1px solid #777;border-radius:12px;padding:14px;box-shadow:0 8px 30px #0008;animation:toastIn .2s ease}#toast46 .bar{height:3px;background:#91bd61;animation:toastBar 8s linear forwards;margin-top:10px}#toast46 button{margin:4px}html[data-appearance=light] #toast46{background:#fff;color:#222}@keyframes toastBar{to{width:0}}@keyframes toastIn{from{opacity:0;transform:translate(-50%,-12px)}} </style><style>.spectator-settings{margin:18px 0}.spectator-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}.spectator-toggle-row #spectatorToggle{width:52px;height:30px;min-width:52px;border:0;border-radius:30px;padding:3px;background:#777;display:flex;align-items:center;justify-content:flex-start}.spectator-toggle-row #spectatorToggle[aria-checked=true]{background:#70a83e;justify-content:flex-end}#spectatorToggle span{width:24px;height:24px;border-radius:50%;background:white;box-shadow:0 1px 4px #0004}.spectator-options{display:flex;gap:4px;margin-top:12px}.spectator-options button{flex:1;padding:10px 5px}.spectator-options button[aria-pressed=true]{background:#61983a!important;color:white!important;border-color:#91bd61!important}#spectatorOptions[hidden]{display:none!important}</style><style>
 .playerinfo{flex:1;min-width:0}.playerinfo strong{overflow-wrap:anywhere}.playerinfo .meta{font-size:12px;color:#aaa;display:flex;gap:8px;flex-wrap:wrap}.captured{display:flex;align-items:center;flex-wrap:wrap;min-height:22px}.captured img{width:21px;height:23px;margin-right:-3px}.clock{flex-shrink:0}.movebox{margin:12px;border:1px solid #514e49;border-radius:10px;overflow:hidden;background:#302e2b}.movebox h3{font-size:15px;margin:0;padding:12px;border-bottom:1px solid #514e49}#game #notation{padding:0;max-height:190px;overflow:auto}.moveline{display:grid;grid-template-columns:40px 1fr 1fr;align-items:center;padding:3px 8px}.moveline:nth-child(even){background:#8881}.moveline button{min-height:34px;padding:5px;border:0;background:transparent;text-align:left}.moveline button.current{background:#62983b;color:white}#board{position:relative}.move-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}#cropDialog{width:min(92vw,390px);border:0;border-radius:12px;background:#302e2b;color:white;padding:16px}#cropDialog::backdrop{background:#000a}#cropCanvas{width:100%;aspect-ratio:1;touch-action:none;background:#111}#cropDialog label{display:block;margin-top:8px}html[data-appearance=light] .movebox,html[data-appearance=light] #cropDialog{background:#fff;color:#222}html[data-appearance=light] .playerinfo .meta{color:#555}
 </style><main><header><button id="menuButton" hidden aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><h1>LORD CHESS</h1><button id="headerFriends" hidden aria-label="Amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/></svg><span id="friendBadge" class="counter"></span></button><button id="bell" hidden aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7L22 6"/></svg><span id="bellCount" class="counter"></span></button><button id="adminButton" hidden aria-label="Administração"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22S3 18 3 10V5l9-3 9 3v5c0 8-9 12-9 12Z"/><path d="m9 12 2 2 4-4"/></svg></button><button id="settings" hidden aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button></header><p id="msg" role="status">Conectando…</p><section id="login"><div class="panel authform"><h2>Entre na sua conta</h2><label>E-mail<input id="email" type="email" placeholder="Seu e-mail" autocomplete="email"></label><label>Senha<input id="pass" type="password" placeholder="Sua senha" autocomplete="current-password"></label><button class="primary" id="signin">Entrar</button><button class="wide" id="google">Entrar com Google</button><div class="authlinks"><button id="signup">Criar conta</button><button id="reset">Esqueci a senha</button></div></div></section><section id="register" hidden><div class="panel authform"><button data-auth="login">‹ Voltar</button><h2>Criar conta</h2><label>Nickname<input id="regnick" maxlength="24" autocomplete="nickname"></label><label>E-mail<input id="regemail" type="email" autocomplete="email"></label><label>Senha<input id="regpass" type="password" autocomplete="new-password" minlength="6"></label><label>Confirmar senha<input id="regconfirm" type="password" autocomplete="new-password"></label><button id="registerSubmit" class="primary">Criar minha conta</button></div></section><section id="recover" hidden><div class="panel authform"><button data-auth="login">‹ Voltar</button><h2>Recuperar senha</h2><p>Informe o e-mail cadastrado. Enviaremos um link seguro para escolher uma nova senha.</p><label>E-mail da conta<input id="recoverEmail" type="email" autocomplete="email"></label><button id="recoverSubmit" class="primary">Enviar link de recuperação</button></div></section><section id="preferences" hidden><div class="panel"><h2>Configurações</h2><label>Aparência<select id="appearance"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label><label>Tema do tabuleiro<select id="theme"><option value="green">Verde clássico</option><option value="wood">Madeira</option><option value="blue">Azul</option></select></label><label>Som das partidas<select id="soundSetting"><option value="on">Ligado</option><option value="off">Desligado</option></select></label><label>Indicadores de movimentos<select id="moveStyle"><option value="dots">Pontinhos</option><option value="arrows">Setas verdes</option></select></label><button id="prefProfile" hidden>Editar perfil</button><button id="prefClose" class="wide">Voltar</button></div></section><section id="app" hidden><section id="home"><div class="panel"><div class="row"><img class="avatar" id="myphoto"><div><strong id="myname"></strong><div id="rating"></div><div id="level"></div></div></div><progress id="xp" max="10" value="0"></progress></div><button id="resume" hidden>Retomar partida</button><button class="primary" id="play">♟ Jogar com um amigo</button><div class="panel" id="setup" hidden><button id="listFriends" class="wide">Lista de amigos</button><div id="playFriends" hidden></div><label>Tempo<select id="time"><option>10</option><option>20</option><option>30</option><option>60</option><option value="0">Sem limite</option><option value="custom">Personalizado</option></select></label><input id="custom" type="number" min="1" max="180" value="15" hidden><label>Cor<select id="color"><option value="random">Aleatória</option><option value="w">Brancas</option><option value="b">Pretas</option></select></label><div class="spectator-settings"><div class="spectator-toggle-row"><span>Permitir espectadores</span><button type="button" id="spectatorToggle" role="switch" aria-checked="false" aria-label="Permitir espectadores"><span></span></button></div><div id="spectatorOptions" hidden><div class="spectator-options" role="group" aria-label="Quem pode assistir"><button type="button" id="spectatorFriends" aria-pressed="true">Somente amigos</button><button type="button" id="spectatorAll" aria-pressed="false">Todos</button></div><p class="muted">Outros jogadores poderão assistir à partida em tempo real.</p></div></div><p id="challengeTarget" hidden></p><button id="create" class="primary">Enviar desafio</button><input id="code" placeholder="Código da sala"><button id="join">Entrar na sala</button><button id="watchCode">Assistir à partida</button></div><div class="panel"><h3>Seus dados</h3><div class="stats" id="stats"></div></div></section><section id="friends" hidden><h2>Meus amigos</h2><input id="searchNick" placeholder="Pesquisar nickname"><button id="searchFriend">Pesquisar</button><div id="searchResults"></div><div class="tabs"><button id="tabFriends" class="chosen">Amigos</button><button id="tabRequests">Solicitações <span id="requestBadge" class="request-count" hidden></span></button></div><div id="friendList"></div><div id="requestPane" hidden><h3>Solicitações de amizade</h3><div id="requests"></div><h3>Convites para jogar</h3><div id="invites"></div></div></section><section id="history" hidden><h2>Minhas partidas</h2><div id="games"></div></section><section id="profile" hidden><h2>Meu perfil</h2><img class="avatar" id="preview"><input id="nick" maxlength="24" placeholder="Nickname"><label>Foto de perfil<input id="photo" type="file" accept="image/*"></label><button id="save" class="primary">Salvar perfil</button><p id="account"></p><button id="accountEdit" class="wide">Alterar e-mail e senha</button><div id="accountFields" hidden class="panel"><label>Senha atual<input id="currentPass" type="password" autocomplete="current-password"></label><label>Novo e-mail (opcional)<input id="newEmail" type="email" autocomplete="email"></label><label>Nova senha (opcional)<input id="newPass" type="password" autocomplete="new-password"></label><button id="changeAccount" class="wide">Confirmar alteração</button><button id="accountReset" class="wide">Esqueci a senha</button></div><button id="logout" class="wide">Sair da conta</button><button id="deleteAccount" class="wide danger">Excluir minha conta</button><div id="deleteFields" class="panel" hidden><p>Esta ação exclui seu acesso definitivamente. Registros históricos de partidas poderão permanecer.</p><label>Confirme sua senha<input id="deletePass" type="password" autocomplete="current-password"></label><button id="confirmDelete" class="wide danger">Confirmar exclusão</button><button id="deleteReset" class="wide">Esqueci a senha</button><button id="cancelDelete" class="wide">Cancelar</button></div></section><section id="publicProfile" hidden><button data-page="friends">‹ Amigos</button><div id="publicContent"></div></section><section id="notifications" hidden><h2>Notificações</h2><div id="notificationList"></div></section><section id="admin" hidden><h2>Administração</h2><a href="https://console.firebase.google.com/project/lord-chess/authentication/users" target="_blank" rel="noopener">Gerenciar contas no Firebase</a><div id="adminStats"></div><div class="panel"><h3>Enviar comunicado</h3><select id="recipient"></select><textarea id="announcement" maxlength="1000" placeholder="Mensagem"></textarea><button id="sendAnnouncement">Enviar</button></div><h3>Jogadores</h3><div id="adminUsers"></div><h3>Partidas</h3><div id="adminRooms"></div></section><section id="game" hidden><div class="row"><button id="backhome">‹ Início</button><span id="roomlabel"></span><button id="share">Convidar</button></div><div class="player"><img class="avatar" id="oppimg"><div class="playerinfo"><strong id="oppname"></strong><div class="meta"><span id="opprating"></span><span id="oppping"></span></div><div class="captured" id="oppcaptured"></div></div><span class="clock" id="oppclock"></span></div><div id="board"></div><div id="spectatorPanel" class="panel"><span id="spectatorCount"></span> <button id="flipWatch" hidden>Inverter tabuleiro</button></div><div class="player"><img class="avatar" id="selfimg"><div class="playerinfo"><strong id="selfname"></strong><div class="meta"><span id="selfrating"></span><span id="selfping"></span></div><div class="captured" id="selfcaptured"></div></div><span class="clock" id="selfclock"></span></div><div id="status"></div><div class="review"><button id="prev">❮</button><button id="next">❯</button></div><div class="movebox"><h3>Histórico de movimentos</h3><div id="notation"></div></div><div class="row"><button id="cancelRoom" hidden>Encerrar partida</button><button id="resign">Desistir</button><button id="draw">Empate</button><button id="rematch">Revanche</button></div></section><nav id="drawer" hidden aria-label="Menu principal"><button data-page="home">⌂ Início</button><button data-page="history">▦ Partidas</button><button data-page="friends">♟ Amigos <span id="notice"></span></button></nav></section><dialog id="cropDialog"><h3>Enquadrar foto</h3><canvas id="cropCanvas" width="320" height="320"></canvas><p class="muted">Arraste a foto para enquadrar.</p><label>Zoom<input id="cropZoom" type="range" min="1" max="4" step="0.01" value="1"></label><div class="row"><button id="cropCancel">Cancelar</button><button id="cropApply">Aplicar recorte</button></div></dialog><dialog id="feedback"><h2 id="feedbackText"></h2><button id="feedbackClose" class="primary">OK</button></dialog><aside id="toast46" hidden role="status" aria-live="polite"></aside></main><script>window.addEventListener('error',e=>{document.getElementById('msg').textContent='Erro: '+e.message});window.addEventListener('unhandledrejection',e=>{document.getElementById('msg').textContent='Erro: '+(e.reason?.message||e.reason)});</script><script type="module">
+import {CHARACTERS,normalizeCharacter,charactersForRoom,planSync3,entryTransaction,entryUpdateFields,validPing,PING_TIMEOUT_MS,EMOTES,EMOTE_COOLDOWN_MS,normalizeEmote,shouldPlayEmote} from './game3d-logic.js?v=20261218';
 const status=document.getElementById('msg');
 const load=async url=>{status.textContent='Carregando '+url.split('/').pop()+'…';try{return await Promise.race([import(url),new Promise((_,reject)=>setTimeout(()=>reject(Error('Tempo limite')),20000))])}catch(e){throw Error('Falha ao carregar '+url+' — '+e.message)}};
 try {
@@ -14,7 +15,97 @@ const {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmail
 const {getDatabase,ref,get,set,onValue,runTransaction,update,query,orderByChild,equalTo,onDisconnect,push,limitToFirst,startAt,endAt}=await load('https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js');
 const {Chess}=await load('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm');
 const config={apiKey:'AIzaSyBjDsHyxkT5qr3-BhxSTlnIfzcN1z5z-To',authDomain:'lord-chess.firebaseapp.com',databaseURL:'https://lord-chess-default-rtdb.firebaseio.com',projectId:'lord-chess',storageBucket:'lord-chess.firebasestorage.app',messagingSenderId:'670538033938',appId:'1:670538033938:web:18f871391053fdc2d961cb'};
-const auth=getAuth(initializeApp(config)),db=getDatabase(),$=id=>document.getElementById(id),say=t=>{$('msg').textContent=/permission[ _-]denied/i.test(String(t))?'Não foi possível acessar este recurso. Confira se a sala ainda está disponível.':t};let user,profile,room,id,unsub,view=0,selected='',offset=0,photo='',games=[],busy=false;const R=p=>ref(db,'v3/'+p), now=()=>Date.now()+offset;onValue(ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);const fallback='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#555"/><text x="40" y="58" text-anchor="middle" font-size="55" fill="white">♟</text></svg>');const img=(el,p)=>el.src=p?.photo||fallback;const bind=(id,fn)=>$(id).onclick=async()=>{try{await fn()}catch(e){say(/permission denied/i.test(e.message||'')?'Acesso negado. Verifique se a amizade ou sala ainda está disponível.':e.message||String(e))}};function page(p){if(p!=='game'&&watching)leaveWatch().catch(()=>{});say('');closeMenu();for(const k of ['home','history','profile','game','friends','admin','notifications','publicProfile'])$(k).hidden=k!==p;if(p==='admin'){if(!isAdmin())return page('home');loadAdmin().catch(e=>say(e.message))}if(p==='notifications')renderNotifications();if(p==='history'||p==='home')loadGames().catch(e=>say(e.message));if(p==='profile'){$('nick').value=profile.nick;img($('preview'),profile);$('account').textContent=user.email||'';photo=profile.photo||''}}document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));let authScreen='login',pendingNick='',prefOpen=false;function authPage(p){authScreen=p;for(const k of ['login','register','recover'])$(k).hidden=k!==p||!!user||prefOpen;say('');}function emailValue(id){const e=$(id);if(!e.value.trim()||!e.checkValidity())throw Error('Informe um e-mail válido.');return e.value.trim();}function friendly(e){return ({'auth/invalid-email':'Informe um e-mail válido.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/email-already-in-use':'Este e-mail já está cadastrado.','auth/weak-password':'Escolha uma senha com pelo menos 6 caracteres.','auth/popup-closed-by-user':'Login Google cancelado. Tente novamente e mantenha a janela aberta.','auth/popup-blocked':'O navegador bloqueou a janela. Permita pop-ups para este site.','auth/network-request-failed':'Falha de conexão. Verifique sua internet.','auth/too-many-requests':'Muitas tentativas. Aguarde e tente novamente.','auth/unauthorized-domain':'Domínio não autorizado no Firebase.'})[e.code]||e.message||String(e)}function authAction(id,fn){$(id).onclick=async()=>{const b=$(id);b.disabled=true;try{await fn()}catch(e){say(friendly(e))}finally{b.disabled=false}}}document.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>authPage(b.dataset.auth));bind('signup',()=>authPage('register'));bind('reset',()=>authPage('recover'));authAction('signin',()=>{const e=emailValue('email');if(!$('pass').value)throw Error('Digite sua senha.');return signInWithEmailAndPassword(auth,e,$('pass').value)});authAction('registerSubmit',async()=>{const e=emailValue('regemail'),p=$('regpass').value,n=$('regnick').value.trim();if(!n)throw Error('Digite seu nickname.');if(p.length<6)throw Error('A senha deve ter pelo menos 6 caracteres.');if(p!==$('regconfirm').value)throw Error('As senhas não coincidem.');nickKey(n);pendingNick=n;try{await createUserWithEmailAndPassword(auth,e,p)}catch(e){pendingNick='';throw e}});authAction('google',()=>signInWithPopup(auth,new GoogleAuthProvider()));authAction('recoverSubmit',async()=>{await sendPasswordResetEmail(auth,emailValue('recoverEmail'));say('Se houver uma conta com esse e-mail, confira sua caixa de entrada e spam.');});function prefs(open){prefOpen=open;$('preferences').hidden=!open;$('app').hidden=open||!user;$('prefProfile').hidden=!user;for(const k of ['login','register','recover'])$(k).hidden=open||!!user||k!==authScreen;}bind('settings',()=>{closeMenu();prefs(!prefOpen)});bind('prefClose',()=>prefs(false));bind('prefProfile',()=>{prefs(false);page('profile')});bind('headerFriends',()=>{prefs(false);page('friends')});function theme(){const t=$('theme').value,c=({green:['#eeeed2','#769656'],wood:['#f0d9b5','#b58863'],blue:['#e7edf4','#7293b4']})[t];document.documentElement.style.setProperty('--light',c[0]);document.documentElement.style.setProperty('--dark',c[1]);localStorage.setItem('lordTheme',t)}$('theme').value=localStorage.getItem('lordTheme')||'green';if(!$('theme').value)$('theme').value='green';$('theme').onchange=theme;theme();function socialTab(requests){$('friendList').hidden=requests;$('requestPane').hidden=!requests;$('tabFriends').classList.toggle('chosen',!requests);$('tabRequests').classList.toggle('chosen',requests)}bind('tabFriends',()=>socialTab(false));bind('tabRequests',()=>socialTab(true));bind('logout',async()=>{if(user)await set(R('presence/'+user.uid),null);await signOut(auth)});function showProfile(){$('myname').textContent=profile.nick;img($('myphoto'),profile)}let cropBitmap=null,cropX=0,cropY=0,drag=null;const cropCanvas=$('cropCanvas'),cropCtx=cropCanvas.getContext('2d');function cropDraw(){if(!cropBitmap)return;const scale=320/Math.min(cropBitmap.width,cropBitmap.height)*Number($('cropZoom').value),w=cropBitmap.width*scale,h=cropBitmap.height*scale;cropX=Math.max(-(w-320)/2,Math.min((w-320)/2,cropX));cropY=Math.max(-(h-320)/2,Math.min((h-320)/2,cropY));cropCtx.clearRect(0,0,320,320);cropCtx.drawImage(cropBitmap,(320-w)/2+cropX,(320-h)/2+cropY,w,h)}$('photo').onchange=async()=>{try{const f=$('photo').files[0];if(!f)return;cropBitmap?.close();cropBitmap=await createImageBitmap(f);cropX=cropY=0;$('cropZoom').value=1;cropDraw();$('cropDialog').showModal()}catch(e){say('Não foi possível abrir a foto.')}};$('cropZoom').oninput=cropDraw;cropCanvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];cropCanvas.setPointerCapture(e.pointerId)};cropCanvas.onpointermove=e=>{if(!drag)return;const f=320/cropCanvas.clientWidth;cropX+=(e.clientX-drag[0])*f;cropY+=(e.clientY-drag[1])*f;drag=[e.clientX,e.clientY];cropDraw()};cropCanvas.onpointerup=cropCanvas.onpointercancel=()=>drag=null;$('cropDialog').onclose=()=>{cropBitmap?.close();cropBitmap=null;$('photo').value=''};bind('cropCancel',()=>$('cropDialog').close());bind('cropApply',()=>{const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(cropCanvas,0,0,128,128);photo=c.toDataURL('image/jpeg',.8);$('preview').src=photo;$('cropDialog').close()});bind('save',async()=>{const nick=$('nick').value.trim();if(!nick)throw Error('Digite um nickname.');await saveNick(nick,photo); showProfile();if(!presenceRef){await startSocial();watch('announcements/'+user.uid,v=>{announcements=v;renderNotifications()});watch('announcementReads/'+user.uid,v=>{readAnnouncements=v;renderNotifications()})}feedback('ALTERAÇÕES SALVAS!')});bind('play',()=>{challengeUid='';$('challengeTarget').hidden=true;$('setup').hidden=!$('setup').hidden;$('playFriends').hidden=true;renderPlayFriends()});$('time').onchange=()=>$('custom').hidden=$('time').value!=='custom';let spectatorEnabled=false,spectatorAudience='friends';function syncSpectator(){ $('spectatorToggle').setAttribute('aria-checked',String(spectatorEnabled));$('spectatorOptions').hidden=!spectatorEnabled;$('spectatorFriends').setAttribute('aria-pressed',String(spectatorAudience==='friends'));$('spectatorAll').setAttribute('aria-pressed',String(spectatorAudience==='all'));}bind('spectatorToggle',()=>{spectatorEnabled=!spectatorEnabled;syncSpectator()});bind('spectatorFriends',()=>{spectatorAudience='friends';syncSpectator()});bind('spectatorAll',()=>{spectatorAudience='all';syncSpectator()});function newRoom(minutes,color,invited='',mode=spectatorEnabled?spectatorAudience:'none'){const w=color==='w';return {gameMode:requested3?'3d':'2d',whiteCharacter:w?chosen3():'',blackCharacter:w?'':chosen3(),spectatorMode:mode,invited,white:w?user.uid:'',black:w?'':user.uid,host:user.uid,whiteProfile:w?profile:{nick:'Aguardando'},blackProfile:w?{nick:'Aguardando'}:profile,minutes,wm:minutes*60000,bm:minutes*60000,started:0,created:now(),updated:now(),moves:'[]',result:'',offer:'',rematch:'',nextRoom:''}}function randomCode(){return Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('')}async function create(minutes,color,invited=''){const code=randomCode();await set(R('rooms/'+code),newRoom(minutes,color,invited));await enter(code);return code}bind('create',async()=>{const t=Number($('time').value==='custom'?$('custom').value:$('time').value);if(!Number.isInteger(t)||t<0||t>180||($('time').value==='custom'&&t===0))throw Error('Tempo inválido.');const uid=challengeUid;if(!uid||relations[uid]!=='friend')throw Error('Selecione um amigo na lista antes de enviar o desafio.');const code=await create(t,$('color').value==='random'?(Math.random()<.5?'w':'b'):$('color').value,uid);if(uid){await set(R('invites/'+uid+'/'+user.uid),{room:code,minutes:t,created:now()});say('Convite enviado. Aguardando seu amigo.')}challengeUid='';$('challengeTarget').hidden=true});bind('join',()=>enter($('code').value));bind('watchCode',()=>openWatch($('code').value.trim().toUpperCase()));async function enter(code){await leaveWatch();code=code.trim().toUpperCase();if(!/^[A-Z2-9]{8}$/.test(code))throw Error('Código inválido.');const r=R('rooms/'+code),s=(await get(r)).val();if(!s){localStorage.removeItem('lordRoom:'+user.uid);$('resume').hidden=true;throw Error('Sala inexistente ou encerrada.');}if(s.white!==user.uid&&s.black!==user.uid){if(relations[s.host]!=='friend')throw Error('Somente amigos podem jogar juntos.');if(s.invited&&s.invited!==user.uid)throw Error('Sala reservada ao convidado.');if(s.white&&s.black)throw Error('Sala cheia.');const k=s.white?'black':'white';const character=s.gameMode==='3d'?await chooseGuest3():'';await update(r,{[k+'Character']:character,[k]:user.uid,[k+'Profile']:profile,started:now(),updated:now()})}if(unsub)unsub();if(countOff){countOff();countOff=null;countRoom=''}id=code;room=null;selected='';localStorage.setItem('lordRoom:'+user.uid,code);page('game');$('resume').hidden=false;unsub=onValue(r,snap=>{const old=room?moves(room).length:0,live=!room||view===old;const previous=room;room=snap.val();if(!room){if(unsub)unsub();localStorage.removeItem('lordRoom:'+user.uid);$('resume').hidden=true;page('home');return}updatePresence().catch(()=>{});if(live)view=moves(room).length;render();roomEvents(previous,room);if(room.nextRoom&&room.result&&room.nextRoom!==id&& !$('game').hidden)enter(room.nextRoom).catch(e=>say(e.message))},e=>say(e.message))}function moves(r){return JSON.parse(r.moves||'[]')}function chess(r,n=Infinity){const c=new Chess();for(const m of moves(r).slice(0,n))c.move(m);return c}function side(){return watching?watchSide:room.white===user.uid?'w':'b'}function remaining(r){const c=chess(r),elapsed=r.started&&!r.result?Math.max(0,now()-r.started):0;return [Math.max(0,r.wm-(c.turn()==='w'?elapsed:0)),Math.max(0,r.bm-(c.turn()==='b'?elapsed:0))]}function fmt(ms){if(!room.minutes)return '∞';const n=Math.ceil(ms/1000);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}function clocks(){if(!room||!user)return;const [w,b]=remaining(room),white=side()==='w',turn=chess(room).turn();$('selfclock').textContent=fmt(white?w:b);$('oppclock').textContent=fmt(white?b:w);$('selfclock').classList.toggle('active',!room.result&&turn===side());$('oppclock').classList.toggle('active',!room.result&&turn!==side());if(!watching&&room.minutes&&room.started&&!room.result&&(w<=0||b<=0)&&!busy)mutate(r=>{const [a,z]=remaining(r);if(a>0&&z>0)return;return {...r,wm:a,bm:z,result:a<=0?'b':'w',reason:'Tempo',updated:now()}}).catch(e=>say(e.message))}setInterval(clocks,500);let audioCtx;const soundSetting=$('soundSetting');soundSetting.value=localStorage.getItem('lordSound')||'on';soundSetting.onchange=()=>{localStorage.setItem('lordSound',soundSetting.value);if(soundSetting.value==='on')playSound('move')};function unlockAudio(){if(soundSetting.value!=='on')return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})}catch{}}document.addEventListener('pointerdown',unlockAudio);function playSound(kind){if(soundSetting.value!=='on'||!audioCtx||audioCtx.state!=='running')return;const t=audioCtx.currentTime;const duration=kind==='capture'?.11:.065;const buffer=audioCtx.createBuffer(1,Math.ceil(audioCtx.sampleRate*duration),audioCtx.sampleRate);const a=buffer.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.exp(-i/(a.length*.16));const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();src.buffer=buffer;filter.type='lowpass';filter.frequency.value=kind==='capture'?850:1450;gain.gain.value=.45;src.connect(filter).connect(gain).connect(audioCtx.destination);src.start(t);if(kind==='end'||kind==='check'){const osc=audioCtx.createOscillator(),g=audioCtx.createGain();osc.frequency.value=kind==='end'?440:660;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);osc.connect(g).connect(audioCtx.destination);osc.start(t);osc.stop(t+.23)}}function resultText(r){return r.result==='d'?'EMPATE':(r.result==='w'?r.whiteProfile:r.blackProfile).nick+' VENCEU!'}function roomEvents(previous,current){if(!previous)return;const n=moves(current).length;if(n>moves(previous).length){const g=chess(previous),m=moves(current)[n-1];let capture=false;try{capture=!!g.move(m).captured}catch{}playSound(capture?'capture':'move');if(chess(current).isCheck()&&!current.result)playSound('check')}if(current.result&&!previous.result){playSound('end');feedback(resultText(current)+' — '+(current.reason||'Partida encerrada'));loadGames().catch(()=>{})}else if(!watching&&!current.result&&current.offer&&current.offer!==previous.offer&&current.offer!==user.uid){feedback('O adversário propôs empate. Use Aceitar empate para confirmar.')}else if(!watching&&current.rematch&&current.rematch!==previous.rematch&&current.rematch!==user.uid&&!current.nextRoom){feedback('O adversário pediu revanche. Use Revanche para aceitar.')}}function render(){const c=chess(room,view),all=moves(room),white=side()==='w',own=white?room.whiteProfile:room.blackProfile,opp=white?room.blackProfile:room.whiteProfile;img($('selfimg'),own);img($('oppimg'),opp);$('selfname').textContent=own.nick;$('oppname').textContent=opp.nick;$('roomlabel').textContent=id;$('status').textContent=room.result?resultText(room)+' · '+(room.result==='d'?'Empate':watching?'Resultado':room.result===side()?'Vitória':'Derrota')+' · '+(room.reason||''):!room.started?'Aguardando amigo…':view<all.length?'Revisando jogada '+view:(chess(room).isCheck()?'XEQUE! · ':'')+(watching?'Modo espectador':chess(room).turn()===side()?'Sua vez':'Vez do adversário');spectatorUI();$('prev').disabled=view===0;$('next').disabled=view===all.length;renderMoves(c,all);renderCaptured(c,white);renderPlayerMeta();$('draw').textContent=room.offer&&room.offer!==user.uid?'Aceitar empate':'Empate';$('cancelRoom').hidden=!!room.started||room.host!==user.uid;$('resign').disabled=!room.started||!!room.result;$('draw').disabled=!room.started||!!room.result;$('rematch').disabled=!room.result||!room.white||!room.black;const board=$('board');board.replaceChildren();const targets=selected?c.moves({square:selected,verbose:true}).map(m=>m.to):[],last=all[view-1];for(let i=0;i<64;i++){const j=white?i:63-i,file=j%8,rank=8-Math.floor(j/8),sq='abcdefgh'[file]+rank,p=c.get(sq),el=document.createElement('button');el.className='sq '+((file+rank)%2?'light':'dark');if(last&&(last.from===sq||last.to===sq))el.classList.add('last');if(selected===sq)el.classList.add('selected');if(p?.type==='k'&&p.color===c.turn()&&c.isCheck())el.classList.add(c.isCheckmate()?'mate':'check');if(targets.includes(sq)&&$('moveStyle').value==='dots')el.classList.add('target');el.setAttribute('aria-label',sq);if(p){const im=document.createElement('img');im.alt=p.color+p.type;im.src=pieceArt(p.color,p.type);im.onerror=()=>{im.remove();el.append(({w:{p:'♙',r:'♖',n:'♘',b:'♗',q:'♕',k:'♔'},b:{p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'}})[p.color][p.type])};el.append(im)}if(i%8===0){const a=document.createElement('small');a.textContent=rank;el.append(a)}if(i>=56){const a=document.createElement('small');a.className='file';a.textContent=sq[0];el.append(a)}el.onclick=()=>click(sq).catch(e=>say(e.message));board.append(el)}if(selected&&$('moveStyle').value==='arrows')drawArrows(board,selected,targets,white);clocks();immersive=room.gameMode==='3d';sync3()}async function mutate(fn){if(watching||busy)return;busy=true;try{const target=R('rooms/'+id);await get(target);const t=await runTransaction(target,r=>r?fn(r):undefined,{applyLocally:false});if(!t.committed)say('A partida mudou ou a ação não é permitida.')}finally{busy=false}}async function click(sq){if(watching||busy||!room.started||room.result||view!==moves(room).length)return;const c=chess(room);if(c.turn()!==side())return;if(c.get(sq)?.color===side()){selected=sq;render();return}if(!selected)return;const from=selected;const options=c.moves({square:from,verbose:true}).filter(m=>m.to===sq);if(!options.length){selected='';render();return}let promotion='q';if(options.some(m=>m.promotion)){promotion=(prompt('Promoção: q (dama), r (torre), b (bispo), n (cavalo)','q')||'').toLowerCase();if(!['q','r','b','n'].includes(promotion))return}const expected=room.moves;selected='';await mutate(r=>{if(r.result||r.moves!==expected||!r.started)return;const g=chess(r);if(g.turn()!==side())return;const [wm,bm]=remaining(r);if(r.minutes&&(wm<=0||bm<=0))return {...r,wm,bm,result:wm<=0?'b':'w',reason:'Tempo',updated:now()};try{g.move({from,to:sq,promotion})}catch{return}return {...r,moves:JSON.stringify([...moves(r),{from,to:sq,promotion}]),wm,bm,started:now(),updated:now(),offer:'',result:g.isCheckmate()?side():g.isDraw()?'d':'',reason:g.isCheckmate()?'Xeque-mate':g.isDraw()?'Empate':''}})}bind('prev',()=>{view=Math.max(0,view-1);selected='';render()});bind('next',()=>{view=Math.min(moves(room).length,view+1);selected='';render()});bind('backhome',async()=>{await leaveWatch();page('home')});bind('share',async()=>{const url=new URL(location.href);url.search='';url.searchParams.set('room',id);if(navigator.share)await navigator.share({title:'LORD CHESS',text:'Sala '+id,url:url.href});else{await navigator.clipboard.writeText(url.href);say('Convite copiado.')}});bind('resign',()=>{if(confirm('Desistir da partida?'))return mutate(r=>{if(r.result||!r.started)return;const [wm,bm]=remaining(r);return {...r,wm,bm,result:side()==='w'?'b':'w',reason:'Desistência',updated:now()}})});bind('draw',()=>mutate(r=>{if(r.result||!r.started)return;if(r.offer&&r.offer!==user.uid){const [wm,bm]=remaining(r);return {...r,wm,bm,result:'d',reason:'Acordo',updated:now()}}return {...r,offer:user.uid}}));bind('rematch',async()=>{if(!room.result)return;if(room.rematch&&room.rematch!==user.uid){const old=id,code=randomCode();requested3=room.gameMode==='3d';$('character3').value=(side()==='w'?room.whiteCharacter:room.blackCharacter)||'foxy';await set(R('rooms/'+code),newRoom(room.minutes,side()==='w'?'b':'w',side()==='w'?room.black:room.white, ['friends','all'].includes(room.spectatorMode)?room.spectatorMode:'none'));await update(R('rooms/'+old),{nextRoom:code});await enter(code)}else await mutate(r=>({...r,rematch:user.uid}));say('Pedido de revanche enviado.')});async function loadGames(){if(!user)return;const uid=user.uid,ss=await Promise.all(['white','black'].map(k=>get(query(R('rooms'),orderByChild(k),equalTo(uid)))));const map={};ss.forEach(s=>s.forEach(x=>{map[x.key]=x.val()}));games=Object.entries(map).sort((a,b)=>a[1].created-b[1].created);let win=0,loss=0,draw=0,rating=1200;for(const [k,r] of games){if(!r.result)continue;const s=r.white===uid?'w':'b',score=r.result==='d'?.5:r.result===s?1:0;if(score===1)win++;else if(score===0)loss++;else draw++;rating+=Math.round(24*(score-.5))}rating+=Number((await get(R('ratingAdjustments/'+uid))).val()||0);localRating=rating;publishMetrics();renderPlayerMeta();const total=win+loss+draw;$('rating').textContent='Rating amistoso: '+rating;$('level').textContent='Nível '+(1+Math.floor(total/10));$('xp').value=total%10;$('stats').replaceChildren();for(const [label,n] of [['Vitórias',win],['Derrotas',loss],['Empates',draw],['Total',total],['Últimas 24h',games.filter(([k,r])=>r.result&&r.updated>=now()-86400000).length],['Rating',rating],['Nível',1+Math.floor(total/10)]]){const d=document.createElement('div'),b=document.createElement('strong');b.textContent=n;d.append(label,b);$('stats').append(d)}$('games').replaceChildren();for(const [k,r] of [...games].reverse()){const b=document.createElement('button');b.className='history';b.textContent=(r.white===uid?r.blackProfile:r.whiteProfile).nick+' · '+(r.result?'Finalizada':'Em andamento')+' · '+new Date(r.created).toLocaleDateString('pt-BR');b.onclick=()=>enter(k).catch(e=>say(e.message));$('games').append(b)}}bind('resume',()=>id&&enter(id));
+const auth=getAuth(initializeApp(config)),db=getDatabase(),$=id=>document.getElementById(id),say=t=>{$('msg').textContent=/permission[ _-]denied/i.test(String(t))?'Não foi possível acessar este recurso. Confira se a sala ainda está disponível.':t};let user,profile,room,id,unsub,view=0,selected='',offset=0,photo='',games=[],busy=false,roomEpoch=0;const R=p=>ref(db,'v3/'+p), now=()=>Date.now()+offset;onValue(ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);const fallback='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#555"/><text x="40" y="58" text-anchor="middle" font-size="55" fill="white">♟</text></svg>');const img=(el,p)=>el.src=p?.photo||fallback;const bind=(id,fn)=>$(id).onclick=async()=>{try{await fn()}catch(e){say(/permission denied/i.test(e.message||'')?'Acesso negado. Verifique se a amizade ou sala ainda está disponível.':e.message||String(e))}};function page(p){if(p!=='game'&&watching)leaveWatch().catch(()=>{});say('');closeMenu();for(const k of ['home','history','profile','game','friends','admin','notifications','publicProfile'])$(k).hidden=k!==p;if(p==='admin'){if(!isAdmin())return page('home');loadAdmin().catch(e=>say(e.message))}if(p==='notifications')renderNotifications();if(p==='history'||p==='home')loadGames().catch(e=>say(e.message));if(p==='profile'){$('nick').value=profile.nick;img($('preview'),profile);$('account').textContent=user.email||'';photo=profile.photo||''}}document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));let authScreen='login',pendingNick='',prefOpen=false;function authPage(p){authScreen=p;for(const k of ['login','register','recover'])$(k).hidden=k!==p||!!user||prefOpen;say('');}function emailValue(id){const e=$(id);if(!e.value.trim()||!e.checkValidity())throw Error('Informe um e-mail válido.');return e.value.trim();}function friendly(e){return ({'auth/invalid-email':'Informe um e-mail válido.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/email-already-in-use':'Este e-mail já está cadastrado.','auth/weak-password':'Escolha uma senha com pelo menos 6 caracteres.','auth/popup-closed-by-user':'Login Google cancelado. Tente novamente e mantenha a janela aberta.','auth/popup-blocked':'O navegador bloqueou a janela. Permita pop-ups para este site.','auth/network-request-failed':'Falha de conexão. Verifique sua internet.','auth/too-many-requests':'Muitas tentativas. Aguarde e tente novamente.','auth/unauthorized-domain':'Domínio não autorizado no Firebase.'})[e.code]||e.message||String(e)}function authAction(id,fn){$(id).onclick=async()=>{const b=$(id);b.disabled=true;try{await fn()}catch(e){say(friendly(e))}finally{b.disabled=false}}}document.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>authPage(b.dataset.auth));bind('signup',()=>authPage('register'));bind('reset',()=>authPage('recover'));authAction('signin',()=>{const e=emailValue('email');if(!$('pass').value)throw Error('Digite sua senha.');return signInWithEmailAndPassword(auth,e,$('pass').value)});authAction('registerSubmit',async()=>{const e=emailValue('regemail'),p=$('regpass').value,n=$('regnick').value.trim();if(!n)throw Error('Digite seu nickname.');if(p.length<6)throw Error('A senha deve ter pelo menos 6 caracteres.');if(p!==$('regconfirm').value)throw Error('As senhas não coincidem.');nickKey(n);pendingNick=n;try{await createUserWithEmailAndPassword(auth,e,p)}catch(e){pendingNick='';throw e}});authAction('google',()=>signInWithPopup(auth,new GoogleAuthProvider()));authAction('recoverSubmit',async()=>{await sendPasswordResetEmail(auth,emailValue('recoverEmail'));say('Se houver uma conta com esse e-mail, confira sua caixa de entrada e spam.');});function prefs(open){prefOpen=open;$('preferences').hidden=!open;$('app').hidden=open||!user;$('prefProfile').hidden=!user;for(const k of ['login','register','recover'])$(k).hidden=open||!!user||k!==authScreen;}bind('settings',()=>{closeMenu();prefs(!prefOpen)});bind('prefClose',()=>prefs(false));bind('prefProfile',()=>{prefs(false);page('profile')});bind('headerFriends',()=>{prefs(false);page('friends')});function theme(){const t=$('theme').value,c=({green:['#eeeed2','#769656'],wood:['#f0d9b5','#b58863'],blue:['#e7edf4','#7293b4']})[t];document.documentElement.style.setProperty('--light',c[0]);document.documentElement.style.setProperty('--dark',c[1]);localStorage.setItem('lordTheme',t)}$('theme').value=localStorage.getItem('lordTheme')||'green';if(!$('theme').value)$('theme').value='green';$('theme').onchange=theme;theme();function socialTab(requests){$('friendList').hidden=requests;$('requestPane').hidden=!requests;$('tabFriends').classList.toggle('chosen',!requests);$('tabRequests').classList.toggle('chosen',requests)}bind('tabFriends',()=>socialTab(false));bind('tabRequests',()=>socialTab(true));bind('logout',async()=>{if(user)await set(R('presence/'+user.uid),null);await signOut(auth)});function showProfile(){$('myname').textContent=profile.nick;img($('myphoto'),profile)}let cropBitmap=null,cropX=0,cropY=0,drag=null;const cropCanvas=$('cropCanvas'),cropCtx=cropCanvas.getContext('2d');function cropDraw(){if(!cropBitmap)return;const scale=320/Math.min(cropBitmap.width,cropBitmap.height)*Number($('cropZoom').value),w=cropBitmap.width*scale,h=cropBitmap.height*scale;cropX=Math.max(-(w-320)/2,Math.min((w-320)/2,cropX));cropY=Math.max(-(h-320)/2,Math.min((h-320)/2,cropY));cropCtx.clearRect(0,0,320,320);cropCtx.drawImage(cropBitmap,(320-w)/2+cropX,(320-h)/2+cropY,w,h)}$('photo').onchange=async()=>{try{const f=$('photo').files[0];if(!f)return;cropBitmap?.close();cropBitmap=await createImageBitmap(f);cropX=cropY=0;$('cropZoom').value=1;cropDraw();$('cropDialog').showModal()}catch(e){say('Não foi possível abrir a foto.')}};$('cropZoom').oninput=cropDraw;cropCanvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];cropCanvas.setPointerCapture(e.pointerId)};cropCanvas.onpointermove=e=>{if(!drag)return;const f=320/cropCanvas.clientWidth;cropX+=(e.clientX-drag[0])*f;cropY+=(e.clientY-drag[1])*f;drag=[e.clientX,e.clientY];cropDraw()};cropCanvas.onpointerup=cropCanvas.onpointercancel=()=>drag=null;$('cropDialog').onclose=()=>{cropBitmap?.close();cropBitmap=null;$('photo').value=''};bind('cropCancel',()=>$('cropDialog').close());bind('cropApply',()=>{const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(cropCanvas,0,0,128,128);photo=c.toDataURL('image/jpeg',.8);$('preview').src=photo;$('cropDialog').close()});bind('save',async()=>{const nick=$('nick').value.trim();if(!nick)throw Error('Digite um nickname.');await saveNick(nick,photo); showProfile();if(!presenceRef){await startSocial();watch('announcements/'+user.uid,v=>{announcements=v;renderNotifications()});watch('announcementReads/'+user.uid,v=>{readAnnouncements=v;renderNotifications()})}feedback('ALTERAÇÕES SALVAS!')});bind('play',()=>{challengeUid='';$('challengeTarget').hidden=true;$('setup').hidden=!$('setup').hidden;$('playFriends').hidden=true;renderPlayFriends()});$('time').onchange=()=>$('custom').hidden=$('time').value!=='custom';let spectatorEnabled=false,spectatorAudience='friends';function syncSpectator(){ $('spectatorToggle').setAttribute('aria-checked',String(spectatorEnabled));$('spectatorOptions').hidden=!spectatorEnabled;$('spectatorFriends').setAttribute('aria-pressed',String(spectatorAudience==='friends'));$('spectatorAll').setAttribute('aria-pressed',String(spectatorAudience==='all'));}bind('spectatorToggle',()=>{spectatorEnabled=!spectatorEnabled;syncSpectator()});bind('spectatorFriends',()=>{spectatorAudience='friends';syncSpectator()});bind('spectatorAll',()=>{spectatorAudience='all';syncSpectator()});function newRoom(minutes,color,invited='',mode=spectatorEnabled?spectatorAudience:'none'){const w=color==='w';return {gameMode:requested3?'3d':'2d',whiteCharacter:w?chosen3():'',blackCharacter:w?'':chosen3(),spectatorMode:mode,invited,white:w?user.uid:'',black:w?'':user.uid,host:user.uid,whiteProfile:w?profile:{nick:'Aguardando'},blackProfile:w?{nick:'Aguardando'}:profile,minutes,wm:minutes*60000,bm:minutes*60000,started:0,created:now(),updated:now(),moves:'[]',result:'',offer:'',rematch:'',nextRoom:''}}function randomCode(){return Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('')}async function create(minutes,color,invited=''){const code=randomCode();await set(R('rooms/'+code),newRoom(minutes,color,invited));await enter(code);return code}bind('create',async()=>{const t=Number($('time').value==='custom'?$('custom').value:$('time').value);if(!Number.isInteger(t)||t<0||t>180||($('time').value==='custom'&&t===0))throw Error('Tempo inválido.');const uid=challengeUid;if(!uid||relations[uid]!=='friend')throw Error('Selecione um amigo na lista antes de enviar o desafio.');const code=await create(t,$('color').value==='random'?(Math.random()<.5?'w':'b'):$('color').value,uid);if(uid){await set(R('invites/'+uid+'/'+user.uid),{room:code,minutes:t,created:now()});say('Convite enviado. Aguardando seu amigo.')}challengeUid='';$('challengeTarget').hidden=true});bind('join',()=>enter($('code').value));bind('watchCode',()=>openWatch($('code').value.trim().toUpperCase()));async function enter(code,opts={}){
+  code=String(code||'').trim().toUpperCase();
+  if(!/^[A-Z2-9]{8}$/.test(code))throw Error('Código inválido.');
+  await leaveWatch();
+  /* A sala antiga é desligada antes de qualquer diálogo ou leitura, e a tela
+     fica em "Entrando…" até o primeiro snapshot da sala certa. Aceitar um
+     convite não mostra mais a partida anterior encerrada, nem por um instante. */
+  const epoch=beginRoomTransition(opts.rematch?'Preparando a revanche…':'Entrando…');
+  try{
+    const r=R('rooms/'+code),s=(await get(r)).val();
+    if(epoch!==roomEpoch)return;
+    if(!s){localStorage.removeItem('lordRoom:'+user.uid);$('resume').hidden=true;throw Error('Sala inexistente ou encerrada.');}
+    if(s.white!==user.uid&&s.black!==user.uid){
+      if(relations[s.host]!=='friend'){
+        /* Entrando por link, a lista de amigos pode ainda não ter chegado:
+           confere a amizade direto no banco em vez de recusar o convidado. */
+        const rel=(await get(R('relationships/'+user.uid+'/'+s.host))).val();
+        if(rel!=='friend')throw Error('Somente amigos podem jogar juntos.');
+      }
+      if(s.invited&&s.invited!==user.uid)throw Error('Sala reservada ao convidado.');
+      if(s.white&&s.black)throw Error('Sala cheia.');
+      const character=s.gameMode==='3d'?await chooseGuest3(s,opts):'';
+      if(epoch!==roomEpoch)return;
+      const entry={uid:user.uid,profile,character,now:now()};
+      try{
+        /* O lado é decidido dentro da transação, sobre o dado fresco: sala
+           cancelada durante o diálogo não ressuscita, e a escrita só toca o
+           assento vago (entryTransaction, em game3d-logic.js). */
+        const t=await runTransaction(r,r0=>entryTransaction(r0,entry));
+        if(!t.committed)throw Error('A sala não está mais disponível — ela pode ter sido cancelada, ou alguém chegou antes.');
+      }catch(e){
+        if(!/permission/i.test((e.code||'')+' '+(e.message||'')))throw e;
+        /* Plano B se as regras do banco (que não estão no repositório) só
+           permitirem update parcial de quem ainda não é membro: relê a sala,
+           revalida com a mesma função e escreve só os campos do assento. */
+        const fresh=(await get(r)).val(),after=fresh&&entryTransaction(fresh,entry);
+        if(!after)throw Error('A sala não está mais disponível — ela pode ter sido cancelada, ou alguém chegou antes.');
+        if(after!==fresh)await update(r,entryUpdateFields(fresh,after));
+      }
+    }
+    if(epoch!==roomEpoch)return;
+    id=code;
+    localStorage.setItem('lordRoom:'+user.uid,code);
+    $('resume').hidden=false;
+    unsub=onValue(r,snap=>{
+      if(epoch!==roomEpoch)return;   // snapshot de uma sala que já ficou para trás
+      const old=room?moves(room).length:0,live=!room||view===old,previous=room;
+      room=snap.val();
+      if(!room){if(unsub)unsub();localStorage.removeItem('lordRoom:'+user.uid);$('resume').hidden=true;showRoomTransition();page('home');return}
+      updatePresence().catch(()=>{});
+      if(live)view=moves(room).length;
+      showRoomTransition();
+      render();roomEvents(previous,room);
+      if(room.nextRoom&&room.result&&room.nextRoom!==id&&!$('game').hidden){
+        const mine=side()==='w'?room.whiteCharacter:room.blackCharacter;
+        enter(room.nextRoom,{rematch:true,previousCharacter:normalizeCharacter(mine)}).catch(e=>say(e.message));
+      }
+    },e=>{if(epoch===roomEpoch)say(e.message)});
+  }catch(e){failRoomTransition(epoch);throw e}
+}
+function moves(r){return JSON.parse(r.moves||'[]')}function chess(r,n=Infinity){const c=new Chess();for(const m of moves(r).slice(0,n))c.move(m);return c}function side(){return watching?watchSide:room.white===user.uid?'w':'b'}function remaining(r){const c=chess(r),elapsed=r.started&&!r.result?Math.max(0,now()-r.started):0;return [Math.max(0,r.wm-(c.turn()==='w'?elapsed:0)),Math.max(0,r.bm-(c.turn()==='b'?elapsed:0))]}function fmt(ms){if(!room.minutes)return '∞';const n=Math.ceil(ms/1000);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}function clocks(){if(!room||!user)return;const [w,b]=remaining(room),white=side()==='w',turn=chess(room).turn();$('selfclock').textContent=fmt(white?w:b);$('oppclock').textContent=fmt(white?b:w);$('selfclock').classList.toggle('active',!room.result&&turn===side());$('oppclock').classList.toggle('active',!room.result&&turn!==side());if(!watching&&room.minutes&&room.started&&!room.result&&(w<=0||b<=0)&&!busy)mutate(r=>{const [a,z]=remaining(r);if(a>0&&z>0)return;return {...r,wm:a,bm:z,result:a<=0?'b':'w',reason:'Tempo',updated:now()}}).catch(e=>say(e.message))}setInterval(clocks,500);let audioCtx;const soundSetting=$('soundSetting');soundSetting.value=localStorage.getItem('lordSound')||'on';soundSetting.onchange=()=>{localStorage.setItem('lordSound',soundSetting.value);if(soundSetting.value==='on')playSound('move')};function unlockAudio(){if(soundSetting.value!=='on')return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})}catch{}}document.addEventListener('pointerdown',unlockAudio);function playSound(kind){if(soundSetting.value!=='on'||!audioCtx||audioCtx.state!=='running')return;const t=audioCtx.currentTime;const duration=kind==='capture'?.11:.065;const buffer=audioCtx.createBuffer(1,Math.ceil(audioCtx.sampleRate*duration),audioCtx.sampleRate);const a=buffer.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.exp(-i/(a.length*.16));const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();src.buffer=buffer;filter.type='lowpass';filter.frequency.value=kind==='capture'?850:1450;gain.gain.value=.45;src.connect(filter).connect(gain).connect(audioCtx.destination);src.start(t);if(kind==='end'||kind==='check'){const osc=audioCtx.createOscillator(),g=audioCtx.createGain();osc.frequency.value=kind==='end'?440:660;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);osc.connect(g).connect(audioCtx.destination);osc.start(t);osc.stop(t+.23)}}function resultText(r){return r.result==='d'?'EMPATE':(r.result==='w'?r.whiteProfile:r.blackProfile).nick+' VENCEU!'}function roomEvents(previous,current){if(!previous)return;const n=moves(current).length;if(n>moves(previous).length){const g=chess(previous),m=moves(current)[n-1];let capture=false;try{capture=!!g.move(m).captured}catch{}playSound(capture?'capture':'move');if(chess(current).isCheck()&&!current.result)playSound('check')}if(current.result&&!previous.result){playSound('end');feedback(resultText(current)+' — '+(current.reason||'Partida encerrada'));loadGames().catch(()=>{})}else if(!watching&&!current.result&&current.offer&&current.offer!==previous.offer&&current.offer!==user.uid){feedback('O adversário propôs empate. Use Aceitar empate para confirmar.')}else if(!watching&&current.rematch&&current.rematch!==previous.rematch&&current.rematch!==user.uid&&!current.nextRoom){feedback('O adversário pediu revanche. Use Revanche para aceitar.')}}function render(){const c=chess(room,view),all=moves(room),white=side()==='w',own=white?room.whiteProfile:room.blackProfile,opp=white?room.blackProfile:room.whiteProfile;img($('selfimg'),own);img($('oppimg'),opp);$('selfname').textContent=own.nick;$('oppname').textContent=opp.nick;$('roomlabel').textContent=id;$('status').textContent=room.result?resultText(room)+' · '+(room.result==='d'?'Empate':watching?'Resultado':room.result===side()?'Vitória':'Derrota')+' · '+(room.reason||''):!room.started?'Aguardando amigo…':view<all.length?'Revisando jogada '+view:(chess(room).isCheck()?'XEQUE! · ':'')+(watching?'Modo espectador':chess(room).turn()===side()?'Sua vez':'Vez do adversário');spectatorUI();$('prev').disabled=view===0;$('next').disabled=view===all.length;renderMoves(c,all);renderCaptured(c,white);renderPlayerMeta();$('draw').textContent=room.offer&&room.offer!==user.uid?'Aceitar empate':'Empate';$('cancelRoom').hidden=!!room.started||room.host!==user.uid;$('resign').disabled=!room.started||!!room.result;$('draw').disabled=!room.started||!!room.result;$('rematch').disabled=!room.result||!room.white||!room.black;const board=$('board');board.replaceChildren();const targets=selected?c.moves({square:selected,verbose:true}).map(m=>m.to):[],last=all[view-1];for(let i=0;i<64;i++){const j=white?i:63-i,file=j%8,rank=8-Math.floor(j/8),sq='abcdefgh'[file]+rank,p=c.get(sq),el=document.createElement('button');el.className='sq '+((file+rank)%2?'light':'dark');if(last&&(last.from===sq||last.to===sq))el.classList.add('last');if(selected===sq)el.classList.add('selected');if(p?.type==='k'&&p.color===c.turn()&&c.isCheck())el.classList.add(c.isCheckmate()?'mate':'check');if(targets.includes(sq)&&$('moveStyle').value==='dots')el.classList.add('target');el.setAttribute('aria-label',sq);if(p){const im=document.createElement('img');im.alt=p.color+p.type;im.src=pieceArt(p.color,p.type);im.onerror=()=>{im.remove();el.append(({w:{p:'♙',r:'♖',n:'♘',b:'♗',q:'♕',k:'♔'},b:{p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'}})[p.color][p.type])};el.append(im)}if(i%8===0){const a=document.createElement('small');a.textContent=rank;el.append(a)}if(i>=56){const a=document.createElement('small');a.className='file';a.textContent=sq[0];el.append(a)}el.onclick=()=>click(sq).catch(e=>say(e.message));board.append(el)}if(selected&&$('moveStyle').value==='arrows')drawArrows(board,selected,targets,white);clocks();sync3(c,all,targets,last)}async function mutate(fn){if(watching||busy)return;busy=true;try{const target=R('rooms/'+id);await get(target);const t=await runTransaction(target,r=>r?fn(r):undefined,{applyLocally:false});if(!t.committed)say('A partida mudou ou a ação não é permitida.')}finally{busy=false}}async function click(sq){if(watching||busy||!room.started||room.result||view!==moves(room).length)return;const c=chess(room);if(c.turn()!==side())return;if(c.get(sq)?.color===side()){selected=sq;render();return}if(!selected)return;const from=selected;const options=c.moves({square:from,verbose:true}).filter(m=>m.to===sq);if(!options.length){selected='';render();return}let promotion='q';if(options.some(m=>m.promotion)){promotion=(prompt('Promoção: q (dama), r (torre), b (bispo), n (cavalo)','q')||'').toLowerCase();if(!['q','r','b','n'].includes(promotion))return}const expected=room.moves;selected='';await mutate(r=>{if(r.result||r.moves!==expected||!r.started)return;const g=chess(r);if(g.turn()!==side())return;const [wm,bm]=remaining(r);if(r.minutes&&(wm<=0||bm<=0))return {...r,wm,bm,result:wm<=0?'b':'w',reason:'Tempo',updated:now()};try{g.move({from,to:sq,promotion})}catch{return}return {...r,moves:JSON.stringify([...moves(r),{from,to:sq,promotion}]),wm,bm,started:now(),updated:now(),offer:'',result:g.isCheckmate()?side():g.isDraw()?'d':'',reason:g.isCheckmate()?'Xeque-mate':g.isDraw()?'Empate':''}})}bind('prev',()=>{view=Math.max(0,view-1);selected='';render()});bind('next',()=>{view=Math.min(moves(room).length,view+1);selected='';render()});bind('backhome',async()=>{await leaveWatch();page('home')});bind('share',async()=>{const url=new URL(location.href);url.search='';url.searchParams.set('room',id);if(navigator.share)await navigator.share({title:'LORD CHESS',text:'Sala '+id,url:url.href});else{await navigator.clipboard.writeText(url.href);say('Convite copiado.')}});bind('resign',()=>{if(confirm('Desistir da partida?'))return mutate(r=>{if(r.result||!r.started)return;const [wm,bm]=remaining(r);return {...r,wm,bm,result:side()==='w'?'b':'w',reason:'Desistência',updated:now()}})});bind('draw',()=>mutate(r=>{if(r.result||!r.started)return;if(r.offer&&r.offer!==user.uid){const [wm,bm]=remaining(r);return {...r,wm,bm,result:'d',reason:'Acordo',updated:now()}}return {...r,offer:user.uid}}));bind('rematch',async()=>{
+  if(!room?.result)return;
+  if(!(room.rematch&&room.rematch!==user.uid)){
+    await mutate(r=>({...r,rematch:user.uid}));
+    say('Pedido de revanche enviado. Aguardando seu amigo aceitar.');
+    return;
+  }
+  /* Quem aceita também escolhe, explicitamente, com o personagem anterior
+     pré-selecionado. Antes, esse lado herdava em silêncio e só quem tinha
+     pedido levava um modal surpresa — era daí que vinha a impressão de que
+     a escolha de um arrastava a do outro. Cancelar não cria sala nenhuma. */
+  const old=id,antiga=room,mySide=side(),otherUid=mySide==='w'?antiga.black:antiga.white;
+  requested3=antiga.gameMode==='3d';
+  if(requested3){
+    const nick=(mySide==='w'?antiga.blackProfile:antiga.whiteProfile)?.nick||'Seu amigo';
+    setupCharacter3=await chooseCharacter3({
+      title:'Revanche imersiva 3D',
+      subtitle:nick+' pediu revanche. As cores invertem: desta vez você joga '+colorText3(mySide==='w'?'b':'w')+', '+timeText3(antiga.minutes)+'. '+nick+' escolhe o personagem dele quando entrar.',
+      preselected:normalizeCharacter(mySide==='w'?antiga.whiteCharacter:antiga.blackCharacter),
+      previousLabel:true,
+      confirmLabel:'Criar a revanche',
+    });
+    localStorage.setItem('lord3Character',setupCharacter3);
+  }
+  if(id!==old||!room||room.nextRoom)return;
+  const code=randomCode();
+  await set(R('rooms/'+code),newRoom(antiga.minutes,mySide==='w'?'b':'w',otherUid,['friends','all'].includes(antiga.spectatorMode)?antiga.spectatorMode:'none'));
+  await update(R('rooms/'+old),{nextRoom:code});
+  await enter(code,{rematch:true});
+});
+async function loadGames(){if(!user)return;const uid=user.uid,ss=await Promise.all(['white','black'].map(k=>get(query(R('rooms'),orderByChild(k),equalTo(uid)))));const map={};ss.forEach(s=>s.forEach(x=>{map[x.key]=x.val()}));games=Object.entries(map).sort((a,b)=>a[1].created-b[1].created);let win=0,loss=0,draw=0,rating=1200;for(const [k,r] of games){if(!r.result)continue;const s=r.white===uid?'w':'b',score=r.result==='d'?.5:r.result===s?1:0;if(score===1)win++;else if(score===0)loss++;else draw++;rating+=Math.round(24*(score-.5))}rating+=Number((await get(R('ratingAdjustments/'+uid))).val()||0);localRating=rating;publishMetrics();renderPlayerMeta();const total=win+loss+draw;$('rating').textContent='Rating amistoso: '+rating;$('level').textContent='Nível '+(1+Math.floor(total/10));$('xp').value=total%10;$('stats').replaceChildren();for(const [label,n] of [['Vitórias',win],['Derrotas',loss],['Empates',draw],['Total',total],['Últimas 24h',games.filter(([k,r])=>r.result&&r.updated>=now()-86400000).length],['Rating',rating],['Nível',1+Math.floor(total/10)]]){const d=document.createElement('div'),b=document.createElement('strong');b.textContent=n;d.append(label,b);$('stats').append(d)}$('games').replaceChildren();for(const [k,r] of [...games].reverse()){const b=document.createElement('button');b.className='history';b.textContent=(r.white===uid?r.blackProfile:r.whiteProfile).nick+' · '+(r.result?'Finalizada':'Em andamento')+' · '+new Date(r.created).toLocaleDateString('pt-BR');b.onclick=()=>enter(k).catch(e=>say(e.message));$('games').append(b)}}bind('resume',()=>id&&enter(id));
 let socialOff=[], relations={}, incoming={}, directory={}, presence={}, presenceRef=null, presenceDisconnect=null;
 const norm=x=>x.trim().toLowerCase();
 function stopSocial(){resetToasts();leaveWatch().catch(()=>{});watchInvites={};for(const f of socialOff)f();socialOff=[];if(presenceDisconnect)presenceDisconnect.cancel().catch(()=>{});if(presenceRef)set(presenceRef,null).catch(()=>{});presenceRef=null;presenceDisconnect=null;relations={};incoming={};directory={};presence={};$('resume').hidden=true;}
@@ -61,8 +152,36 @@ function resetToasts(){clearTimeout(toastTimer);toastQueue=[];toastSeen.clear();
 function closeToast(){clearTimeout(toastTimer);$('toast46').hidden=true;toastActive=false;showToast()}
 function showToast(){if(toastActive||!user)return;const item=toastQueue.shift();if(!item)return;if(!item.valid())return showToast();toastActive=true;const el=$('toast46');el.replaceChildren();const row=document.createElement('div');row.className='row';if(item.uid){const a=document.createElement('img');a.className='avatar';img(a,directory[item.uid]);row.append(a)}const text=document.createElement('strong');text.textContent=item.title;row.append(text,action('×',closeToast));el.append(row);line(el,(item.uid?(directory[item.uid]?.nick||'Jogador')+' · ':'')+item.message);for(const [label,fn] of item.actions){el.append(action(label,async()=>{if(!item.valid()){closeToast();return}await fn();closeToast()}))}const bar=document.createElement('div');bar.className='bar';el.append(bar);el.hidden=false;playSound('check');toastTimer=setTimeout(closeToast,8000)}
 function scanToasts(){if(!user)return;const items=[];for(const [uid,state] of Object.entries(relations))if(state==='received')items.push({key:'f:'+uid,uid,title:'Solicitação de amizade',message:'Quer adicionar você.',valid:()=>relations[uid]==='received',actions:[['Aceitar',()=>acceptFriend(uid)],['Recusar',()=>removeFriend(uid)]]});for(const [uid,v] of Object.entries(incoming))items.push({key:'g:'+uid+':'+v.room,uid,title:'Convite para jogar',message:v.minutes?v.minutes+' minutos':'Sem limite',valid:()=>incoming[uid]?.room===v.room,actions:[['Aceitar',async()=>{if(room&&room.started&&!room.result&&!watching)throw Error('Finalize sua partida atual.');await enter(v.room);await set(R('invites/'+user.uid+'/'+uid),null)}],['Recusar',()=>set(R('invites/'+user.uid+'/'+uid),null)]]});for(const [uid,v] of Object.entries(watchInvites))items.push({key:'s:'+uid+':'+v.room,uid,title:'Convite para assistir',message:'Convidou você como espectador.',valid:()=>watchInvites[uid]?.room===v.room,actions:[['Aceitar',()=>acceptWatch(uid,v)],['Recusar',()=>set(R('spectatorInvites/'+user.uid+'/'+uid),null)]]});for(const [key,v] of Object.entries(announcements))if(!readAnnouncements[key])items.push({key:'a:'+key,title:'Comunicado LORD CHESS',message:v.message,valid:()=>!readAnnouncements[key],actions:[['Marcar como lida',()=>set(R('announcementReads/'+user.uid+'/'+key),true)]]});const current=new Set(items.map(x=>x.key));for(const key of toastSeen)if(key.startsWith('f:')&&!current.has(key))toastSeen.delete(key);for(const item of items)if(!toastSeen.has(item.key)){toastSeen.add(item.key);toastQueue.push(item)}showToast()}
-async function leaveWatch(){if(!watching)return;watching=false;if(unsub){unsub();unsub=null}room=null;id=undefined;const r=watchRef,d=watchDisconnect;watchRef=null;watchDisconnect=null;if(countOff){countOff();countOff=null;countRoom=''}if(d)await d.cancel().catch(()=>{});if(r)await set(r,null).catch(()=>{});$('resume').hidden=true}
-async function openWatch(code){if(room&&room.started&&!room.result&&!watching)throw Error('Finalize sua partida atual.');await leaveWatch();const r=R('rooms/'+code),snapshot=await get(r),value=snapshot.val();if(!value||!value.started)throw Error('Partida indisponível.');if(value.white===user.uid||value.black===user.uid)return enter(code);if(!value.spectatorMode||value.spectatorMode==='none')throw Error('Espectadores não permitidos.');const membership=R('spectators/'+code+'/'+user.uid);await set(membership,true);watchRef=membership;watchDisconnect=onDisconnect(membership);await watchDisconnect.remove();if(unsub)unsub();watching=true;watchSide='w';id=code;room=value;view=moves(room).length;selected='';page('game');render();unsub=onValue(r,snap=>{const old=room;room=snap.val();if(!room){leaveWatch();page('home');return}if(view===moves(old).length)view=moves(room).length;render();roomEvents(old,room)},()=>{leaveWatch();page('home');say('Acesso à transmissão encerrado.')})}
+async function leaveWatch(){if(!watching)return;watching=false;roomEpoch++;if(unsub){unsub();unsub=null}room=null;id=undefined;const r=watchRef,d=watchDisconnect;watchRef=null;watchDisconnect=null;if(countOff){countOff();countOff=null;countRoom=''}if(d)await d.cancel().catch(()=>{});if(r)await set(r,null).catch(()=>{});$('resume').hidden=true}
+async function openWatch(code){
+  if(room&&room.started&&!room.result&&!watching)throw Error('Finalize sua partida atual.');
+  code=String(code||'').trim().toUpperCase();
+  if(!/^[A-Z2-9]{8}$/.test(code))throw Error('Código inválido.');
+  await leaveWatch();
+  const epoch=beginRoomTransition('Entrando como espectador…');
+  try{
+    const r=R('rooms/'+code),value=(await get(r)).val();
+    if(epoch!==roomEpoch)return;
+    if(!value||!value.started)throw Error('Partida indisponível.');
+    if(value.white===user.uid||value.black===user.uid)return enter(code);
+    if(!value.spectatorMode||value.spectatorMode==='none')throw Error('Espectadores não permitidos.');
+    const membership=R('spectators/'+code+'/'+user.uid);
+    await set(membership,true);
+    watchRef=membership;watchDisconnect=onDisconnect(membership);
+    await watchDisconnect.remove();
+    if(epoch!==roomEpoch)return;
+    watching=true;watchSide='w';id=code;room=value;view=moves(room).length;selected='';
+    showRoomTransition();
+    render();   // espectador de sala 3D cai na mesa 3D, como os jogadores
+    unsub=onValue(r,snap=>{
+      if(epoch!==roomEpoch)return;
+      const old=room;room=snap.val();
+      if(!room){leaveWatch();page('home');return}
+      if(old&&view===moves(old).length)view=moves(room).length;
+      render();roomEvents(old,room);
+    },()=>{if(epoch!==roomEpoch)return;leaveWatch();page('home');say('Acesso à transmissão encerrado.')});
+  }catch(e){failRoomTransition(epoch);throw e}
+}
 async function acceptWatch(uid,v){await openWatch(v.room);await set(R('spectatorInvites/'+user.uid+'/'+uid),null)}
 function spectatorUI(){const enabled=!!room.spectatorMode&&room.spectatorMode!=='none';$('spectatorPanel').hidden=!enabled&&!watching;$('flipWatch').hidden=!watching;for(const k of ['share','resign','draw','rematch','cancelRoom'])if(watching)$(k).hidden=true;else if(k!=='cancelRoom')$(k).hidden=false;if(countRoom!==id&&enabled){if(countOff)countOff();countRoom=id;countOff=onValue(R('spectators/'+id),snap=>{$('spectatorCount').textContent=snap.size+' espectador(es)';$('spectatorCount').title=Object.keys(snap.val()||{}).map(u=>directory[u]?.nick||'Jogador').join(', ')},()=>{$('spectatorCount').textContent='Espectadores'})}}
 bind('flipWatch',()=>{watchSide=watchSide==='w'?'b':'w';render()});
@@ -70,27 +189,771 @@ let localRating=null,localPing=null,metrics={},metricUid='',metricBusy=false;con
 function renderMoves(c,all){const el=$('notation'),history=chess(room).history();el.replaceChildren();if(!history.length){el.textContent='Nenhum movimento ainda';return}for(let i=0;i<history.length;i+=2){const row=document.createElement('div');row.className='moveline';const num=document.createElement('span');num.textContent=(i/2+1)+'.';row.append(num);for(let j=i;j<Math.min(i+2,history.length);j++){const b=document.createElement('button');b.textContent=history[j];b.classList.toggle('current',view===j+1);b.onclick=()=>{view=j+1;selected='';render()};row.append(b)}el.append(row)}const active=el.querySelector('.current');if(active)el.scrollTop=active.offsetTop-el.offsetTop-el.clientHeight/2;}
 function renderCaptured(c,white){const h=c.history({verbose:true});for(const [key,color] of [['self',white?'w':'b'],['opp',white?'b':'w']]){const el=$(key+'captured');el.replaceChildren();for(const m of h.filter(m=>m.color===color&&m.captured).sort((a,b)=>'pnbrq'.indexOf(a.captured)-'pnbrq'.indexOf(b.captured))){const im=document.createElement('img');im.src=pieceArt(color==='w'?'b':'w',m.captured);im.alt=m.captured;el.append(im)}}}
 function drawArrows(board,from,targets,white){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 800 800');svg.classList.add('move-arrows');const pos=s=>{let x='abcdefgh'.indexOf(s[0]),y=8-Number(s[1]);return white?[x*100+50,y*100+50]:[(7-x)*100+50,(7-y)*100+50]};const [x,y]=pos(from);for(const t of targets){const [a,b]=pos(t),dx=a-x,dy=b-y,knight=(Math.abs(dx)===200&&Math.abs(dy)===100)||(Math.abs(dx)===100&&Math.abs(dy)===200),cx=knight&&Math.abs(dx)>Math.abs(dy)?a:x,cy=knight&&Math.abs(dy)>Math.abs(dx)?b:y,angle=Math.atan2(b-(knight?cy:y),a-(knight?cx:x)),u=a-24*Math.cos(angle),v=b-24*Math.sin(angle),line=document.createElementNS(ns,'path');line.setAttribute('d',`M ${x} ${y} ${knight?`L ${cx} ${cy}`:""} L ${u} ${v} M ${u-22*Math.cos(angle-.55)} ${v-22*Math.sin(angle-.55)} L ${u} ${v} L ${u-22*Math.cos(angle+.55)} ${v-22*Math.sin(angle+.55)}`);line.setAttribute('fill','none');line.setAttribute('stroke','#36a849');line.setAttribute('stroke-width','11');line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-linejoin','round');line.setAttribute('opacity','.85');svg.append(line)}board.append(svg)}
-function renderPlayerMeta(){if(!room||!user)return;const white=side()==='w';for(const [key,uid] of [['self',white?room.white:room.black],['opp',white?room.black:room.white]]){const m=uid===user.uid?{rating:localRating,ping:localPing}:metrics[uid]||{};$(key+'rating').textContent='Rating '+(m.rating??'—');$(key+'ping').textContent=m.ping==null?'Ping —':m.ping+' ms';$(key+'ping').style.color=m.ping==null?'':m.ping<100?'#75bd55':m.ping<250?'#d9a443':'#e36a65'}}
-async function publishMetrics(){if(!user||metricBusy)return;metricBusy=true;const uid=user.uid;try{if(metricUid!==uid){metricUid=uid;metrics={};localPing=null}const t=performance.now();await set(R('playerMetrics/'+uid+'/probe'),Date.now());localPing=Math.round(performance.now()-t);await update(R('playerMetrics/'+uid),{rating:localRating,ping:localPing,updated:Date.now()});}catch{}finally{metricBusy=false;renderPlayerMeta()}}
+function renderPlayerMeta(){
+  if(!room||!user)return;
+  const white=side()==='w';
+  for(const [key,uid] of [['self',white?room.white:room.black],['opp',white?room.black:room.white]]){
+    const m=uid===user.uid?{rating:localRating,ping:localPing}:metrics[uid]||{};
+    /* validPing também limpa o que já está no banco: um "25709 ms" publicado
+       por uma aba suspensa vira "Ping —" na tela de quem está olhando. */
+    const ping=validPing(m.ping);
+    $(key+'rating').textContent='Rating '+(m.rating??'—');
+    $(key+'ping').textContent=ping==null?'Ping —':ping+' ms';
+    $(key+'ping').style.color=ping==null?'':ping<100?'#75bd55':ping<250?'#d9a443':'#e36a65';
+  }
+}
+async function publishMetrics(){
+  if(!user||metricBusy||document.hidden)return;
+  metricBusy=true;
+  const uid=user.uid;
+  try{
+    if(metricUid!==uid){metricUid=uid;metrics={};localPing=null}
+    /* A amostra só vale se a aba ficou visível o tempo inteiro e o set()
+       respondeu dentro do prazo. Sem isso, uma aba suspensa pelo sistema
+       fazia o jogo publicar — e mostrar — coisas como "25709 ms". Amostra
+       descartada não vira número inventado: fica a última válida, ou
+       "Ping —" se ainda não houve nenhuma. */
+    let hiddenDuring=false;
+    const onVis=()=>{if(document.hidden)hiddenDuring=true};
+    document.addEventListener('visibilitychange',onVis);
+    const t=performance.now();
+    try{
+      await Promise.race([
+        set(R('playerMetrics/'+uid+'/probe'),Date.now()),
+        new Promise((_,reject)=>setTimeout(()=>reject(Error('tempo limite do ping')),PING_TIMEOUT_MS)),
+      ]);
+      const sample=validPing(performance.now()-t,{hidden:hiddenDuring||document.hidden});
+      if(sample!=null)localPing=sample;
+    }catch{}finally{document.removeEventListener('visibilitychange',onVis)}
+    await update(R('playerMetrics/'+uid),{rating:localRating,ping:localPing,updated:Date.now()});
+  }catch{}finally{metricBusy=false;renderPlayerMeta()}
+}
 let metricsOff=null;onAuthStateChanged(auth,u=>{if(metricsOff)metricsOff();metricsOff=null;localRating=null;localPing=null;metrics={};if(u&&!u.isAnonymous){metricsOff=onValue(R('playerMetrics'),s=>{metrics=s.val()||{};renderPlayerMeta()},()=>{});}});setInterval(()=>{if(user)publishMetrics()},15000);
-let immersive=false, requested3=false, scene3=null, loading3=false;
-const mode3=document.createElement('button');mode3.className='primary';mode3.textContent='Jogar imersivo 3D';$('play').after(mode3);$('play').textContent='Jogar clássico 2D';
-const choice=document.createElement('label');choice.innerHTML='Seu personagem<select id="character3"><option value="foxy">Foxy — Raposa</option><option value="scubby">Scubby — Doberman</option></select>';$('setup').prepend(choice);choice.hidden=true;
-const chosen3=()=>requested3?$('character3').value:'';
-$('play').addEventListener('click',()=>{requested3=false;choice.hidden=true});mode3.onclick=()=>{ $('setup').hidden=true;$('play').onclick();requested3=true;choice.hidden=false;};
-const guest=document.createElement('dialog');guest.innerHTML='<h3>Escolha seu personagem</h3><button value="foxy">Foxy</button> <button value="scubby">Scubby</button> <button value="cancel">Cancelar</button>';document.body.append(guest);function chooseGuest3(){return new Promise((resolve,reject)=>{guest.querySelectorAll('button').forEach(b=>b.onclick=()=>guest.close(b.value));guest.onclose=()=>{if(['foxy','scubby'].includes(guest.returnValue))resolve(guest.returnValue);else reject(Error('Escolha cancelada.'))};guest.returnValue='cancel';guest.showModal()})}
-const panel3=document.createElement('div');panel3.hidden=true;panel3.innerHTML='<div style="display:flex;gap:6px;padding:8px"><select id="quality3" aria-label="Qualidade"><option value="1">Leve</option><option value="1.5">Média</option><option value="2">Alta</option></select><button id="camera3">Câmera</button></div><div id="stage3" style="height:min(70vh,580px);width:100%;position:relative;background:#241811"></div><small id="hint3">Toque numa peça e depois no destino.</small>';$('board').before(panel3);
-async function sync3(){panel3.hidden=!immersive;$('board').style.display=immersive?'none':'';if(!immersive)return;if(scene3){scene3.update();return}if(loading3)return;loading3=true;try{const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/+esm');const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/loaders/GLTFLoader.js/+esm');scene3=make3(T,GLTFLoader);scene3.update()}catch(e){$('hint3').textContent='Falha no 3D: '+e.message+' — recarregue a página.'}finally{loading3=false}}
-function make3(T,GLTFLoader){const host=$('stage3'),scene=new T.Scene();scene.background=new T.Color(0x241911);scene.fog=new T.Fog(0x241911,16,36);const camera=new T.PerspectiveCamera(48,1,.1,60),renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(1);host.append(renderer.domElement);renderer.domElement.style.cssText='width:100%;height:100%;touch-action:none;display:block';scene.add(new T.HemisphereLight(0xffe4c0,0x403030,2));const light=new T.PointLight(0xffbd75,90,25);light.position.set(-3,8,2);scene.add(light);const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.75});function mesh(g,c,x,y,z,parent=scene){const m=new T.Mesh(g,mat(c));m.position.set(x,y,z);parent.add(m);return m}const box=(w,h,d,c,x,y,z,p)=>mesh(new T.BoxGeometry(w,h,d),c,x,y,z,p);const ball=(a,b,c,col,x,y,z,p)=>{const m=mesh(new T.SphereGeometry(1,16,12),col,x,y,z,p);m.scale.set(a,b,c);return m};const cyl=(a,b,h,c,x,y,z,p)=>mesh(new T.CylinderGeometry(a,b,h,20),c,x,y,z,p);box(15,.4,12,0x56321c,0,-.3,0);box(30,12,.3,0x39251e,0,4,-9);box(30,.3,30,0x302219,0,-3,0);for(let i=-12;i<13;i+=2)box(.12,10,.18,0x65432b,i,3,-8.8);for(let i=-1;i<=1;i+=2){box(2,.15,1,0x805030,i*6,3,-8);ball(.3,.4,.3,0xffb04b,i*6,4,-8)}const squares=[],pieces=new T.Group();scene.add(pieces);for(let i=0;i<64;i++){const x=i%8-3.5,z=Math.floor(i/8)-3.5;const m=box(.99,.12,.99,(i%8+Math.floor(i/8))%2?0x956441:0xe4c69a,x,0,z);m.userData.i=i;squares.push(m)}const actors=[null,null], keys=['',''], loader=new GLTFLoader();let lastRoom='',lastCount=-1,gesture=null;
-function bone(root,name){let found;root.traverse(o=>{if(o.isBone&&o.name.includes(name))found=o});return found}
-function loadActor(i,key){if(keys[i]===key)return;keys[i]=key;if(actors[i])scene.remove(actors[i].root);actors[i]=null;if(!key)return;loader.load('models/'+key+'.glb',g=>{if(keys[i]!==key)return;const root=new T.Group(), model=g.scene;root.add(model);model.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3()),scale=5.8/size.y;model.scale.multiplyScalar(scale);model.position.sub(center.multiplyScalar(scale));model.position.y+=.2;root.position.set(0,.4,i===0?-5.6:5.6);root.rotation.y=i===0?0:Math.PI;scene.add(root);const arm=bone(model,'RUpperarm'), elbow=bone(model,'RForearm1'), palm=bone(model,'RPalm'), head=bone(model,'HumanHead_');const bones=[arm,elbow,head].filter(Boolean).map(b=>[b,b.quaternion.clone()]);actors[i]={root,arm,elbow,palm,head,bones};if(i===1){model.traverse(o=>{if(o.isMesh)o.frustumCulled=false})} },undefined,e=>{$('hint3').textContent='Não foi possível carregar '+key+'.glb. Confira a pasta models.';});}
-function syncActors(){if(!room)return;const own=side()==='w'?room.whiteCharacter:room.blackCharacter,opp=side()==='w'?room.blackCharacter:room.whiteCharacter;loadActor(0,opp);loadActor(1,own);const n=moves(room).length;if(lastRoom===id&&n>lastCount&&lastCount>=0){const m=chess(room).history({verbose:true}).at(-1);if(m)gesture={i:m.color===side()?1:0,start:performance.now(),from:m.from,to:m.to};}lastRoom=id;lastCount=n;}
-function aim(b,child,target){if(!b||!child)return;b.updateWorldMatrix(true,true);const origin=b.getWorldPosition(new T.Vector3()),direction=child.getWorldPosition(new T.Vector3()).sub(origin).normalize(),desired=target.clone().sub(origin).normalize();if(!direction.lengthSq()||!desired.lengthSq())return;const delta=new T.Quaternion().setFromUnitVectors(direction,desired),world=b.getWorldQuaternion(new T.Quaternion());const parent=b.parent.getWorldQuaternion(new T.Quaternion()).invert();b.quaternion.copy(parent.multiply(delta).multiply(world));b.updateWorldMatrix(true,true)}
-function squarePoint(s){const cells=[...$('board').querySelectorAll('.sq')],i=cells.findIndex(c=>c.getAttribute('aria-label')===s);return new T.Vector3(i%8-3.5,.85,Math.floor(i/8)-3.5)}
-function animateActors(){const t=performance.now();for(let i=0;i<2;i++){const a=actors[i];if(!a)continue;for(const [b,q] of a.bones)b.quaternion.copy(q);a.root.position.y=.4+Math.sin(t/1100+i)*.025;if(a.head)a.head.rotateY(Math.sin(t/1900+i)*.025);a.root.updateMatrixWorld(true);if(gesture?.i===i){const f=(t-gesture.start)/1250;if(f>=1){gesture=null;continue}const weight=Math.sin(Math.PI*f),target=squarePoint(gesture.from).lerp(squarePoint(gesture.to),Math.max(0,Math.min(1,(f-.3)/.4)));target.y+=.65*weight;for(let j=0;j<3;j++){aim(a.arm,a.elbow,target);aim(a.elbow,a.palm,target)}for(const [b,q] of a.bones)if(b!==a.head)b.quaternion.slerp(q,1-weight);}}}
-let elevated=false;$('camera3').onclick=()=>{elevated=!elevated;resize()};$('quality3').onchange=()=>{renderer.setPixelRatio(Number($('quality3').value));resize()};function resize(){if(!host.clientWidth||!host.clientHeight)return;camera.aspect=host.clientWidth/host.clientHeight;camera.position.set(0,elevated?12:5.8,elevated?8:8.8);camera.lookAt(0,0,-.7);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight,false)}new ResizeObserver(resize).observe(host);const ray=new T.Raycaster();renderer.domElement.addEventListener('pointerup',e=>{const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);const hit=ray.intersectObjects(squares)[0];if(hit)$('board').querySelectorAll('.sq')[hit.object.userData.i]?.click()});let signature='',previous={};function update(){syncActors();const cells=[...$('board').querySelectorAll('.sq')];if(cells.length!==64)return;const sig=cells.map(c=>c.className+':'+(c.querySelector('img')?.alt||'')).join('|');if(sig===signature)return;signature=sig;for(const p of [...pieces.children]){p.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});pieces.remove(p)}const next={};cells.forEach((c,i)=>{const x=i%8-3.5,z=Math.floor(i/8)-3.5;const target=c.classList.contains('target')||(selected&&room&&chess(room,view).moves({square:selected,verbose:true}).some(m=>m.to===c.getAttribute('aria-label')));squares[i].material.color.set(c.classList.contains('selected')?0xc5b74b:target?0x64a14a:c.classList.contains('last')?0xb0a14a:(i%8+Math.floor(i/8))%2?0x956441:0xe4c69a);const p=c.querySelector('img')?.alt;if(!p)return;next[i]=p;const g=new T.Group();pieces.add(g);g.position.set(x,.1,z);const col=p[0]==='w'?0xf3e0b6:0x252526,k=p[1],h={p:.48,r:.62,n:.75,b:.8,q:.95,k:1.05}[k]||.5;cyl(.28,.34,.15,col,0,.08,0,g);cyl(.12,.25,h*.65,col,0,h*.4,0,g);if(k==='n'){ball(.18,.28,.25,col,0,h*.78,0,g);box(.25,.2,.35,col,0,h*.8,-.15,g)}else if(k==='r'){cyl(.25,.25,.18,col,0,h,0,g);for(let j=0;j<4;j++)box(.12,.13,.12,col,Math.cos(j*Math.PI/2)*.18,h+.12,Math.sin(j*Math.PI/2)*.18,g)}else{ball(k==='p'?.18:.23,.17,.2,col,0,h,0,g);if(k==='k'){box(.09,.3,.09,col,0,h+.23,0,g);box(.27,.08,.09,col,0,h+.25,0,g)}if(k==='q')for(let j=0;j<5;j++)ball(.07,.1,.07,col,Math.cos(j*1.257)*.19,h+.17,Math.sin(j*1.257)*.19,g)}if(previous[i]!==p){const from=Object.keys(previous).find(j=>previous[j]===p&&!cells[j].querySelector('img'));if(from!==undefined){g.position.set(Number(from)%8-3.5,.1,Math.floor(Number(from)/8)-3.5);g.userData.dest=new T.Vector3(x,.1,z)}}});previous=next;resize()}renderer.setAnimationLoop(()=>{if(panel3.hidden||$('game').hidden)return;animateActors();for(const g of pieces.children)if(g.userData.dest)g.position.lerp(g.userData.dest,.14);renderer.render(scene,camera)});resize();return {update}}
+/* ==========================================================================
+ * MODO IMERSIVO 3D — cola entre o jogo e a cena (scene3d.js)
+ * --------------------------------------------------------------------------
+ * A cena não conhece Firebase nem chess.js; o jogo não conhece Three.js.
+ * Tudo que os dois trocam passa por aqui: o render() chama sync3() com o
+ * estado já calculado, a decisão do que fazer com ele mora em
+ * game3d-logic.js (testável em Node), e o clique na mesa volta para o mesmo
+ * click(sq) do tabuleiro clássico — nenhuma regra de xadrez é duplicada.
+ *
+ * Não existe botão de voltar ao clássico, nem estado local de "modo de
+ * exibição": a visibilidade do 3D sai só de room.gameMode, que só é escrito
+ * na criação da sala. Se o 3D falhar, a falha é tratada dentro do 3D, com
+ * nova tentativa — relógio, desistir e empate continuam na tela.
+ * ========================================================================== */
+let immersive = false, requested3 = false, scene3 = null, scene3Promise = null;
+let tela3 = null;      // o que a cena da partida está mostrando agora
+let desired3 = null;   // o último estado que o render() pediu
+let setupCharacter3 = normalizeCharacter(localStorage.getItem('lord3Character')) || 'foxy';
+const CHARACTER3 = {
+  foxy: { name: 'Foxy', desc: 'A raposa do bar — calma até a hora do xeque.', img: 'data:image/jpeg;base64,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' },
+  scubby: { name: 'Scubby', desc: 'O doberman de corrente de ouro. Não pisca.', img: 'data:image/jpeg;base64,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' },
+};
+const chosen3 = () => (requested3 ? setupCharacter3 : '');
+
+/* ------------------------------------------------------------------- estilo */
+{
+  const style = document.createElement('style');
+  style.textContent = `
+#mode3{margin:10px 0 0;background:linear-gradient(160deg,#6b3a1c,#40220f);border:1px solid #a96f35;box-shadow:0 3px 0 #2a1508;color:#ffe3b8}
+#preview3{width:100%;margin-top:10px;background:transparent;border:1px dashed #a96f35;color:#e8c48c;font-weight:650}
+.char3title{font-weight:700;margin:4px 0 2px}
+.char3sub{color:#b7b0a6;font-size:13px;margin:0 0 10px;line-height:1.45}
+.cards3{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card3{position:relative;padding:0;overflow:hidden;text-align:left;border-radius:14px;border:2px solid #4a443c;background:#2a211a;color:#f5ead8;min-height:0}
+.card3 img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 22%}
+.card3 .who{padding:9px 11px 11px}
+.card3 .who strong{display:block;font-size:17px;letter-spacing:.02em}
+.card3 .who span{display:block;font-size:12.5px;line-height:1.35;color:#c9bda8;margin-top:2px}
+.card3[aria-pressed="true"]{border-color:#e8b34c;box-shadow:0 0 0 2px #e8b34c66,0 8px 22px #0008}
+.card3[aria-pressed="true"]::after{content:"✓ Seu personagem";position:absolute;top:8px;left:8px;background:#e8b34c;color:#2a1508;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px}
+.card3 .badge3{position:absolute;top:8px;right:8px;max-width:72%;background:#14100cd9;color:#f0d9b5;border:1px solid #a96f35;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dialog3{width:min(94vw,480px);border:1px solid #5d4630;border-radius:18px;background:linear-gradient(170deg,#2e2118,#1d150f);color:#f5ead8;padding:20px;box-shadow:0 24px 70px #000c}
+.dialog3::backdrop{background:#0d0806cc;backdrop-filter:blur(3px)}
+.dialog3 h3{margin:0 0 6px;font-size:21px;color:#f0c36b}
+.dialog3 .actions3{display:flex;gap:10px;margin-top:16px}
+.dialog3 .actions3 .primary{flex:1;width:auto}
+#entering{padding:56px 20px;text-align:center}
+#entering .spin3{margin:0 auto 16px}
+#game.entering>*:not(#entering){display:none!important}
+.spin3{width:34px;height:34px;border-radius:50%;border:3px solid #5d4630;border-top-color:#e8b34c;animation:spin3 .9s linear infinite}
+@keyframes spin3{to{transform:rotate(360deg)}}
+#panel3{padding:0 10px}
+#stage3{position:relative;width:100%;height:clamp(320px,calc(100dvh - 392px),600px);background:#1c0f0b;border:1px solid #5d4630;border-radius:16px;overflow:hidden;box-shadow:0 14px 40px #0009}
+#stage3 canvas{border-radius:16px}
+.overlay3{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,#3a2415ee,#170d08f5);color:#f0d9b5}
+.overlay3 p{margin:0;max-width:360px;line-height:1.5}
+.overlay3[hidden]{display:none!important}
+.note3{position:absolute;z-index:6;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;max-width:94%;background:#1d120be6;border:1px solid #a96f35;color:#f0d9b5;border-radius:999px;padding:6px 8px 6px 14px;font-size:12.5px}
+.note3[hidden]{display:none!important}
+.note3 button{min-height:32px;padding:4px 12px;border-radius:999px;background:#e8b34c;color:#2a1508;border:0;font-weight:800;font-size:12.5px;white-space:nowrap}
+.bar3{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 4px 2px;font-size:13px;color:#c9bda8}
+.bar3 .hint3{flex:1 1 180px;min-width:150px}
+.bar3 .load3{color:#e8c48c;font-size:12.5px}
+.bar3 label{display:flex;gap:6px;align-items:center;font-size:12.5px;color:#a99c88}
+.emotes3{display:inline-flex;gap:2px;background:#2e2118;border:1px solid #5d4630;border-radius:999px;padding:3px}
+.emotes3 button{min-height:36px;min-width:46px;padding:3px 8px;border:0;border-radius:999px;background:transparent;font-size:19px;line-height:1}
+.emotes3 button:hover:not(:disabled){background:#4a3018}
+.emotes3 button:disabled{opacity:.35}
+#previewDialog .tools3 .emotes3 button{min-height:36px;padding:3px 8px;background:transparent;border:0}
+.bar3 select{width:auto;margin:0;padding:7px 28px 7px 10px;min-height:36px;border-radius:999px;background:#2e2118;border:1px solid #5d4630;color:#f0d9b5;font-size:13px;font-weight:650}
+/* a mesa 3D pede largura no desktop e compactação no celular, para nome,
+   foto, rating, ping e os dois relógios conviverem com a cena na tela */
+body.game3 main{max-width:860px}
+body.game3 #game>.row{padding:6px 12px 0}
+body.game3 #game>.row button{min-height:38px;padding:6px 12px}
+body.game3 #roomlabel{color:#a99c88;font-size:13px;letter-spacing:.08em}
+body.game3 #game .player{padding:7px 12px;gap:10px}
+body.game3 #game .avatar{width:42px;height:42px;border-radius:9px;border:1px solid #5d4630}
+body.game3 #game .clock{font-size:23px;padding:7px 12px;border-radius:9px}
+body.game3 #game .captured{min-height:0}
+body.game3 #spectatorPanel{margin:6px 10px 0;padding:7px 12px;display:flex;gap:10px;align-items:center;font-size:13px}
+body.game3 #spectatorPanel[hidden]{display:none!important}
+body.game3 #spectatorPanel button{min-height:36px;padding:5px 12px;margin-left:auto}
+body.game3 #status{padding:8px 12px 2px;font-weight:650}
+@media (max-width:560px){
+  #stage3{height:clamp(280px,calc(100dvh - 448px),540px);border-radius:13px}
+  .bar3{gap:4px 10px}
+  .bar3 .hint3{flex-basis:100%}
+  .bar3{gap:5px 7px}
+  .bar3 label{font-size:0;gap:0}
+  .bar3 select{font-size:12.5px;padding:7px 22px 7px 9px}
+  #camera3{max-width:118px}
+  #quality3{max-width:94px}
+  .emotes3 button{min-width:40px;font-size:18px}
+  .dialog3{padding:16px}
+  .card3 .who strong{font-size:16px}
+}
+#previewDialog{width:min(97vw,860px);padding:14px}
+#previewDialog .head3{display:flex;gap:10px;align-items:flex-start}
+#previewDialog .head3 div{flex:1}
+#previewDialog .head3 button{min-height:38px;padding:6px 14px;border-radius:999px}
+#previewStage{position:relative;width:100%;height:clamp(300px,58dvh,540px);background:#1c0f0b;border:1px solid #5d4630;border-radius:14px;overflow:hidden;margin-top:10px}
+#previewDialog .tools3{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#previewDialog .tools3 button{min-height:40px;padding:7px 14px;border-radius:999px;background:#2e2118;border:1px solid #5d4630;color:#f0d9b5;font-weight:700;font-size:13.5px}
+#previewDialog .tools3 button.gold{background:#e8b34c;color:#2a1508;border-color:#e8b34c}
+#previewStatus{min-height:20px;margin:8px 2px 0;color:#e8c48c;font-size:13.5px;line-height:1.45}
+html[data-appearance="light"] .char3sub{color:#555}
+html[data-appearance="light"] .bar3{color:#5a4a38}
+`;
+  document.head.append(style);
+}
+
+/* --------------------------------------------------------- cartões e diálogo */
+function characterCards({ selected = null, badges = {}, onSelect = () => {} } = {}) {
+  const wrap = document.createElement('div');
+  wrap.className = 'cards3';
+  const buttons = {};
+  const paint = (value) => {
+    for (const [key, b] of Object.entries(buttons)) b.setAttribute('aria-pressed', String(key === value));
+  };
+  for (const key of CHARACTERS) {
+    const info = CHARACTER3[key], b = document.createElement('button');
+    b.type = 'button'; b.className = 'card3'; b.dataset.character = key;
+    b.setAttribute('aria-pressed', String(key === selected));
+    b.setAttribute('aria-label', 'Jogar como ' + info.name);
+    const img = document.createElement('img');
+    img.src = info.img; img.alt = info.name + ' sentado à mesa do bar'; img.loading = 'lazy';
+    const who = document.createElement('div'); who.className = 'who';
+    const name = document.createElement('strong'); name.textContent = info.name;
+    const desc = document.createElement('span'); desc.textContent = info.desc;
+    who.append(name, desc);
+    b.append(img, who);
+    if (badges[key]) {
+      const badge = document.createElement('span');
+      badge.className = 'badge3'; badge.textContent = badges[key]; badge.title = badges[key];
+      b.append(badge);
+    }
+    b.onclick = () => { paint(key); onSelect(key); };
+    buttons[key] = b;
+    wrap.append(b);
+  }
+  wrap.paint = paint;
+  return wrap;
+}
+
+/* Diálogo de personagem com contexto. Um por vez: dois toques no "Aceitar"
+   ou um listener antigo não podem abrir um segundo modal por cima. */
+let characterDialogPromise = null;
+function chooseCharacter3({ title, subtitle, preselected = null, opponentCharacter = null,
+  opponentNick = '', confirmLabel = 'Confirmar', previousLabel = false }) {
+  if (characterDialogPromise) return characterDialogPromise;
+  characterDialogPromise = new Promise((resolve, reject) => {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'dialog3'; dialog.id = 'characterDialog';
+    const h = document.createElement('h3'); h.textContent = title;
+    const sub = document.createElement('p'); sub.className = 'char3sub'; sub.textContent = subtitle;
+    const badges = {};
+    const other = normalizeCharacter(opponentCharacter);
+    if (other) badges[other] = (opponentNick || 'Seu amigo') + ' escolheu';
+    let value = normalizeCharacter(preselected);
+    const actions = document.createElement('div'); actions.className = 'actions3';
+    const cancel = document.createElement('button');
+    cancel.type = 'button'; cancel.textContent = 'Cancelar';
+    const confirm = document.createElement('button');
+    confirm.type = 'button'; confirm.className = 'primary'; confirm.id = 'confirmCharacter3';
+    const paintConfirm = () => {
+      confirm.disabled = !value;
+      confirm.textContent = value ? confirmLabel + ' como ' + CHARACTER3[value].name : 'Escolha um personagem';
+    };
+    const cards = characterCards({ selected: value, badges, onSelect: (key) => { value = key; paintConfirm(); } });
+    const note = document.createElement('p'); note.className = 'char3sub'; note.style.margin = '10px 0 0';
+    note.textContent = (previousLabel && value ? 'O seu da partida anterior já está selecionado — troque se quiser. ' : '')
+      + (other ? 'Vocês podem jogar com o mesmo personagem, se quiserem.' : 'O outro jogador escolhe o dele separadamente.');
+    const done = (result) => { dialog.close(); dialog.remove(); characterDialogPromise = null; result ? resolve(result) : reject(Error('Escolha cancelada.')); };
+    cancel.onclick = () => done(null);
+    confirm.onclick = () => value && done(value);
+    dialog.addEventListener('cancel', (e) => { e.preventDefault(); done(null); });
+    actions.append(cancel, confirm);
+    dialog.append(h, sub, cards, note, actions);
+    document.body.append(dialog);
+    paintConfirm();
+    dialog.showModal();
+  });
+  return characterDialogPromise;
+}
+
+const timeText3 = (minutes) => minutes ? minutes + ' minutos' : 'sem limite de tempo';
+const colorText3 = (color) => color === 'w' ? 'de brancas' : 'de pretas';
+
+/* Quem aceita convite, entra por código/link ou é levado para a revanche
+   passa por aqui, sempre sabendo de que partida se trata. */
+function chooseGuest3(s, opts = {}) {
+  const myColor = s.white ? 'b' : 'w';
+  const otherProfile = (s.white ? s.whiteProfile : s.blackProfile) || {};
+  const nick = otherProfile.nick || 'Seu amigo';
+  const otherCharacter = normalizeCharacter(s.white ? s.whiteCharacter : s.blackCharacter);
+  const who = otherCharacter ? ' ' + nick + ' vai jogar como ' + CHARACTER3[otherCharacter].name + '.' : '';
+  return chooseCharacter3({
+    title: opts.rematch ? 'Revanche imersiva 3D' : 'Partida imersiva 3D',
+    subtitle: opts.rematch
+      ? nick + ' aceitou a revanche. As cores invertem: desta vez você joga ' + colorText3(myColor)
+        + ', ' + timeText3(s.minutes) + '.' + who + ' Quem você quer ser agora?'
+      : nick + ' te desafiou para uma partida na mesa do bar, ' + timeText3(s.minutes)
+        + '. Você joga ' + colorText3(myColor) + '.' + who,
+    preselected: opts.previousCharacter || null,
+    previousLabel: !!opts.previousCharacter,
+    opponentCharacter: otherCharacter,
+    opponentNick: nick,
+    confirmLabel: opts.rematch ? 'Jogar a revanche' : 'Entrar na partida',
+  });
+}
+
+/* --------------------------------------------------- entrada sem tela velha */
+/* Aceitar um convite não pode mostrar a partida antiga encerrada primeiro.
+   A transição invalida o listener anterior por época (snapshot velho que
+   já estava a caminho é ignorado), esconde tudo que era da sala anterior
+   atrás de um "Entrando…" e só revela a tela no primeiro snapshot da sala
+   certa. O diálogo de personagem acontece com a sala antiga já desligada. */
+const entering = document.createElement('div');
+entering.id = 'entering'; entering.hidden = true;
+entering.innerHTML = '<div class="spin3"></div><strong id="enteringText">Entrando…</strong>';
+$('game').append(entering);
+
+function beginRoomTransition(label = 'Entrando…') {
+  const epoch = ++roomEpoch;
+  if (unsub) { unsub(); unsub = null; }
+  if (countOff) { countOff(); countOff = null; countRoom = ''; }
+  room = null; selected = ''; view = 0; tela3 = null; desired3 = null; lastEmoteSeen = null;
+  if (scene3) { scene3.finishAnimation(); scene3.setPaused(true); }
+  $('enteringText').textContent = label;
+  entering.hidden = false;
+  $('game').classList.add('entering');
+  page('game');
+  return epoch;
+}
+function showRoomTransition() {
+  entering.hidden = true;
+  $('game').classList.remove('entering');
+}
+function failRoomTransition(epoch) {
+  if (epoch !== roomEpoch) return;
+  showRoomTransition();
+  id = undefined;
+  page('home');
+}
+
+/* ------------------------------------------------------------ botões e setup */
+const mode3 = document.createElement('button');
+mode3.id = 'mode3'; mode3.className = 'primary';
+mode3.textContent = '♞ Jogar imersivo 3D';
+$('play').after(mode3);
+$('play').textContent = '♟ Jogar clássico 2D';
+const previewButton = document.createElement('button');
+previewButton.id = 'preview3';
+previewButton.textContent = 'Ver a cena 3D sozinho, sem precisar de amigo';
+mode3.after(previewButton);
+
+const choice = document.createElement('div');
+choice.id = 'choice3'; choice.hidden = true;
+{
+  const h = document.createElement('p'); h.className = 'char3title'; h.textContent = 'Seu personagem na mesa';
+  const sub = document.createElement('p'); sub.className = 'char3sub';
+  sub.textContent = 'Você escolhe quem você é; seu amigo escolhe o dele quando aceitar. Na partida 3D não dá para voltar ao tabuleiro clássico.';
+  const cards = characterCards({
+    selected: setupCharacter3,
+    onSelect: (key) => { setupCharacter3 = key; localStorage.setItem('lord3Character', key); },
+  });
+  choice.append(h, sub, cards);
+}
+$('setup').prepend(choice);
+
+/* Os dois botões abrem o mesmo setup, e nenhum deles apaga o amigo já
+   selecionado — o mode3 antigo chamava o handler do #play, que começava
+   zerando challengeUid, então escolher o amigo antes do modo nunca funcionava. */
+function abrirSetup(tresD) {
+  const jaAberto = !$('setup').hidden && requested3 === tresD;
+  requested3 = tresD;
+  choice.hidden = !tresD;
+  $('setup').hidden = jaAberto;
+  if (!jaAberto) { $('playFriends').hidden = true; renderPlayFriends(); }
+}
+$('play').onclick = () => abrirSetup(false);
+mode3.onclick = () => abrirSetup(true);
+
+/* ------------------------------------------------------------------- painel */
+const panel3 = document.createElement('div');
+panel3.id = 'panel3'; panel3.hidden = true;
+panel3.innerHTML = `
+<div id="stage3">
+  <div class="note3" id="note3" hidden><span id="note3Text"></span><button id="note3Retry" type="button">Tentar de novo</button></div>
+  <div class="overlay3" id="overlay3"><div class="spin3" id="overlay3Spin"></div><p id="overlay3Text">Montando a mesa do bar…</p><button id="overlay3Retry" type="button" hidden>Tentar novamente</button></div>
+</div>
+<div class="bar3">
+  <span class="hint3" id="hint3">Toque numa peça e depois na casa de destino</span>
+  <span class="load3" id="load3" role="status"></span>
+  <span class="emotes3" role="group" aria-label="Emotes para o oponente">
+    <button type="button" data-emote="thumbUp" aria-label="Emote: joia" title="Joia">👍</button>
+    <button type="button" data-emote="middle" aria-label="Emote: dedo do meio" title="Dedo do meio">🖕</button>
+    <button type="button" data-emote="thumbDown" aria-label="Emote: dedo para baixo" title="Dedo para baixo">👎</button>
+  </span>
+  <label>Câmera <select id="camera3" aria-label="Câmera da cena 3D"><option value="first">1ª pessoa</option><option value="elevated">Elevada</option></select></label>
+  <label>Qualidade <select id="quality3" aria-label="Qualidade da cena 3D"><option value="leve">Leve</option><option value="media">Média</option><option value="alta">Alta</option></select></label>
+</div>`;
+$('board').before(panel3);
+
+const camera3 = $('camera3'), quality3 = $('quality3');
+camera3.value = localStorage.getItem('lord3Camera') === 'elevated' ? 'elevated' : 'first';
+quality3.value = ['leve', 'media', 'alta'].includes(localStorage.getItem('lord3Quality'))
+  ? localStorage.getItem('lord3Quality')
+  : (matchMedia('(pointer: coarse)').matches && (navigator.hardwareConcurrency || 8) <= 4 ? 'leve' : 'media');
+camera3.onchange = () => { localStorage.setItem('lord3Camera', camera3.value); scene3?.setCamera(camera3.value); };
+quality3.onchange = () => { localStorage.setItem('lord3Quality', quality3.value); scene3?.setQuality(quality3.value); };
+
+/* -------------------------------------------------------- carregamento preguiçoso */
+let sceneModulePromise = null, sceneModuleAttempt = 0;
+function loadSceneModule() {
+  if (!sceneModulePromise) {
+    const attempt = sceneModuleAttempt;
+    // ?v= porque o index e o módulo têm caches independentes no Pages; a
+    // tentativa entra na URL para um import() que falhou não ficar em cache
+    sceneModulePromise = import('./scene3d.js?v=20261218' + (attempt ? '&tentativa=' + attempt : ''))
+      .catch((e) => { sceneModulePromise = null; sceneModuleAttempt++; throw e; });
+  }
+  return sceneModulePromise;
+}
+function webglDisponivel() {
+  try {
+    const canvas = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')));
+  } catch { return false; }
+}
+function overlay3(text, { retry = false, spin = true } = {}) {
+  $('overlay3').hidden = !text;
+  if (!text) return;
+  $('overlay3Text').textContent = text;
+  $('overlay3Spin').hidden = !spin;
+  $('overlay3Retry').hidden = !retry;
+}
+const failedSeats3 = new Set();
+function status3(s) {
+  const name = CHARACTER3[s.character]?.name || 'personagem';
+  if (s.type === 'loading') {
+    failedSeats3.delete(s.seat);
+    $('note3').hidden = true;
+    $('load3').textContent = 'Carregando ' + name + '…';
+  } else if (s.type === 'ready') {
+    failedSeats3.delete(s.seat);
+    $('load3').textContent = '';
+    if (!failedSeats3.size) $('note3').hidden = true;
+  } else if (s.type === 'error') {
+    // personagem é enfeite, peça é o jogo: a cadeira fica vazia e a partida segue
+    failedSeats3.add(s.seat);
+    $('load3').textContent = '';
+    $('note3Text').textContent = 'Não consegui carregar ' + name + '. A partida continua normalmente.';
+    $('note3').hidden = false;
+  }
+}
+$('note3Retry').onclick = () => {
+  if (scene3 && desired3) { $('note3').hidden = true; scene3.setCharacters(desired3.characters); }
+};
+$('overlay3Retry').onclick = () => { ensureScene3().then(() => desired3 && applySync3(desired3)).catch(() => {}); };
+
+async function ensureScene3() {
+  if (scene3) return scene3;
+  if (scene3Promise) return scene3Promise;
+  overlay3('Montando a mesa do bar…');
+  scene3Promise = (async () => {
+    if (!webglDisponivel()) throw Error('Este navegador não tem WebGL disponível, então a mesa 3D não abre aqui. Tente outro navegador ou aparelho — o relógio e os botões da partida continuam funcionando.');
+    const { createScene3D } = await loadSceneModule();
+    const scene = await createScene3D($('stage3'), {
+      modelsBaseUrl: 'models/',
+      orientation: desired3?.orientation || 'w',
+      characters: {},   // quem senta é o applySync3 seguinte, uma vez só
+      camera: camera3.value,
+      quality: quality3.value,
+      onSquare: (sq) => click(sq).catch((e) => say(e.message)),
+      onStatus: status3,
+    });
+    scene3 = scene;
+    tela3 = null;
+    overlay3(null);
+    return scene;
+  })().catch((e) => {
+    overlay3(/WebGL/.test(e.message) ? e.message
+      : 'Não consegui carregar a cena 3D agora — provavelmente a conexão. A partida continua aqui, com o relógio correndo; tente de novo quando a rede voltar.',
+      { retry: true, spin: false });
+    throw e;
+  }).finally(() => { scene3Promise = null; });
+  return scene3Promise;
+}
+
+/* ------------------------------------------------------------------- emotes */
+/* Três gestos, ~1,8 s cada, desfazem sozinhos na cena. Quem manda gesticula
+   na hora (a própria pata e o emoji) e grava o emote na sala para o outro
+   lado ver em tempo real; o cooldown de 2,5 s cobre o gesto inteiro.
+ *
+ * O campo `emote` é novo na sala — não há campo existente seguro para
+ * reaproveitar (offer/rematch têm dono e significado próprios). Por isso a
+ * escrita é separada e descartável: se as regras do banco recusarem o campo,
+ * o erro morre aqui, o gesto local já aconteceu e a partida nem percebe. */
+let emoteCooldownUntil = 0, lastEmoteSeen = null;
+function paintEmoteButtons() {
+  const cooling = Date.now() < emoteCooldownUntil;
+  document.querySelectorAll('#panel3 [data-emote]').forEach((b) => {
+    b.disabled = cooling || watching || !room?.started || !scene3;
+  });
+}
+async function sendEmote3(kind) {
+  if (!normalizeEmote(kind) || watching || !room?.started || Date.now() < emoteCooldownUntil) return;
+  emoteCooldownUntil = Date.now() + EMOTE_COOLDOWN_MS;
+  paintEmoteButtons();
+  setTimeout(paintEmoteButtons, EMOTE_COOLDOWN_MS + 30);
+  scene3?.playEmote('player', kind);
+  try {
+    await update(R('rooms/' + id), { emote: { uid: user.uid, kind, at: now() } });
+  } catch { /* emote é enfeite: regra do banco não quebra partida */ }
+}
+document.querySelectorAll('#panel3 [data-emote]').forEach((b) => {
+  b.onclick = () => sendEmote3(b.dataset.emote);
+});
+/* Chamado a cada render(): emote novo do outro lado toca uma vez só. */
+function syncEmote3() {
+  paintEmoteButtons();
+  const incoming = room?.emote;
+  if (!incoming || !scene3) { if (incoming) lastEmoteSeen = incoming; return; }
+  const play = shouldPlayEmote(lastEmoteSeen, incoming,
+    { room, orientation: side(), myUid: user.uid, nowMs: now() });
+  lastEmoteSeen = incoming;
+  if (play) scene3.playEmote(play.seat, play.kind);
+}
+
+/* --------------------------------------------------------------- sincronização */
+function highlights3(c, targets, last) {
+  let check = null;
+  if (c.isCheck()) {
+    for (const row of c.board()) for (const p of row) if (p && p.type === 'k' && p.color === c.turn()) check = p.square;
+  }
+  return {
+    selected: selected || null,
+    targets: selected ? targets : [],
+    lastMove: last ? { from: last.from, to: last.to } : null,
+    check,
+  };
+}
+
+function applySync3(next) {
+  if (!scene3 || desired3 !== next) return;
+  const plan = planSync3(tela3, next);
+  const prev = tela3;
+  tela3 = next;
+  scene3.setPaused(document.hidden || $('game').hidden || panel3.hidden);
+  if (plan.type === 'none') return;
+  const charactersChanged = !prev
+    || prev.characters.player !== next.characters.player
+    || prev.characters.opponent !== next.characters.opponent;
+  if (plan.type === 'position') {
+    // corta o que estiver no ar antes de mostrar a posição certa: nunca
+    // setPosition por cima de animação sem reconciliar
+    scene3.finishAnimation();
+    if (!prev || prev.orientation !== next.orientation) scene3.setOrientation(next.orientation);
+    if (charactersChanged) scene3.setCharacters(next.characters);
+    scene3.setPosition(next.fen);
+    scene3.setHighlights(next.highlights);
+    return;
+  }
+  if (charactersChanged) scene3.setCharacters(next.characters);
+  if (plan.type === 'highlights') { scene3.setHighlights(next.highlights); return; }
+  // um ply: a cena enfileira, pausa o clique durante o lance e reconcilia
+  // com fenAfter no fim. Os destaques novos só entram quando a peça pousa,
+  // e só se nenhum estado mais novo tiver chegado no meio.
+  scene3.setHighlights({ selected: null, targets: [], lastMove: null, check: null });
+  scene3.animateMove(next.move, { fenAfter: next.fen }).then(() => {
+    if (tela3 === next && scene3) scene3.setHighlights(next.highlights);
+  });
+}
+
+function sync3(c, all, targets, last) {
+  immersive = !!room && room.gameMode === '3d';
+  document.body.classList.toggle('game3', immersive && !$('game').hidden);
+  panel3.hidden = !immersive;
+  $('board').style.display = immersive ? 'none' : '';
+  if (!immersive) {
+    if (scene3) { scene3.finishAnimation(); scene3.setPaused(true); }
+    tela3 = null; desired3 = null;
+    return;
+  }
+  $('hint3').textContent = watching
+    ? 'Você está assistindo à mesa — use Inverter tabuleiro para ver do outro lado'
+    : !room.started ? 'A cadeira do outro lado espera seu amigo aceitar o convite'
+    : 'Toque numa peça e depois na casa de destino';
+  const orientation = side();
+  const history = c.history({ verbose: true });
+  const move = history[history.length - 1] || null;
+  const characters = charactersForRoom(room, orientation);
+  const highlights = highlights3(c, targets, last);
+  const fen = c.fen();
+  const next = {
+    roomId: id, view, orientation, fen, move, characters, highlights,
+    signature: JSON.stringify([fen, characters, highlights, watching]),
+  };
+  desired3 = next;
+  syncEmote3();
+  if (!scene3) {
+    // snapshots que chegam durante o carregamento não se perdem: quando a
+    // cena fica pronta, ela recebe o estado mais recente, sempre como
+    // posição instantânea (tela3 é null), nunca animando lance velho
+    ensureScene3().then(() => desired3 && applySync3(desired3)).catch(() => {});
+    return;
+  }
+  applySync3(next);
+}
+
+/* A cena não desenha atrás de outra tela nem com a aba escondida. */
+function pauseScene3() {
+  document.body.classList.toggle('game3', immersive && !$('game').hidden);
+  if (scene3) scene3.setPaused(document.hidden || $('game').hidden || panel3.hidden);
+}
+document.addEventListener('visibilitychange', pauseScene3);
+new MutationObserver(pauseScene3).observe($('game'), { attributes: true, attributeFilter: ['hidden'] });
+
+/* Troca de conta: a cena da conta anterior não sobrevive, com personagem e
+   tudo. A próxima sala 3D cria uma cena nova. */
+function reset3() {
+  roomEpoch++;
+  tela3 = null; desired3 = null; failedSeats3.clear(); lastEmoteSeen = null;
+  document.body.classList.remove('game3');
+  panel3.hidden = true;
+  $('board').style.display = '';
+  showRoomTransition();
+  if (scene3) { scene3.dispose(); scene3 = null; }
+  overlay3('Montando a mesa do bar…');
+}
+
+/* ==========================================================================
+ * PRÉVIA — a mesa sem precisar de amigo
+ * Instância própria da cena e um Chess local: nada aqui toca o Firebase, e
+ * fechar o diálogo chama dispose() de verdade (contexto WebGL inclusive).
+ * ========================================================================== */
+const previewDialog = document.createElement('dialog');
+previewDialog.className = 'dialog3'; previewDialog.id = 'previewDialog';
+previewDialog.innerHTML = `
+<div class="head3"><div><h3>A mesa do bar</h3>
+<p class="char3sub" style="margin:0">Jogue os dois lados clicando nas peças, troque quem está sentado e veja a sequência com roque, captura, en passant e promoção.</p></div>
+<button id="previewClose" type="button">Fechar</button></div>
+<div id="previewStage"></div>
+<p id="previewStatus" role="status"></p>
+<div class="tools3">
+  <button id="previewDemo" type="button" class="gold">Sequência demonstrativa</button>
+  <button id="previewRestart" type="button">Recomeçar a partida</button>
+  <span class="emotes3" role="group" aria-label="Testar emotes">
+    <button type="button" data-preview-emote="thumbUp" aria-label="Emote: joia">👍</button>
+    <button type="button" data-preview-emote="middle" aria-label="Emote: dedo do meio">🖕</button>
+    <button type="button" data-preview-emote="thumbDown" aria-label="Emote: dedo para baixo">👎</button>
+  </span>
+</div>
+<div class="bar3">
+  <label>Você <select id="previewPlayer" aria-label="Seu personagem na prévia"><option value="foxy">Foxy</option><option value="scubby">Scubby</option></select></label>
+  <label>Do outro lado <select id="previewOpponent" aria-label="Personagem do outro lado"><option value="foxy">Foxy</option><option value="scubby">Scubby</option><option value="">Cadeira vazia</option></select></label>
+  <label>Lado <select id="previewOrientation" aria-label="Orientação do tabuleiro"><option value="w">Brancas</option><option value="b">Pretas</option></select></label>
+  <label>Câmera <select id="previewCamera" aria-label="Câmera da prévia"><option value="first">Primeira pessoa</option><option value="elevated">Elevada</option></select></label>
+  <label>Qualidade <select id="previewQuality" aria-label="Qualidade da prévia"><option value="leve">Leve</option><option value="media">Média</option><option value="alta">Alta</option></select></label>
+</div>`;
+document.body.append(previewDialog);
+
+let preview = null;   // {scene, chess, selected, demo, epoch}
+function previewStatus(text) { $('previewStatus').textContent = text; }
+function previewPaint(last = null) {
+  if (!preview) return;
+  const c = preview.chess;
+  const targets = preview.selected ? c.moves({ square: preview.selected, verbose: true }).map((m) => m.to) : [];
+  let check = null;
+  if (c.isCheck()) for (const row of c.board()) for (const p of row) if (p && p.type === 'k' && p.color === c.turn()) check = p.square;
+  preview.scene.setHighlights({ selected: preview.selected || null, targets, lastMove: last, check });
+  if (!preview.demo) previewStatus(c.isCheckmate() ? 'Xeque-mate. Recomece quando quiser.'
+    : c.isDraw() ? 'Empate. Recomece quando quiser.'
+    : 'Toque numa peça e depois na casa de destino — vez das ' + (c.turn() === 'w' ? 'brancas' : 'pretas') + (check ? ', em xeque' : '') + '.');
+}
+async function previewClick(sq) {
+  if (!preview || preview.demo) return;
+  const c = preview.chess;
+  if (c.isGameOver()) return;
+  if (c.get(sq)?.color === c.turn()) { preview.selected = sq; previewPaint(preview.last); return; }
+  if (!preview.selected) return;
+  const from = preview.selected;
+  const options = c.moves({ square: from, verbose: true }).filter((m) => m.to === sq);
+  preview.selected = '';
+  if (!options.length) { previewPaint(preview.last); return; }
+  let promotion = 'q';
+  if (options.some((m) => m.promotion)) {
+    promotion = (prompt('Promoção: q (dama), r (torre), b (bispo), n (cavalo)', 'q') || '').toLowerCase();
+    if (!['q', 'r', 'b', 'n'].includes(promotion)) { previewPaint(preview.last); return; }
+  }
+  const move = c.move({ from, to: sq, promotion });
+  preview.last = { from: move.from, to: move.to };
+  preview.scene.setHighlights({ selected: null, targets: [], lastMove: null, check: null });
+  await preview.scene.animateMove(move, { fenAfter: c.fen() });
+  if (preview) previewPaint(preview.last);
+}
+
+/* A sequência cobre de propósito o que a animação tem de difícil. Cada
+   capítulo parte de uma posição legal e os lances passam pelo chess.js,
+   então a cena recebe o mesmo lance verboso de uma partida de verdade. */
+const DEMO3 = [
+  { label: 'Roque dos dois lados, e o cavalo captura o peão de e5.',
+    fen: 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 5',
+    moves: [{ from: 'e1', to: 'g1' }, { from: 'e8', to: 'g8' }, { from: 'f3', to: 'e5' }] },
+  { label: 'En passant: o peão capturado não está na casa de destino.',
+    fen: 'r1bqkbnr/ppp1p1pp/2n5/3Pp3/8/8/PPP1PPPP/RNBQKBNR w KQkq e6 0 1',
+    moves: [{ from: 'd5', to: 'e6' }] },
+  { label: 'Roque grande, com o rei atravessando a mesa.',
+    fen: 'r3k2r/ppp2ppp/2n1bn2/3p4/3P4/2N1BN2/PPP2PPP/R3K2R w KQkq - 0 1',
+    moves: [{ from: 'e1', to: 'c1' }, { from: 'e8', to: 'c8' }] },
+  { label: 'Promoção com captura: o peão toma a torre e vira dama com xeque.',
+    fen: '1r2k3/P4ppp/8/8/8/8/5PPP/4K2R w K - 0 1',
+    moves: [{ from: 'a7', to: 'b8', promotion: 'q' }] },
+];
+async function runDemo3() {
+  if (!preview || preview.demo) return;
+  const mine = preview;
+  mine.demo = true; mine.selected = '';
+  $('previewDemo').disabled = true; $('previewRestart').disabled = true;
+  try {
+    for (const chapter of DEMO3) {
+      if (preview !== mine) return;
+      mine.chess = new Chess(chapter.fen);
+      mine.last = null;
+      mine.scene.finishAnimation();
+      mine.scene.setPosition(mine.chess.fen());
+      mine.scene.clearHighlights();
+      previewStatus(chapter.label);
+      await new Promise((r) => setTimeout(r, 650));
+      for (const wanted of chapter.moves) {
+        if (preview !== mine) return;
+        const move = mine.chess.move(wanted);
+        mine.last = { from: move.from, to: move.to };
+        await mine.scene.animateMove(move, { fenAfter: mine.chess.fen() });
+        if (preview !== mine) return;
+        previewPaint(mine.last);
+        previewStatus(chapter.label);
+        await new Promise((r) => setTimeout(r, 350));
+      }
+      await new Promise((r) => setTimeout(r, 700));
+    }
+    if (preview !== mine) return;
+    previewStatus('Fim da sequência. Recomece para jogar os dois lados a partir da posição inicial.');
+  } finally {
+    if (preview === mine) {
+      mine.demo = false;
+      $('previewDemo').disabled = false; $('previewRestart').disabled = false;
+    }
+  }
+}
+function previewRestart() {
+  if (!preview) return;
+  preview.chess = new Chess(); preview.selected = ''; preview.last = null;
+  preview.scene.finishAnimation();
+  preview.scene.setPosition(preview.chess.fen());
+  previewPaint();
+}
+async function openPreview3() {
+  if (room && room.started && !room.result && !watching)
+    throw Error('Você tem uma partida em andamento — a prévia espera ela terminar, porque o relógio não para.');
+  if (preview) return;
+  previewDialog.showModal();
+  previewStatus('Montando a mesa do bar…');
+  $('previewPlayer').value = setupCharacter3;
+  $('previewOpponent').value = setupCharacter3 === 'foxy' ? 'scubby' : 'foxy';
+  $('previewOrientation').value = 'w';
+  $('previewCamera').value = camera3.value;
+  $('previewQuality').value = quality3.value;
+  try {
+    if (!webglDisponivel()) throw Error('Este navegador não tem WebGL disponível, então a mesa 3D não abre aqui.');
+    const { createScene3D } = await loadSceneModule();
+    if (!previewDialog.open) return;
+    const scene = await createScene3D($('previewStage'), {
+      modelsBaseUrl: 'models/',
+      orientation: 'w',
+      characters: { player: $('previewPlayer').value, opponent: $('previewOpponent').value || null },
+      camera: $('previewCamera').value,
+      quality: $('previewQuality').value,
+      onSquare: (sq) => previewClick(sq),
+      onStatus: (s) => {
+        if (s.type === 'loading') previewStatus('Carregando ' + (CHARACTER3[s.character]?.name || 'personagem') + '…');
+        else if (s.type === 'error') previewStatus('Não consegui carregar ' + (CHARACTER3[s.character]?.name || 'o personagem') + ' — a cadeira fica vazia, mas dá para jogar.');
+        else if (preview && !preview.demo) previewPaint(preview.last);
+      },
+    });
+    if (!previewDialog.open) { scene.dispose(); return; }
+    preview = { scene, chess: new Chess(), selected: '', last: null, demo: false };
+    scene.setPosition(preview.chess.fen());
+    previewPaint();
+    scene.resize();
+  } catch (e) {
+    previewStatus(/WebGL/.test(e.message) ? e.message : 'Não consegui carregar a cena 3D agora — provavelmente a conexão. Feche e tente de novo.');
+  }
+}
+function closePreview3() {
+  const mine = preview;
+  preview = null;
+  if (mine) mine.scene.dispose();
+  $('previewStage').replaceChildren();
+  if (previewDialog.open) previewDialog.close();
+  $('previewDemo').disabled = false; $('previewRestart').disabled = false;
+}
+previewButton.onclick = () => openPreview3().catch((e) => say(e.message));
+$('previewClose').onclick = closePreview3;
+previewDialog.addEventListener('cancel', (e) => { e.preventDefault(); closePreview3(); });
+document.querySelectorAll('[data-preview-emote]').forEach((b) => {
+  b.onclick = () => { if (preview && !preview.demo) preview.scene.playEmote('player', b.dataset.previewEmote); };
+});
+$('previewDemo').onclick = () => runDemo3();
+$('previewRestart').onclick = previewRestart;
+$('previewPlayer').onchange = () => preview?.scene.setCharacters({ player: $('previewPlayer').value });
+$('previewOpponent').onchange = () => preview?.scene.setCharacters({ opponent: $('previewOpponent').value || null });
+$('previewOrientation').onchange = () => {
+  if (!preview) return;
+  preview.scene.finishAnimation();
+  preview.scene.setOrientation($('previewOrientation').value);
+  preview.scene.setPosition(preview.chess.fen());
+  previewPaint(preview.last);
+};
+$('previewCamera').onchange = () => preview?.scene.setCamera($('previewCamera').value);
+$('previewQuality').onchange = () => preview?.scene.setQuality($('previewQuality').value);
 
 say('Aguardando autenticação…');
-onAuthStateChanged(auth,async u=>{try{stopSocial();if(unsub)unsub();room=null;user=u&&!u.isAnonymous?u:null;prefOpen=false;$('preferences').hidden=true;$('settings').hidden=!user;$('headerFriends').hidden=!user;$('searchNick').value='';$('searchResults').replaceChildren();$('setup').hidden=true;$('playFriends').hidden=true;challengeUid='';$('menuButton').hidden=!user;closeMenu();$('bell').hidden=!user;$('adminButton').hidden=!isAdmin();announcements={};readAnnouncements={};for(const k of ['login','register','recover'])$(k).hidden=!!user||k!=='login';authScreen='login';$('app').hidden=!user;if(!user){say('Entre para jogar.');return}const r=R('profiles/'+user.uid);profile=(await get(r)).val();if(!profile){profile={nick:(pendingNick||user.displayName||user.email?.split('@')[0]||'Jogador').slice(0,24),photo:''};}pendingNick='';try{await publishProfile()}catch(e){page('profile');say('Escolha um nickname disponível e salve seu perfil.');return}showProfile();page('home');await startSocial();watch('announcements/'+user.uid,v=>{announcements=v;renderNotifications()});watch('announcementReads/'+user.uid,v=>{readAnnouncements=v;renderNotifications()});say('');const code=new URL(location.href).searchParams.get('room')||localStorage.getItem('lordRoom:'+user.uid);if(code)try{await enter(code)}catch(e){localStorage.removeItem('lordRoom:'+user.uid);$('resume').hidden=true;say('A partida anterior não está mais disponível.');}}catch(e){say(e.message)}});
+onAuthStateChanged(auth,async u=>{try{stopSocial();if(unsub)unsub();reset3();room=null;id=undefined;user=u&&!u.isAnonymous?u:null;prefOpen=false;$('preferences').hidden=true;$('settings').hidden=!user;$('headerFriends').hidden=!user;$('searchNick').value='';$('searchResults').replaceChildren();$('setup').hidden=true;$('playFriends').hidden=true;challengeUid='';$('menuButton').hidden=!user;closeMenu();$('bell').hidden=!user;$('adminButton').hidden=!isAdmin();announcements={};readAnnouncements={};for(const k of ['login','register','recover'])$(k).hidden=!!user||k!=='login';authScreen='login';$('app').hidden=!user;if(!user){say('Entre para jogar.');return}const r=R('profiles/'+user.uid);profile=(await get(r)).val();if(!profile){profile={nick:(pendingNick||user.displayName||user.email?.split('@')[0]||'Jogador').slice(0,24),photo:''};}pendingNick='';try{await publishProfile()}catch(e){page('profile');say('Escolha um nickname disponível e salve seu perfil.');return}showProfile();page('home');await startSocial();watch('announcements/'+user.uid,v=>{announcements=v;renderNotifications()});watch('announcementReads/'+user.uid,v=>{readAnnouncements=v;renderNotifications()});say('');const code=new URL(location.href).searchParams.get('room')||localStorage.getItem('lordRoom:'+user.uid);if(code)try{await enter(code)}catch(e){if(e.message==='Escolha cancelada.')say('Você cancelou a escolha de personagem. O convite continua valendo — abra o link ou o código quando quiser entrar.');else{localStorage.removeItem('lordRoom:'+user.uid);$('resume').hidden=true;say('A partida anterior não está mais disponível.');}}}catch(e){say(e.message)}});
 }catch(e){status.textContent='Erro de inicialização: '+e.message;const b=document.createElement('button');b.textContent='Tentar novamente';b.onclick=()=>location.reload();status.after(b);}
 </script></html>
