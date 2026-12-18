@@ -59,9 +59,15 @@
  *                                      'leve' desliga sombras e poeira.
  *   playEmote(seat, kind)              Gesto de ~1,8 s que desfaz sozinho:
  *                                      braço levantado para o outro lado da
- *                                      mesa, dedos posados e o emoji grande
- *                                      flutuando sobre o personagem (é ele
- *                                      que garante a leitura no celular).
+ *                                      mesa, dedos posados e o emoji grande.
+ *                                      O de quem manda é um medalhão em DOM,
+ *                                      em espaço de tela e preso para dentro
+ *                                      do palco, e a pata levantada também
+ *                                      entra no quadro nas telas estreitas —
+ *                                      os dois moravam fora da tela no
+ *                                      celular. A janela conta quadros
+ *                                      pintados, não relógio de parede, então
+ *                                      uma travada de parse não engole o gesto.
  *                                      kind: 'thumbUp'|'middle'|'thumbDown'
  *   finishAnimation()                  Corta a animação em andamento e a fila,
  *                                      devolvendo as patas ao repouso. Quem
@@ -137,6 +143,39 @@ const smooth = (t) => t * t * (3 - 2 * t);
  * leva dezenas de segundos com a cena desenhando, então prazo curto aqui
  * transformaria aparelho lento em falha. */
 const MODEL_LOAD = { stallMs: 12000, attemptMs: 120000, parseMs: 60000, attempts: 3 };
+/* Modelos leves (segunda rodada do bug das patas): os .glb originais tinham
+   9,5/5,5 MB, dois terços em PNG — incluindo 2,35 MB no charuto invisível do
+   Scubby. Os otimizados (texturas JPEG 1024, atributos mortos fora, skin e
+   esqueleto intactos) têm 1,6/1,3 MB e viajam como base64 em .txt, porque o
+   conector do GitHub só publica texto e o Pages ainda gzipa text/plain
+   (~1,2/1,0 MB no fio). O tamanho conhecido abaixo é o do texto descomprimido,
+   que é o que os pedaços do fetch somam. */
+const MODEL_FILES = {
+  scubby: { file: 'scubby.glb.b64.txt', bytes: 2189724 },
+  foxy: { file: 'foxy.glb.b64.txt', bytes: 1736168 },
+};
+function modelUrl(base, key) { return base + (MODEL_FILES[key]?.file || key + '.glb'); }
+function knownModelBytes(url) {
+  for (const m of Object.values(MODEL_FILES)) if (url.includes(m.file)) return m.bytes;
+  return null;
+}
+async function decodeModelBuffer(url, buf) {
+  if (!url.includes('.b64.txt')) return buf;
+  const text = new TextDecoder().decode(buf).replace(/\s+/g, '');
+  const bin = atob(text);
+  const out = new Uint8Array(bin.length);
+  // fatia o laço: em CPU fraca, 1,6 MB de charCodeAt de uma vez segura a
+  // thread e congela a pílula bem no "quase lá"
+  for (let i = 0; i < bin.length; i += 262144) {
+    const end = Math.min(bin.length, i + 262144);
+    for (let j = i; j < end; j++) out[j] = bin.charCodeAt(j);
+    if (end < bin.length) await new Promise((r) => setTimeout(r, 0));
+  }
+  if (out[0] !== 0x67 || out[1] !== 0x6c || out[2] !== 0x54 || out[3] !== 0x46) {
+    throw Error('o modelo em ' + url + ' não decodificou como glTF binário');
+  }
+  return out.buffer;
+}
 const modelDownloads = new Map();      // url -> {promise, state, listeners}
 
 function withTimeout(promise, ms, label) {
@@ -168,9 +207,11 @@ async function fetchModelOnce(url, attempt, timing, notify) {
       cache: attempt > 1 ? 'reload' : 'default',
     });
     if (!res.ok) throw Error('HTTP ' + res.status + ' ao baixar ' + url);
-    // o Pages pode mandar gzip: content-length é do corpo comprimido e os
-    // pedaços já vêm descomprimidos, então a porcentagem para em 99 até o fim
-    const total = Number(res.headers.get('content-length')) || null;
+    // com gzip, content-length é do corpo comprimido e os pedaços chegam
+    // descomprimidos: usar esse número cravaria a pílula em 99% na metade do
+    // download. O tamanho conhecido do arquivo é o denominador certo.
+    const total = knownModelBytes(url)
+      || (res.headers.get('content-encoding') ? null : Number(res.headers.get('content-length')) || null);
     if (!res.body?.getReader) {
       const buf = await res.arrayBuffer();
       if (!buf.byteLength) throw Error('resposta vazia ao baixar ' + url);
@@ -230,7 +271,7 @@ function downloadModelBuffer(url, timing = MODEL_LOAD, onProgress = null) {
       for (let attempt = 1; attempt <= timing.attempts; attempt++) {
         notify({ phase: attempt > 1 ? 'tentando' : 'baixando', attempt, received: 0, total: null, pct: null });
         try {
-          return await fetchModelOnce(url, attempt, timing, notify);
+          return await decodeModelBuffer(url, await fetchModelOnce(url, attempt, timing, notify));
         } catch (e) {
           last = e;
           console.warn('[lord-chess 3D] tentativa ' + attempt + '/' + timing.attempts
@@ -262,7 +303,7 @@ export function preloadModels(keys = ['foxy', 'scubby'], { modelsBaseUrl = 'mode
   const conn = typeof navigator !== 'undefined' ? navigator.connection : null;
   if (conn?.saveData || /2g/.test(conn?.effectiveType || '')) return [];
   return keys.filter(Boolean).map((key) =>
-    downloadModelBuffer(modelsBaseUrl + key + '.glb').catch(() => null));
+    downloadModelBuffer(modelUrl(modelsBaseUrl, key)).catch(() => null));
 }
 
 /* ------------------------------------------------------------------ textura
@@ -1465,9 +1506,10 @@ export async function createScene3D(container, options = {}) {
     player: { z: 0.96, ry: Math.PI, pawX: 0.485, pawZ: 0.53 },
   };
   const actors = { opponent: null, player: null };
-  /* Emotes: um sprite de emoji por assento, criado sob demanda e reutilizado.
-     O gesto em si mora no updateActor (braço + dedos); o sprite garante que
-     dá para ler o que foi dito mesmo com a pata pequena na tela do celular.
+  /* Emotes: o gesto em si mora no updateActor (braço + dedos) e o emoji
+     garante que dá para ler o que foi dito mesmo com a pata pequena na tela
+     do celular. O do oponente é sprite no mundo; o de quem manda é DOM em
+     espaço de tela, pelo motivo contado logo abaixo.
 
      O estado do emote mora no ASSENTO, não no ator. Antes ele era um campo
      do ator e playEmote devolvia false sem modelo: na partida em que o
@@ -1475,22 +1517,180 @@ export async function createScene3D(container, options = {}) {
      aparecia, dos dois lados. Agora o emoji sempre aparece (a posição sai
      da geometria fixa da cadeira) e o braço entra quando há modelo. */
   const EMOTE_EMOJI = { thumbUp: '👍', middle: '🖕', thumbDown: '👎' };
-  const emoteSprites = { opponent: null, player: null };
+  const EMOTE_DUR = 1800;
+  /* Teto do que um quadro pode consumir da janela. Num aparelho normal o
+     intervalo entre quadros fica bem abaixo disso e o gesto dura 1,8 s de
+     relógio; quando o parse de um .glb ou o decode de uma textura prende a
+     thread, o quadro seguinte só cobra este pedaço, nunca a travada inteira. */
+  const EMOTE_MAX_FRAME_MS = 120;
+  const emoteSprites = { opponent: null };
   const emotes = { opponent: null, player: null };
   // coordenadas do assento -> mundo, sem precisar do root de um ator
   function seatLocal(seat, x, y, z) {
     const cfg = SEATS[seat];
     return cfg.ry ? V3(-x, y, cfg.z - z) : V3(x, y, cfg.z + z);
   }
+
+  /* O emoji de quem manda mora no DOM, em espaço de tela.
+   *
+   * Ele era um sprite numa posição fixa do mundo, e o fitCamera não o
+   * incluía no enquadramento: no harness largo (aspecto 1,4) o centro caía
+   * em NDC x +0,71 e aparecia, mas no palco de celular ele ia para +1,02
+   * (aspecto 1,0), +1,17 (0,75) e +1,06 (0,46) — fora da tela, justamente
+   * para quem apertou o botão. Quem recebia via, porque o sprite do
+   * oponente fica longe da câmera e bem dentro do quadro. Na câmera elevada
+   * o sprite cabia, só que pequeno e sem braço nenhum para dar contexto.
+   *
+   * Agora é um medalhão do bar — madeira escura, aro dourado, biquinho
+   * apontando para a pata — com tamanho em pixels do palco e posição
+   * projetada da ponta do gesto, sempre presa para dentro das bordas. O
+   * tamanho não depende da distância da câmera, então o emoji lê igual em
+   * retrato, em paisagem, na câmera elevada e sem modelo nenhum. Quem
+   * anima o medalhão é o mesmo relógio de quadros pintados da pata, não
+   * uma animação CSS: CSS corre no relógio de parede e terminaria sozinha
+   * durante uma travada da thread, recriando a outra metade do bug.
+   * O oponente continua sprite no mundo, porque lá o emoji pertence ao
+   * personagem do outro lado da mesa e o enquadramento sempre o conteve. */
+  const playerEmoteEl = document.createElement('div');
+  playerEmoteEl.dataset.lordEmote = 'player';
+  playerEmoteEl.setAttribute('aria-hidden', 'true');
+  playerEmoteEl.style.cssText = 'position:absolute;left:0;top:0;z-index:6;pointer-events:none;'
+    + 'opacity:0;visibility:hidden;will-change:transform,opacity';
+  const playerEmoteTail = document.createElement('div');
+  playerEmoteTail.style.cssText = 'position:absolute;left:50%;bottom:-4%;width:17%;height:17%;'
+    + 'transform:translateX(-50%) rotate(45deg);background:#241108;'
+    + 'border-right:2px solid rgba(240,195,107,.92);border-bottom:2px solid rgba(240,195,107,.92);'
+    + 'border-bottom-right-radius:4px';
+  const playerEmoteBubble = document.createElement('div');
+  playerEmoteBubble.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;'
+    + 'border-radius:50%;background:radial-gradient(circle at 35% 28%, #533219 0%, #2b1609 58%, #180b05 100%);'
+    + 'border:2px solid rgba(240,195,107,.92);'
+    + 'box-shadow:0 12px 26px rgba(0,0,0,.58), inset 0 0 0 3px rgba(20,9,4,.92),'
+    + ' inset 0 0 0 5px rgba(240,195,107,.30), inset 0 -14px 22px rgba(0,0,0,.38),'
+    + ' inset 0 10px 18px rgba(255,205,130,.10)';
+  const playerEmoteEmoji = document.createElement('span');
+  playerEmoteEmoji.style.cssText = 'line-height:1;'
+    + 'font-family:system-ui,"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;'
+    + 'filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))';
+  playerEmoteBubble.appendChild(playerEmoteEmoji);
+  playerEmoteEl.appendChild(playerEmoteTail);
+  playerEmoteEl.appendChild(playerEmoteBubble);
+  container.appendChild(playerEmoteEl);
+
+  /* Para onde a pata direita sobe. A do oponente tem lugar fixo no mundo; a
+     do jogador é puxada para dentro do quadro conforme a câmera de agora,
+     porque o ponto fixo antigo projetava em NDC x +0,99 a +1,13 nas telas
+     estreitas — a palma inteira nascia fora, e o pouco que entrava era o
+     antebraço. A conta usa a projeção de verdade (centro mais o raio da
+     palma), não uma tabela por aspecto: girar o celular, trocar de câmera
+     ou mudar o fov continua valendo, e numa tela larga o ponto já cabe e
+     nada muda. Mover só o gesto, em vez de incluí-lo no fitCamera durante
+     o emote, evita o tranco de a câmera recuar a cada 👍. */
+  function raisedPawPoint(seat) {
+    const actor = actors[seat];
+    const point = actor ? actor.local(-0.30, 1.22, 0.46) : seatLocal(seat, -0.30, 1.22, 0.46);
+    if (seat !== 'player') return point;
+    const n = point.clone().project(camera);
+    const edge = point.clone().add(V3(0.10, 0, 0)).project(camera);
+    const allowed = 0.94 - Math.abs(edge.x - n.x);
+    if (n.x > allowed && n.x > 0) point.x = Math.max(point.x * allowed / n.x, 0.08);
+    return point;
+  }
+
+  /* O relógio do emote só anda em quadro pintado.
+   *
+   * Antes playEmote gravava start: now() e o frame() desenhava o que ainda
+   * estivesse vivo 1,8 s depois. Com a thread presa no parse de um modelo,
+   * no decode de uma textura de 4096 ou num quadro muito lento, o emote
+   * expirava inteiro sem nunca ter sido pintado — e o harness antigo não
+   * via, porque congelava o relógio antes de tirar a foto. Agora o pedido
+   * fica na fila com age 0: o primeiro quadro que a cena de fato desenha
+   * carimba o início, e cada quadro seguinte avança a idade pelo intervalo
+   * desde o quadro anterior, com teto. Vale para os dois assentos, então
+   * nem quem manda nem quem recebe perde o gesto para uma travada. O
+   * relógio congelado dos testes de foto continua determinístico: congelado,
+   * a idade é a distância exata desde o pedido. */
+  function advanceEmote(emote, t) {
+    if (frozenAt !== null) {
+      emote.age = Math.max(t - emote.queuedAt, 0);
+      emote.lastPaint = t;
+      return emote.age;
+    }
+    if (emote.lastPaint === null) {
+      emote.start = t;               // primeiro quadro pintado
+      emote.lastPaint = t;
+      emote.age = 0;
+    } else {
+      emote.age += clamp(t - emote.lastPaint, 0, EMOTE_MAX_FRAME_MS);
+      emote.lastPaint = t;
+    }
+    return emote.age;
+  }
+  const easeOutBack = (x) => { const c = 1.25; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  function paintPlayerEmote(emote) {
+    const age = emote.age, dur = emote.dur;
+    const enter = clamp(age / 280, 0, 1);
+    const leave = clamp((dur - age) / 340, 0, 1);
+    // diâmetro em pixels do palco: grande no celular, sem virar cartaz no monitor
+    const d = clamp(Math.min(viewW, viewH) * 0.24, 80, 128);
+    /* A posição sai da ponta do gesto projetada na câmera de agora, então o
+       medalhão flutua logo acima da pata levantada; sem modelo ou na câmera
+       elevada a mesma geometria da cadeira dá o lugar, e o clamp garante o
+       medalhão inteiro dentro do palco em qualquer aspecto. */
+    const tip = raisedPawPoint('player').add(V3(0, 0.19, 0)).project(camera);
+    const margin = 8;
+    const cx = clamp((tip.x + 1) / 2 * viewW, d / 2 + margin, Math.max(viewW - d / 2 - margin, d / 2 + margin));
+    const cy = clamp((1 - tip.y) / 2 * viewH - d / 2 - 6,
+      d / 2 + margin, Math.max(viewH - d / 2 - margin, d / 2 + margin));
+    // entra com um pulinho e leve inclinação, flutua, e sai subindo e encolhendo
+    const scale = (0.32 + 0.68 * easeOutBack(enter)) * (0.84 + 0.16 * smooth(leave));
+    const rise = (1 - easeOut(enter)) * 26 - (1 - smooth(leave)) * 16
+      + Math.sin(age * 0.006) * 2.5 * smooth(enter) * smooth(leave);
+    const tilt = -7 * (1 - enter) + 3 * (1 - leave);
+    playerEmoteEl.style.width = d + 'px';
+    playerEmoteEl.style.height = d + 'px';
+    playerEmoteEl.style.transform = `translate(${cx - d / 2}px, ${cy - d / 2 + rise}px) rotate(${tilt}deg) scale(${scale})`;
+    playerEmoteEl.style.opacity = String(clamp(age / 90, 0, 1) * smooth(clamp((dur - age) / 300, 0, 1)));
+    playerEmoteEl.style.visibility = 'visible';
+    playerEmoteEmoji.style.fontSize = Math.round(d * 0.58) + 'px';
+    // o emoji acompanha a piada: o dedo do meio balança, a joia pula, o negativo afunda
+    const hold = smooth(enter) * smooth(leave);
+    const wiggle = emote.kind === 'middle'
+      ? `rotate(${Math.sin(age * 0.035) * 9 * hold}deg) translateY(${Math.sin(age * 0.035) * 2 * hold}px)`
+      : emote.kind === 'thumbUp'
+        ? `translateY(${-Math.abs(Math.sin(age * 0.011)) * 5 * hold}px)`
+        : `translateY(${Math.abs(Math.sin(age * 0.011)) * 5 * hold}px)`;
+    playerEmoteEmoji.style.transform = wiggle;
+  }
+  function hideEmote(seat) {
+    if (seat === 'player') {
+      if (playerEmoteEl.style.visibility === 'hidden') return;
+      playerEmoteEl.style.opacity = '0';
+      playerEmoteEl.style.visibility = 'hidden';
+    } else if (emoteSprites.opponent) emoteSprites.opponent.sprite.visible = false;
+  }
+  function paintEmote(seat, emote) {
+    if (seat === 'player') { paintPlayerEmote(emote); return; }
+    const sprite = emoteSprites.opponent?.sprite;
+    if (!sprite) return;
+    const f = emote.age / emote.dur;
+    const env = smooth(clamp(f / 0.22, 0, 1)) * smooth(clamp((1 - f) / 0.25, 0, 1));
+    sprite.position.copy(seatLocal(seat, -0.40, 1.52, 0.46));
+    sprite.position.y += Math.sin(clamp(f, 0, 1) * Math.PI) * 0.05;
+    const scale = 0.34 * (0.55 + 0.45 * env);
+    sprite.scale.set(scale, scale, 1);
+    sprite.material.opacity = clamp(env * 1.6, 0, 1);
+    sprite.visible = true;
+  }
+  /* Chamado de dentro do frame(), logo antes de a cena desenhar: é este o
+     quadro pintado que faz o relógio do emote andar. */
   function updateEmotes(t) {
     for (const seat of ['opponent', 'player']) {
       const emote = emotes[seat];
-      const sprite = emoteSprites[seat]?.sprite;
-      if (!emote) { if (sprite) sprite.visible = false; continue; }
-      const f = (t - emote.start) / emote.dur;
-      if (f >= 1) {
+      if (!emote) { hideEmote(seat); continue; }
+      if (advanceEmote(emote, t) >= emote.dur) {
         emotes[seat] = null;
-        if (sprite) sprite.visible = false;
+        hideEmote(seat);
         const actor = actors[seat];
         // se um lance assumiu a pata no meio, quem devolve ela é o lance
         if (actor && !animating) {
@@ -1498,16 +1698,7 @@ export async function createScene3D(container, options = {}) {
         }
         continue;
       }
-      if (!sprite) continue;
-      const env = smooth(clamp(f / 0.22, 0, 1)) * smooth(clamp((1 - f) / 0.25, 0, 1));
-      sprite.position.copy(seat === 'opponent'
-        ? seatLocal(seat, -0.40, 1.52, 0.46)
-        : seatLocal(seat, -0.36, 1.16, 0.52));
-      sprite.position.y += Math.sin(clamp(f, 0, 1) * Math.PI) * 0.05;
-      const scale = (seat === 'opponent' ? 0.34 : 0.26) * (0.55 + 0.45 * env);
-      sprite.scale.set(scale, scale, 1);
-      sprite.material.opacity = clamp(env * 1.6, 0, 1);
-      sprite.visible = true;
+      paintEmote(seat, emote);
     }
   }
   function emoteSprite(seat, kind) {
@@ -1533,9 +1724,18 @@ export async function createScene3D(container, options = {}) {
   }
   function playEmote(seat, kind) {
     if (!SEATS[seat] || !EMOTE_EMOJI[kind]) return false;
-    emotes[seat] = { kind, start: now(), dur: 1800 };
-    emoteSprite(seat, kind);
-    updateEmotes(now());
+    /* Só enfileira: a idade nasce 0 e o relógio só começa no primeiro
+       quadro pintado (advanceEmote). O emoji já fica montado na posição
+       inicial, invisível, para o clique responder na hora sem que o tempo
+       de espera coma nada do gesto. `start` começa igual ao pedido e é
+       recarimbado nesse primeiro quadro. */
+    const emote = {
+      kind, dur: EMOTE_DUR, queuedAt: now(), start: now(), age: 0, lastPaint: null,
+    };
+    emotes[seat] = emote;
+    if (seat === 'player') playerEmoteEmoji.textContent = EMOTE_EMOJI[kind];
+    else emoteSprite(seat, kind);
+    paintEmote(seat, emote);
     return true;
   }
   const actorKeys = { opponent: undefined, player: undefined };
@@ -1565,7 +1765,7 @@ export async function createScene3D(container, options = {}) {
   }
 
   async function loadModel(key, report = () => {}) {
-    const buffer = await downloadModelBuffer(modelsBaseUrl + key + '.glb', modelTiming, report);
+    const buffer = await downloadModelBuffer(modelUrl(modelsBaseUrl, key), modelTiming, report);
     report({ phase: 'montando', pct: 100 });
     if (!parsedModels.has(key)) {
       // slice: o buffer do cache é compartilhado com outras cenas, e o
@@ -1811,10 +2011,11 @@ export async function createScene3D(container, options = {}) {
        flutuante continua contando a história. */
     const emote = emotes[actor.seat];
     if (emote && !animating) {
-      const f = (t - emote.start) / emote.dur;
+      // idade de quadros pintados, a mesma do emoji: travada nenhuma separa os dois
+      const f = emote.age / emote.dur;
       if (f < 1) {
         const env = smooth(clamp(f / 0.22, 0, 1)) * smooth(clamp((1 - f) / 0.25, 0, 1));
-        const raised = actor.local(-0.30, 1.22, 0.46);
+        const raised = raisedPawPoint(actor.seat);
         actor.paws.R.pos.lerpVectors(actor.rest.R, raised, env);
         const pitch = emote.kind === 'thumbDown' ? 1.25 : -1.15;
         actor.paws.R.pitch = lerp(0.10, pitch, env);
@@ -2376,7 +2577,11 @@ export async function createScene3D(container, options = {}) {
       pos.needsUpdate = true;
     }
     renderer.render(scene, camera);
-    if (loadingJobs.size) nextRenderAt = Math.max(t + 200, now() + 150);
+    /* 1,2 s de respiro depois de cada quadro enquanto carrega: em GPU de
+       software um quadro do bar leva segundos, e 150 ms de intervalo deixava
+       o render comendo quase toda a thread do parse (patas em 53 s medidos
+       em CPU 4x). A pilula e DOM e continua andando; lance/emote furam a fila. */
+    if (loadingJobs.size) nextRenderAt = now() + 10000;
   }
   renderer.setAnimationLoop(frame);
 
@@ -2481,6 +2686,7 @@ export async function createScene3D(container, options = {}) {
       renderer.domElement.remove();
       vignette.remove();
       loadingEl.remove();
+      playerEmoteEl.remove();
     },
     // ganchos de teste e de integração; o jogo não precisa deles
     _debug: {
@@ -2503,9 +2709,32 @@ export async function createScene3D(container, options = {}) {
         updateActor(actors.opponent, t, 0.016);
         updateActor(actors.player, t, 0.016); },
       get animating() { return animating; },
+      raisedPawPoint,
       get emote() {
-        const state = (seat) => emotes[seat]
-          ? { kind: emotes[seat].kind, sprite: !!emoteSprites[seat]?.sprite.visible } : null;
+        /* `sprite` continua significando "o emoji está montado e visível",
+           só que para o jogador quem mostra é o medalhão em DOM. */
+        const state = (seat) => {
+          const e = emotes[seat];
+          if (!e) return null;
+          const base = {
+            kind: e.kind, age: Math.round(e.age), painted: e.lastPaint !== null,
+            start: e.start, queuedAt: e.queuedAt,
+          };
+          if (seat !== 'player') return { ...base, sprite: !!emoteSprites.opponent?.sprite.visible };
+          const r = playerEmoteEl.getBoundingClientRect();
+          const c = container.getBoundingClientRect();
+          return {
+            ...base,
+            sprite: playerEmoteEl.style.visibility === 'visible',
+            opacity: Number(playerEmoteEl.style.opacity || 0),
+            emoji: playerEmoteEmoji.textContent,
+            // retângulo do medalhão dentro do palco, já com a animação aplicada
+            rect: {
+              x: r.left - c.left, y: r.top - c.top, width: r.width, height: r.height,
+              stageW: c.width, stageH: c.height,
+            },
+          };
+        };
         return { player: state('player'), opponent: state('opponent') };
       },
       get loading() {
