@@ -154,7 +154,7 @@ const MODEL_FILES = {
   scubby: { file: 'scubby.glb.b64.txt', bytes: 2189724 },
   foxy: { file: 'foxy.glb.b64.txt', bytes: 1736168 },
 };
-const ASSET_VERSION = '20261218-3';
+const ASSET_VERSION = '20261218-4';
 function modelUrl(base, key) {
   const file = MODEL_FILES[key]?.file || key + '.glb';
   return base + file + (file.endsWith('.b64.txt') ? '?v=' + ASSET_VERSION : '');
