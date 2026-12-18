@@ -5,8 +5,8 @@ html[data-appearance=light] body,html[data-appearance=light] #preferences{backgr
 header{flex-wrap:nowrap;gap:2px;padding:8px;min-height:56px}header h1{min-width:0;font-size:clamp(12px,4vw,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header button{flex:0 0 34px;min-width:0;min-height:38px;padding:5px;position:relative;color:#bcbab5}header svg,.password-wrap svg{width:23px;height:23px;display:block;margin:auto}#settings{margin-left:auto}.counter{position:absolute;top:0;right:0;background:#d93636;color:white;border-radius:20px;font-size:11px;min-width:16px;text-align:center}.counter:empty{display:none}#drawer{position:fixed;top:56px;bottom:auto;left:max(0px,calc((100vw - 600px)/2));width:min(260px,85vw);display:flex;flex-direction:column;z-index:10;box-shadow:0 8px 30px #0007;padding:12px;border-radius:0 0 12px 0}#drawer button{text-align:left;padding:12px;font-size:16px}.danger{color:#ef6262!important}#feedback{border:0;border-radius:12px;padding:24px;background:#302e2b;color:#fff;text-align:center;max-width:90vw}#feedback::backdrop{background:#0009}html[data-appearance=light] #feedback{background:white;color:#222}html[data-appearance=light] header button{background:transparent;color:#555}#accountFields label,#deleteFields label{display:block}.request-count{display:inline-flex;align-items:center;justify-content:center;background:#d93636;color:white;border-radius:999px;min-width:20px;height:20px;padding:0 5px;font-size:12px;font-weight:700;margin-left:4px}.request-count[hidden]{display:none!important}.sq.mate{background:#b82c35!important;box-shadow:inset 0 0 0 3px #ffb0a0}#status{white-space:pre-line}.presence-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}.presence-online{background:#35b84b}.presence-playing{background:#e99a32}.presence-offline{background:#929292}
 #toast46{position:fixed;top:64px;left:50%;transform:translateX(-50%);width:min(94vw,440px);z-index:1000;background:#36342f;color:#fff;border:1px solid #777;border-radius:12px;padding:14px;box-shadow:0 8px 30px #0008;animation:toastIn .2s ease}#toast46 .bar{height:3px;background:#91bd61;animation:toastBar 8s linear forwards;margin-top:10px}#toast46 button{margin:4px}html[data-appearance=light] #toast46{background:#fff;color:#222}@keyframes toastBar{to{width:0}}@keyframes toastIn{from{opacity:0;transform:translate(-50%,-12px)}} </style><style>.spectator-settings{margin:18px 0}.spectator-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}.spectator-toggle-row #spectatorToggle{width:52px;height:30px;min-width:52px;border:0;border-radius:30px;padding:3px;background:#777;display:flex;align-items:center;justify-content:flex-start}.spectator-toggle-row #spectatorToggle[aria-checked=true]{background:#70a83e;justify-content:flex-end}#spectatorToggle span{width:24px;height:24px;border-radius:50%;background:white;box-shadow:0 1px 4px #0004}.spectator-options{display:flex;gap:4px;margin-top:12px}.spectator-options button{flex:1;padding:10px 5px}.spectator-options button[aria-pressed=true]{background:#61983a!important;color:white!important;border-color:#91bd61!important}#spectatorOptions[hidden]{display:none!important}</style><style>
 .playerinfo{flex:1;min-width:0}.playerinfo strong{overflow-wrap:anywhere}.playerinfo .meta{font-size:12px;color:#aaa;display:flex;gap:8px;flex-wrap:wrap}.captured{display:flex;align-items:center;flex-wrap:wrap;min-height:22px}.captured img{width:21px;height:23px;margin-right:-3px}.clock{flex-shrink:0}.movebox{margin:12px;border:1px solid #514e49;border-radius:10px;overflow:hidden;background:#302e2b}.movebox h3{font-size:15px;margin:0;padding:12px;border-bottom:1px solid #514e49}#game #notation{padding:0;max-height:190px;overflow:auto}.moveline{display:grid;grid-template-columns:40px 1fr 1fr;align-items:center;padding:3px 8px}.moveline:nth-child(even){background:#8881}.moveline button{min-height:34px;padding:5px;border:0;background:transparent;text-align:left}.moveline button.current{background:#62983b;color:white}#board{position:relative}.move-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}#cropDialog{width:min(92vw,390px);border:0;border-radius:12px;background:#302e2b;color:white;padding:16px}#cropDialog::backdrop{background:#000a}#cropCanvas{width:100%;aspect-ratio:1;touch-action:none;background:#111}#cropDialog label{display:block;margin-top:8px}html[data-appearance=light] .movebox,html[data-appearance=light] #cropDialog{background:#fff;color:#222}html[data-appearance=light] .playerinfo .meta{color:#555}
-</style><main><header><button id="menuButton" hidden aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><h1>LORD CHESS</h1><button id="headerFriends" hidden aria-label="Amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/></svg><span id="friendBadge" class="counter"></span></button><button id="bell" hidden aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7L22 6"/></svg><span id="bellCount" class="counter"></span></button><button id="adminButton" hidden aria-label="Administração"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22S3 18 3 10V5l9-3 9 3v5c0 8-9 12-9 12Z"/><path d="m9 12 2 2 4-4"/></svg></button><button id="settings" hidden aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button></header><p id="msg" role="status">Conectando…</p><section id="login"><div class="panel authform"><h2>Entre na sua conta</h2><label>E-mail<input id="email" type="email" placeholder="Seu e-mail" autocomplete="email"></label><label>Senha<input id="pass" type="password" placeholder="Sua senha" autocomplete="current-password"></label><button class="primary" id="signin">Entrar</button><button class="wide" id="google">Entrar com Google</button><div class="authlinks"><button id="signup">Criar conta</button><button id="reset">Esqueci a senha</button></div></div></section><section id="register" hidden><div class="panel authform"><button data-auth="login">‹ Voltar</button><h2>Criar conta</h2><label>Nickname<input id="regnick" maxlength="24" autocomplete="nickname"></label><label>E-mail<input id="regemail" type="email" autocomplete="email"></label><label>Senha<input id="regpass" type="password" autocomplete="new-password" minlength="6"></label><label>Confirmar senha<input id="regconfirm" type="password" autocomplete="new-password"></label><button id="registerSubmit" class="primary">Criar minha conta</button></div></section><section id="recover" hidden><div class="panel authform"><button data-auth="login">‹ Voltar</button><h2>Recuperar senha</h2><p>Informe o e-mail cadastrado. Enviaremos um link seguro para escolher uma nova senha.</p><label>E-mail da conta<input id="recoverEmail" type="email" autocomplete="email"></label><button id="recoverSubmit" class="primary">Enviar link de recuperação</button></div></section><section id="preferences" hidden><div class="panel"><h2>Configurações</h2><label>Aparência<select id="appearance"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label><label>Tema do tabuleiro<select id="theme"><option value="green">Verde clássico</option><option value="wood">Madeira</option><option value="blue">Azul</option></select></label><label>Som das partidas<select id="soundSetting"><option value="on">Ligado</option><option value="off">Desligado</option></select></label><label>Indicadores de movimentos<select id="moveStyle"><option value="dots">Pontinhos</option><option value="arrows">Setas verdes</option></select></label><button id="prefProfile" hidden>Editar perfil</button><button id="prefClose" class="wide">Voltar</button></div></section><section id="app" hidden><section id="home"><div class="panel"><div class="row"><img class="avatar" id="myphoto"><div><strong id="myname"></strong><div id="rating"></div><div id="level"></div></div></div><progress id="xp" max="10" value="0"></progress></div><button id="resume" hidden>Retomar partida</button><button class="primary" id="play">♟ Jogar com um amigo</button><div class="panel" id="setup" hidden><button id="listFriends" class="wide">Lista de amigos</button><div id="playFriends" hidden></div><label>Tempo<select id="time"><option>10</option><option>20</option><option>30</option><option>60</option><option value="0">Sem limite</option><option value="custom">Personalizado</option></select></label><input id="custom" type="number" min="1" max="180" value="15" hidden><label>Cor<select id="color"><option value="random">Aleatória</option><option value="w">Brancas</option><option value="b">Pretas</option></select></label><div class="spectator-settings"><div class="spectator-toggle-row"><span>Permitir espectadores</span><button type="button" id="spectatorToggle" role="switch" aria-checked="false" aria-label="Permitir espectadores"><span></span></button></div><div id="spectatorOptions" hidden><div class="spectator-options" role="group" aria-label="Quem pode assistir"><button type="button" id="spectatorFriends" aria-pressed="true">Somente amigos</button><button type="button" id="spectatorAll" aria-pressed="false">Todos</button></div><p class="muted">Outros jogadores poderão assistir à partida em tempo real.</p></div></div><p id="challengeTarget" hidden></p><button id="create" class="primary">Enviar desafio</button><input id="code" placeholder="Código da sala"><button id="join">Entrar na sala</button><button id="watchCode">Assistir à partida</button></div><div class="panel"><h3>Seus dados</h3><div class="stats" id="stats"></div></div></section><section id="friends" hidden><h2>Meus amigos</h2><input id="searchNick" placeholder="Pesquisar nickname"><button id="searchFriend">Pesquisar</button><div id="searchResults"></div><div class="tabs"><button id="tabFriends" class="chosen">Amigos</button><button id="tabRequests">Solicitações <span id="requestBadge" class="request-count" hidden></span></button></div><div id="friendList"></div><div id="requestPane" hidden><h3>Solicitações de amizade</h3><div id="requests"></div><h3>Convites para jogar</h3><div id="invites"></div></div></section><section id="history" hidden><h2>Minhas partidas</h2><div id="games"></div></section><section id="profile" hidden><h2>Meu perfil</h2><img class="avatar" id="preview"><input id="nick" maxlength="24" placeholder="Nickname"><label>Foto de perfil<input id="photo" type="file" accept="image/*"></label><button id="save" class="primary">Salvar perfil</button><p id="account"></p><button id="accountEdit" class="wide">Alterar e-mail e senha</button><div id="accountFields" hidden class="panel"><label>Senha atual<input id="currentPass" type="password" autocomplete="current-password"></label><label>Novo e-mail (opcional)<input id="newEmail" type="email" autocomplete="email"></label><label>Nova senha (opcional)<input id="newPass" type="password" autocomplete="new-password"></label><button id="changeAccount" class="wide">Confirmar alteração</button><button id="accountReset" class="wide">Esqueci a senha</button></div><button id="logout" class="wide">Sair da conta</button><button id="deleteAccount" class="wide danger">Excluir minha conta</button><div id="deleteFields" class="panel" hidden><p>Esta ação exclui seu acesso definitivamente. Registros históricos de partidas poderão permanecer.</p><label>Confirme sua senha<input id="deletePass" type="password" autocomplete="current-password"></label><button id="confirmDelete" class="wide danger">Confirmar exclusão</button><button id="deleteReset" class="wide">Esqueci a senha</button><button id="cancelDelete" class="wide">Cancelar</button></div></section><section id="publicProfile" hidden><button data-page="friends">‹ Amigos</button><div id="publicContent"></div></section><section id="notifications" hidden><h2>Notificações</h2><div id="notificationList"></div></section><section id="admin" hidden><h2>Administração</h2><a href="https://console.firebase.google.com/project/lord-chess/authentication/users" target="_blank" rel="noopener">Gerenciar contas no Firebase</a><div id="adminStats"></div><div class="panel"><h3>Enviar comunicado</h3><select id="recipient"></select><textarea id="announcement" maxlength="1000" placeholder="Mensagem"></textarea><button id="sendAnnouncement">Enviar</button></div><h3>Jogadores</h3><div id="adminUsers"></div><h3>Partidas</h3><div id="adminRooms"></div></section><section id="game" hidden><div class="row"><button id="backhome">‹ Início</button><span id="roomlabel"></span><button id="share">Convidar</button></div><div class="player"><img class="avatar" id="oppimg"><div class="playerinfo"><strong id="oppname"></strong><div class="meta"><span id="opprating"></span><span id="oppping"></span></div><div class="captured" id="oppcaptured"></div></div><span class="clock" id="oppclock"></span></div><div id="board"></div><div id="spectatorPanel" class="panel"><span id="spectatorCount"></span> <button id="flipWatch" hidden>Inverter tabuleiro</button></div><div class="player"><img class="avatar" id="selfimg"><div class="playerinfo"><strong id="selfname"></strong><div class="meta"><span id="selfrating"></span><span id="selfping"></span></div><div class="captured" id="selfcaptured"></div></div><span class="clock" id="selfclock"></span></div><div id="status"></div><div class="review"><button id="prev">❮</button><button id="next">❯</button></div><div class="movebox"><h3>Histórico de movimentos</h3><div id="notation"></div></div><div class="row"><button id="cancelRoom" hidden>Encerrar partida</button><button id="resign">Desistir</button><button id="draw">Empate</button><button id="rematch">Revanche</button></div></section><nav id="drawer" hidden aria-label="Menu principal"><button data-page="home">⌂ Início</button><button data-page="history">▦ Partidas</button><button data-page="friends">♟ Amigos <span id="notice"></span></button></nav></section><dialog id="cropDialog"><h3>Enquadrar foto</h3><canvas id="cropCanvas" width="320" height="320"></canvas><p class="muted">Arraste a foto para enquadrar.</p><label>Zoom<input id="cropZoom" type="range" min="1" max="4" step="0.01" value="1"></label><div class="row"><button id="cropCancel">Cancelar</button><button id="cropApply">Aplicar recorte</button></div></dialog><dialog id="feedback"><h2 id="feedbackText"></h2><button id="feedbackClose" class="primary">OK</button></dialog><aside id="toast46" hidden role="status" aria-live="polite"></aside></main><script>window.addEventListener('error',e=>{document.getElementById('msg').textContent='Erro: '+e.message});window.addEventListener('unhandledrejection',e=>{document.getElementById('msg').textContent='Erro: '+(e.reason?.message||e.reason)});</script><script type="module">
-import {CHARACTERS,normalizeCharacter,charactersForRoom,planSync3,entryTransaction,entryUpdateFields,validPing,PING_TIMEOUT_MS,EMOTES,EMOTE_COOLDOWN_MS,normalizeEmote,shouldPlayEmote} from './game3d-logic.js?v=20261218';
+</style><main><header><button id="menuButton" hidden aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><h1>LORD CHESS</h1><button id="headerFriends" hidden aria-label="Amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/></svg><span id="friendBadge" class="counter"></span></button><button id="bell" hidden aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7L22 6"/></svg><span id="bellCount" class="counter"></span></button><button id="adminButton" hidden aria-label="Administração"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22S3 18 3 10V5l9-3 9 3v5c0 8-9 12-9 12Z"/><path d="m9 12 2 2 4-4"/></svg></button><button id="settings" hidden aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button></header><p id="msg" role="status">Conectando…</p><section id="login"><div class="panel authform"><h2>Entre na sua conta</h2><label>E-mail<input id="email" type="email" placeholder="Seu e-mail" autocomplete="email"></label><label>Senha<input id="pass" type="password" placeholder="Sua senha" autocomplete="current-password"></label><button class="primary" id="signin">Entrar</button><button class="wide" id="google">Entrar com Google</button><div class="authlinks"><button id="signup">Criar conta</button><button id="reset">Esqueci a senha</button></div></div></section><section id="register" hidden><div class="panel authform"><button data-auth="login">‹ Voltar</button><h2>Criar conta</h2><label>Nickname<input id="regnick" maxlength="24" autocomplete="nickname"></label><label>E-mail<input id="regemail" type="email" autocomplete="email"></label><label>Senha<input id="regpass" type="password" autocomplete="new-password" minlength="6"></label><label>Confirmar senha<input id="regconfirm" type="password" autocomplete="new-password"></label><button id="registerSubmit" class="primary">Criar minha conta</button></div></section><section id="recover" hidden><div class="panel authform"><button data-auth="login">‹ Voltar</button><h2>Recuperar senha</h2><p>Informe o e-mail cadastrado. Enviaremos um link seguro para escolher uma nova senha.</p><label>E-mail da conta<input id="recoverEmail" type="email" autocomplete="email"></label><button id="recoverSubmit" class="primary">Enviar link de recuperação</button></div></section><section id="preferences" hidden><div class="panel"><h2>Configurações</h2><label>Aparência<select id="appearance"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label><label>Tema do tabuleiro<select id="theme"><option value="green">Verde clássico</option><option value="wood">Madeira</option><option value="blue">Azul</option></select></label><label>Som das partidas<select id="soundSetting"><option value="on">Ligado</option><option value="off">Desligado</option></select></label><label>Indicadores de movimentos<select id="moveStyle"><option value="dots">Pontinhos</option><option value="arrows">Setas verdes</option></select></label><button id="prefProfile" hidden>Editar perfil</button><button id="prefClose" class="wide">Voltar</button></div></section><section id="app" hidden><section id="home"><div class="panel"><div class="row"><img class="avatar" id="myphoto"><div><strong id="myname"></strong><div id="rating"></div><div id="level"></div></div></div><progress id="xp" max="10" value="0"></progress></div><button id="resume" hidden>Retomar partida</button><button class="primary" id="play">♟ Jogar com um amigo</button><div class="panel" id="setup" hidden><button id="listFriends" class="wide">Lista de amigos</button><div id="playFriends" hidden></div><label>Tempo<select id="time"><option>10</option><option>20</option><option>30</option><option>60</option><option value="0">Sem limite</option><option value="custom">Personalizado</option></select></label><input id="custom" type="number" min="1" max="180" value="15" hidden><label>Cor<select id="color"><option value="random">Aleatória</option><option value="w">Brancas</option><option value="b">Pretas</option></select></label><div class="spectator-settings"><div class="spectator-toggle-row"><span>Permitir espectadores</span><button type="button" id="spectatorToggle" role="switch" aria-checked="false" aria-label="Permitir espectadores"><span></span></button></div><div id="spectatorOptions" hidden><div class="spectator-options" role="group" aria-label="Quem pode assistir"><button type="button" id="spectatorFriends" aria-pressed="true">Somente amigos</button><button type="button" id="spectatorAll" aria-pressed="false">Todos</button></div><p class="muted">Outros jogadores poderão assistir à partida em tempo real.</p></div></div><p id="challengeTarget" hidden></p><button id="create" class="primary">Enviar desafio</button><input id="code" placeholder="Código da sala"><button id="join">Entrar na sala</button><button id="watchCode">Assistir à partida</button></div><div class="panel"><h3>Seus dados</h3><div class="stats" id="stats"></div></div></section><section id="friends" hidden><h2>Meus amigos</h2><input id="searchNick" placeholder="Pesquisar nickname"><button id="searchFriend">Pesquisar</button><div id="searchResults"></div><div class="tabs"><button id="tabFriends" class="chosen">Amigos</button><button id="tabRequests">Solicitações <span id="requestBadge" class="request-count" hidden></span></button></div><div id="friendList"></div><div id="requestPane" hidden><h3>Solicitações de amizade</h3><div id="requests"></div><h3>Convites para jogar</h3><div id="invites"></div></div></section><section id="history" hidden><h2>Minhas partidas</h2><div id="games"></div></section><section id="profile" hidden><h2>Meu perfil</h2><img class="avatar" id="preview"><input id="nick" maxlength="24" placeholder="Nickname"><label>Foto de perfil<input id="photo" type="file" accept="image/*"></label><button id="save" class="primary">Salvar perfil</button><p id="account"></p><button id="accountEdit" class="wide">Alterar e-mail e senha</button><div id="accountFields" hidden class="panel"><label>Senha atual<input id="currentPass" type="password" autocomplete="current-password"></label><label>Novo e-mail (opcional)<input id="newEmail" type="email" autocomplete="email"></label><label>Nova senha (opcional)<input id="newPass" type="password" autocomplete="new-password"></label><button id="changeAccount" class="wide">Confirmar alteração</button><button id="accountReset" class="wide">Esqueci a senha</button></div><button id="logout" class="wide">Sair da conta</button><button id="deleteAccount" class="wide danger">Excluir minha conta</button><div id="deleteFields" class="panel" hidden><p>Esta ação exclui seu acesso definitivamente. Registros históricos de partidas poderão permanecer.</p><label>Confirme sua senha<input id="deletePass" type="password" autocomplete="current-password"></label><button id="confirmDelete" class="wide danger">Confirmar exclusão</button><button id="deleteReset" class="wide">Esqueci a senha</button><button id="cancelDelete" class="wide">Cancelar</button></div></section><section id="publicProfile" hidden><button data-page="friends">‹ Amigos</button><div id="publicContent"></div></section><section id="notifications" hidden><h2>Notificações</h2><div id="notificationList"></div></section><section id="admin" hidden><h2>Administração</h2><a href="https://console.firebase.google.com/project/lord-chess/authentication/users" target="_blank" rel="noopener">Gerenciar contas no Firebase</a><div id="adminStats"></div><div class="panel"><h3>Enviar comunicado</h3><select id="recipient"></select><textarea id="announcement" maxlength="1000" placeholder="Mensagem"></textarea><button id="sendAnnouncement">Enviar</button></div><h3>Jogadores</h3><div id="adminUsers"></div><h3>Partidas</h3><div id="adminRooms"></div></section><section id="game" hidden><div class="row"><button id="backhome">‹ Início</button><span id="roomlabel"></span><button id="share">Convidar</button></div><div class="player"><img class="avatar" id="oppimg"><div class="playerinfo"><span class="presence-dot presence-offline" id="opppresence" role="img" aria-label="Offline" title="Offline"></span><strong id="oppname"></strong><div class="meta"><span id="opprating"></span><span id="oppping"></span></div><div class="captured" id="oppcaptured"></div></div><span class="clock" id="oppclock"></span></div><div id="board"></div><div id="spectatorPanel" class="panel"><span id="spectatorCount"></span> <button id="flipWatch" hidden>Inverter tabuleiro</button></div><div class="player"><img class="avatar" id="selfimg"><div class="playerinfo"><span class="presence-dot presence-offline" id="selfpresence" role="img" aria-label="Offline" title="Offline"></span><strong id="selfname"></strong><div class="meta"><span id="selfrating"></span><span id="selfping"></span></div><div class="captured" id="selfcaptured"></div></div><span class="clock" id="selfclock"></span></div><div id="status"></div><div class="review"><button id="prev">❮</button><button id="next">❯</button></div><div class="movebox"><h3>Histórico de movimentos</h3><div id="notation"></div></div><div class="row"><button id="cancelRoom" hidden>Encerrar partida</button><button id="resign">Desistir</button><button id="draw">Empate</button><button id="rematch">Revanche</button></div></section><nav id="drawer" hidden aria-label="Menu principal"><button data-page="home">⌂ Início</button><button data-page="history">▦ Partidas</button><button data-page="friends">♟ Amigos <span id="notice"></span></button></nav></section><dialog id="cropDialog"><h3>Enquadrar foto</h3><canvas id="cropCanvas" width="320" height="320"></canvas><p class="muted">Arraste a foto para enquadrar.</p><label>Zoom<input id="cropZoom" type="range" min="1" max="4" step="0.01" value="1"></label><div class="row"><button id="cropCancel">Cancelar</button><button id="cropApply">Aplicar recorte</button></div></dialog><dialog id="feedback"><h2 id="feedbackText"></h2><button id="feedbackClose" class="primary">OK</button></dialog><aside id="toast46" hidden role="status" aria-live="polite"></aside></main><script>window.addEventListener('error',e=>{document.getElementById('msg').textContent='Erro: '+e.message});window.addEventListener('unhandledrejection',e=>{document.getElementById('msg').textContent='Erro: '+(e.reason?.message||e.reason)});</script><script type="module">
+import {CHARACTERS,normalizeCharacter,charactersForRoom,planSync3,entryTransaction,entryUpdateFields,validPing,PING_TIMEOUT_MS,EMOTES,EMOTE_COOLDOWN_MS,normalizeEmote,shouldPlayEmote} from './game3d-logic.js?v=20261218-3';
 const status=document.getElementById('msg');
 const load=async url=>{status.textContent='Carregando '+url.split('/').pop()+'…';try{return await Promise.race([import(url),new Promise((_,reject)=>setTimeout(()=>reject(Error('Tempo limite')),20000))])}catch(e){throw Error('Falha ao carregar '+url+' — '+e.message)}};
 try {
@@ -112,7 +112,7 @@ function stopSocial(){resetToasts();leaveWatch().catch(()=>{});watchInvites={};f
 async function publishProfile(){await saveNick(profile.nick,profile.photo||'');}
 async function updatePresence(){if(presenceRef)await set(presenceRef,{state:!watching&&room&&room.started&&!room.result?'playing':'online',room:!watching&&room&&room.started&&!room.result&&room.spectatorMode!=='none'?id:''});}
 function watch(path,fn){socialOff.push(onValue(R(path),s=>fn(s.val()||{}),e=>say(e.message)));}
-async function startSocial(){await publishProfile();const uid=user.uid;presenceRef=R('presence/'+uid);socialOff.push(onValue(ref(db,'.info/connected'),async s=>{if(s.val()&&user?.uid===uid){try{presenceDisconnect=onDisconnect(presenceRef);await presenceDisconnect.remove();await updatePresence()}catch(e){say(e.message)}}}));watch('relationships/'+uid,v=>{relations=v;renderSocial()});watch('invites/'+uid,v=>{incoming=v;renderSocial()});watch('spectatorInvites/'+uid,v=>{watchInvites=v;renderNotifications()});watch('directory',v=>{directory=v;renderSocial()});watch('presence',v=>{presence=v;renderSocial()});}
+async function startSocial(){await publishProfile();const uid=user.uid;presenceRef=R('presence/'+uid);socialOff.push(onValue(ref(db,'.info/connected'),async s=>{if(s.val()&&user?.uid===uid){try{presenceDisconnect=onDisconnect(presenceRef);await presenceDisconnect.remove();await updatePresence()}catch(e){say(e.message)}}}));watch('relationships/'+uid,v=>{relations=v;renderSocial()});watch('invites/'+uid,v=>{incoming=v;renderSocial()});watch('spectatorInvites/'+uid,v=>{watchInvites=v;renderNotifications()});watch('directory',v=>{directory=v;renderSocial()});watch('presence',v=>{presence=v;renderSocial();renderPlayerMeta()});}
 function action(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){say(e.message)}finally{b.disabled=false}};return b;}
 function person(uid,container,buttons,extra=''){const p=directory[uid]||{nick:'Jogador'},d=document.createElement('div');d.className='panel row';const a=document.createElement('img');a.className='avatar';img(a,p);const t=document.createElement('div');t.style.flex='1';const n=document.createElement('strong');n.textContent=p.nick;const st=document.createElement('div');st.className='muted';if(extra){st.textContent=extra;}else{const state=presence[uid]?.state;const dot=document.createElement('span');dot.className='presence-dot '+(state==='online'?'presence-online':state==='playing'?'presence-playing':'presence-offline');dot.setAttribute('aria-hidden','true');st.append(dot,document.createTextNode(state==='online'?'Online':state==='playing'?'Em partida':'Offline'));}n.className='personlink';n.onclick=()=>openPublic(uid).catch(e=>say(e.message));a.onclick=n.onclick;t.append(n,st);if(relations[uid]==='friend'&&presence[uid]?.room&&presence[uid]?.state==='playing')buttons.push(action('Assistir',()=>openWatch(presence[uid].room)));d.append(a,t,...buttons);container.append(d);}
 async function requestFriend(uid){if(uid===user.uid||relations[uid])return;await update(R('relationships'),{[user.uid+'/'+uid]:'sent',[uid+'/'+user.uid]:'received'});say('Solicitação enviada.');}
@@ -200,6 +200,12 @@ function renderPlayerMeta(){
     $(key+'rating').textContent='Rating '+(m.rating??'—');
     $(key+'ping').textContent=ping==null?'Ping —':ping+' ms';
     $(key+'ping').style.color=ping==null?'':ping<100?'#75bd55':ping<250?'#d9a443':'#e36a65';
+    const dot=$(key+'presence');
+    if(dot){const st=uid?(uid===user.uid?'online':presence[uid]?.state):null;
+      const on=st==='online'||st==='playing';
+      dot.className='presence-dot '+(on?'presence-online':'presence-offline');
+      dot.title=on?(st==='playing'?'Online · em partida':'Online'):'Offline';
+      dot.setAttribute('aria-label',dot.title);}
   }
 }
 async function publishMetrics(){
@@ -281,6 +287,15 @@ const chosen3 = () => (requested3 ? setupCharacter3 : '');
 .spin3{width:34px;height:34px;border-radius:50%;border:3px solid #5d4630;border-top-color:#e8b34c;animation:spin3 .9s linear infinite}
 @keyframes spin3{to{transform:rotate(360deg)}}
 #panel3{padding:0 10px}
+.playerinfo .presence-dot{margin-right:7px;vertical-align:2px}
+.full3{min-height:36px;padding:6px 14px;border-radius:999px;background:#2e2118;border:1px solid #5d4630;color:#f0d9b5;font-weight:800;font-size:13px;white-space:nowrap}
+.full3:hover{background:#4a3018}
+#panel3:fullscreen,#panel3.immersive3{background:#120a06;padding:0;display:flex;flex-direction:column;height:100dvh;width:100%}
+#panel3.immersive3{position:fixed;inset:0;z-index:60}
+#panel3:fullscreen #stage3,#panel3.immersive3 #stage3{flex:1 1 auto;height:auto;min-height:0;border:0;border-radius:0}
+#panel3:fullscreen .bar3,#panel3.immersive3 .bar3{padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#1c1008f2}
+#previewDialog:fullscreen{width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;display:flex;flex-direction:column}
+#previewDialog:fullscreen #previewStage{flex:1 1 auto;height:auto;min-height:0}
 #stage3{position:relative;width:100%;height:clamp(320px,calc(100dvh - 392px),600px);background:#1c0f0b;border:1px solid #5d4630;border-radius:16px;overflow:hidden;box-shadow:0 14px 40px #0009}
 #stage3 canvas{border-radius:16px}
 .overlay3{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,#3a2415ee,#170d08f5);color:#f0d9b5}
@@ -314,7 +329,7 @@ body.game3 #spectatorPanel[hidden]{display:none!important}
 body.game3 #spectatorPanel button{min-height:36px;padding:5px 12px;margin-left:auto}
 body.game3 #status{padding:8px 12px 2px;font-weight:650}
 @media (max-width:560px){
-  #stage3{height:clamp(280px,calc(100dvh - 448px),540px);border-radius:13px}
+  #stage3{height:clamp(300px,calc(100dvh - 402px),620px);border-radius:13px}
   .bar3{gap:4px 10px}
   .bar3 .hint3{flex-basis:100%}
   .bar3{gap:5px 7px}
@@ -524,7 +539,7 @@ panel3.innerHTML = `
   <div class="overlay3" id="overlay3"><div class="spin3" id="overlay3Spin"></div><p id="overlay3Text">Montando a mesa do bar…</p><button id="overlay3Retry" type="button" hidden>Tentar novamente</button></div>
 </div>
 <div class="bar3">
-  <span class="hint3" id="hint3">Toque numa peça e depois na casa de destino</span>
+  <span class="hint3" id="hint3">Toque numa peça e depois na casa de destino · arraste para olhar em volta</span>
   <span class="load3" id="load3" role="status"></span>
   <span class="emotes3" role="group" aria-label="Emotes para o oponente">
     <button type="button" data-emote="thumbUp" aria-label="Emote: joia" title="Joia">👍</button>
@@ -532,6 +547,7 @@ panel3.innerHTML = `
     <button type="button" data-emote="thumbDown" aria-label="Emote: dedo para baixo" title="Dedo para baixo">👎</button>
   </span>
   <label>Câmera <select id="camera3" aria-label="Câmera da cena 3D"><option value="first">1ª pessoa</option><option value="elevated">Elevada</option></select></label>
+  <button type="button" class="full3" id="full3" aria-label="Tela cheia da cena 3D">⛶ Tela cheia</button>
   <label>Qualidade <select id="quality3" aria-label="Qualidade da cena 3D"><option value="leve">Leve</option><option value="media">Média</option><option value="alta">Alta</option></select></label>
 </div>`;
 $('board').before(panel3);
@@ -549,16 +565,19 @@ let sceneModulePromise = null, sceneModuleAttempt = 0;
 function loadSceneModule() {
   if (!sceneModulePromise) {
     const attempt = sceneModuleAttempt;
-    // ?v= porque o index e o módulo têm caches independentes no Pages; a
-    // tentativa entra na URL para um import() que falhou não ficar em cache
-    sceneModulePromise = import('./scene3d.js?v=20261218-2' + (attempt ? '&tentativa=' + attempt : ''))
+    // ?v= porque o index e o módulo têm caches independentes no Pages.
+    // IMPORTANTE: suba esta versão a cada publicação que trocar scene3d.js,
+    // game3d-logic.js ou modelos; reutilizar a query já fez um navegador
+    // rodar o JS velho com os modelos novos. A tentativa entra na URL para
+    // um import() que falhou não ficar em cache.
+    sceneModulePromise = import('./scene3d.js?v=20261218-3' + (attempt ? '&tentativa=' + attempt : ''))
       .catch((e) => { sceneModulePromise = null; sceneModuleAttempt++; throw e; });
   }
   return sceneModulePromise;
 }
 /* Pré-carregamento dos personagens. Só quando o painel 3D do lobby ou o
    diálogo de personagem abre — quem só joga o clássico 2D não baixa os
-   15 MB dos .glb, e quem vai jogar 3D ganha de graça o tempo de escolher
+   modelos leves, e quem vai jogar 3D ganha de graça o tempo de escolher
    amigo e personagem. São só os bytes (sem parse, sem WebGL), e a cena
    reaproveita o mesmo cache; se o pré-carregamento falhar, a partida tenta
    de novo com a porcentagem na tela. Economia de dados e 2G ficam de fora,
@@ -640,8 +659,10 @@ async function ensureScene3() {
       characters: {},   // quem senta é o applySync3 seguinte, uma vez só
       camera: camera3.value,
       quality: quality3.value,
+      spectator: watching,
       onSquare: (sq) => click(sq).catch((e) => say(e.message)),
       onStatus: status3,
+      onLook: publishLook3,
     });
     scene3 = scene;
     tela3 = null;
@@ -659,6 +680,89 @@ async function ensureScene3() {
   }).finally(() => { scene3Promise = null; });
   return scene3Promise;
 }
+
+/* ------------------------------------------------- olhar sincronizado
+ * Arrastar na cena gira a câmera; a direção sai daqui para a sala
+ * (rooms/<id>/looks/<uid>, com o throttle da própria cena) e o outro lado
+ * vê a cabeça do personagem virar. Espectador recebe as duas cabeças.
+ * Campo novo e descartável, igual ao emote: se a regra do banco recusar,
+ * o olhar local continua funcionando e a partida nem percebe. */
+let lookWriteBusy = false;
+async function publishLook3({ yaw, pitch }) {
+  if (!room?.started || watching || !id || lookWriteBusy) return;
+  lookWriteBusy = true;
+  try {
+    await update(R('rooms/' + id + '/looks'), {
+      [user.uid]: { yaw: Math.round(yaw * 1000) / 1000, pitch: Math.round(pitch * 1000) / 1000, at: now() },
+    });
+  } catch { /* olhar é presença, não é lance */ } finally { lookWriteBusy = false; }
+}
+function syncLook3() {
+  if (!scene3 || !room) return;
+  const looks = room.looks || {};
+  const white = side() === 'w';
+  const mine = white ? room.white : room.black;
+  const theirs = white ? room.black : room.white;
+  const apply = (seat, uid) => {
+    const l = uid && looks[uid];
+    if (l && Number.isFinite(l.yaw) && Number.isFinite(l.pitch)
+      && now() - (l.at || 0) < 15000) scene3.setLook(seat, l.yaw, l.pitch);
+  };
+  apply('opponent', theirs);
+  if (watching) apply('player', mine);
+}
+
+/* ------------------------------------------------------------ tela cheia
+ * Fullscreen API no painel inteiro (palco + controles), para a cena dominar
+ * a tela do celular sem perder emotes/câmera/qualidade. Onde o navegador não
+ * deixa elemento em tela cheia (iPhone Safari, por exemplo), cai para um modo
+ * imersivo em CSS que ocupa a janela inteira — degradar sem quebrar. */
+function paintFull3() {
+  const on = document.fullscreenElement === panel3 || panel3.classList.contains('immersive3');
+  $('full3').textContent = on ? '✕ Sair da tela cheia' : '⛶ Tela cheia';
+}
+async function toggleFull3() {
+  try {
+    if (document.fullscreenElement === panel3) { await document.exitFullscreen(); return; }
+    if (panel3.classList.contains('immersive3')) {
+      panel3.classList.remove('immersive3');
+      document.body.style.overflow = '';
+      paintFull3(); scene3?.resize();
+      return;
+    }
+    if (panel3.requestFullscreen) {
+      // se o navegador demorar a responder, o modo imersivo assume na hora;
+      // se o fullscreen de verdade chegar depois, ele substitui o imersivo
+      const entered = await Promise.race([
+        panel3.requestFullscreen().then(() => true, () => false),
+        new Promise((r) => setTimeout(() => r(false), 1400)),
+      ]);
+      if (!entered && !document.fullscreenElement) {
+        panel3.classList.add('immersive3');
+        document.body.style.overflow = 'hidden';
+        paintFull3(); scene3?.resize();
+      }
+    } else {
+      panel3.classList.add('immersive3');
+      document.body.style.overflow = 'hidden';
+      paintFull3(); scene3?.resize();
+    }
+  } catch {
+    panel3.classList.add('immersive3');
+    document.body.style.overflow = 'hidden';
+    paintFull3(); scene3?.resize();
+  }
+}
+$('full3').onclick = () => toggleFull3();
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement === panel3) {
+    panel3.classList.remove('immersive3');
+    document.body.style.overflow = '';
+  }
+  paintFull3();
+  scene3?.resize();
+  if (preview) preview.scene.resize();
+});
 
 /* ------------------------------------------------------------------- emotes */
 /* Três gestos, ~1,8 s cada, desfazem sozinhos na cena. Quem manda gesticula
@@ -758,7 +862,7 @@ function sync3(c, all, targets, last) {
   $('hint3').textContent = watching
     ? 'Você está assistindo à mesa — use Inverter tabuleiro para ver do outro lado'
     : !room.started ? 'A cadeira do outro lado espera seu amigo aceitar o convite'
-    : 'Toque numa peça e depois na casa de destino';
+    : 'Toque numa peça e depois na casa de destino · arraste para olhar em volta';
   const orientation = side();
   const history = c.history({ verbose: true });
   const move = history[history.length - 1] || null;
@@ -771,6 +875,7 @@ function sync3(c, all, targets, last) {
   };
   desired3 = next;
   syncEmote3();
+  syncLook3();
   if (!scene3) {
     // snapshots que chegam durante o carregamento não se perdem: quando a
     // cena fica pronta, ela recebe o estado mais recente, sempre como
@@ -818,6 +923,7 @@ previewDialog.innerHTML = `
 <div class="tools3">
   <button id="previewDemo" type="button" class="gold">Sequência demonstrativa</button>
   <button id="previewRestart" type="button">Recomeçar a partida</button>
+  <button id="previewFull" type="button">⛶ Tela cheia</button>
   <span class="emotes3" role="group" aria-label="Testar emotes">
     <button type="button" data-preview-emote="thumbUp" aria-label="Emote: joia">👍</button>
     <button type="button" data-preview-emote="middle" aria-label="Emote: dedo do meio">🖕</button>
@@ -975,6 +1081,13 @@ function closePreview3() {
 }
 previewButton.onclick = () => openPreview3().catch((e) => say(e.message));
 $('previewClose').onclick = closePreview3;
+$('previewFull').onclick = async () => {
+  try {
+    if (document.fullscreenElement === previewDialog) await document.exitFullscreen();
+    else if (previewDialog.requestFullscreen) await previewDialog.requestFullscreen();
+  } catch { /* sem fullscreen de elemento, a prévia segue como está */ }
+  preview?.scene.resize();
+};
 previewDialog.addEventListener('cancel', (e) => { e.preventDefault(); closePreview3(); });
 document.querySelectorAll('[data-preview-emote]').forEach((b) => {
   b.onclick = () => { if (preview && !preview.demo) preview.scene.playEmote('player', b.dataset.previewEmote); };

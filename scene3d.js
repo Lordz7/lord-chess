@@ -154,7 +154,11 @@ const MODEL_FILES = {
   scubby: { file: 'scubby.glb.b64.txt', bytes: 2189724 },
   foxy: { file: 'foxy.glb.b64.txt', bytes: 1736168 },
 };
-function modelUrl(base, key) { return base + (MODEL_FILES[key]?.file || key + '.glb'); }
+const ASSET_VERSION = '20261218-3';
+function modelUrl(base, key) {
+  const file = MODEL_FILES[key]?.file || key + '.glb';
+  return base + file + (file.endsWith('.b64.txt') ? '?v=' + ASSET_VERSION : '');
+}
 function knownModelBytes(url) {
   for (const m of Object.values(MODEL_FILES)) if (url.includes(m.file)) return m.bytes;
   return null;
@@ -625,6 +629,8 @@ export async function createScene3D(container, options = {}) {
     || (await import(/* @vite-ignore */ CDN_GLTF)).GLTFLoader;
   const modelsBaseUrl = options.modelsBaseUrl ?? 'models/';
   const onSquare = options.onSquare || (() => {});
+  const onLook = options.onLook || (() => {});
+  const spectator = !!options.spectator;
   const onStatus = options.onStatus || (() => {});
   const modelTiming = { ...MODEL_LOAD, ...(options.modelLoad || {}) };
 
@@ -1503,7 +1509,9 @@ export async function createScene3D(container, options = {}) {
 
   const SEATS = {
     opponent: { z: -0.96, ry: 0, pawX: 0.345, pawZ: 0.47 },
-    player: { z: 0.96, ry: Math.PI, pawX: 0.485, pawZ: 0.53 },
+    // pawX/pawZ mais para dentro que o desenho original: em retrato estreito
+    // as patas escuras do Scubby viravam só duas manchas cortadas nos cantos.
+    player: { z: 0.96, ry: Math.PI, pawX: 0.42, pawZ: 0.56 },
   };
   const actors = { opponent: null, player: null };
   /* Emotes: o gesto em si mora no updateActor (braço + dedos) e o emoji
@@ -1525,6 +1533,11 @@ export async function createScene3D(container, options = {}) {
   const EMOTE_MAX_FRAME_MS = 120;
   const emoteSprites = { opponent: null };
   const emotes = { opponent: null, player: null };
+  // olhar sincronizado de cada assento (o outro jogador / os dois, p/ espectador)
+  const remoteLook = {
+    opponent: { yaw: 0, pitch: 0, curYaw: 0, curPitch: 0, at: 0 },
+    player: { yaw: 0, pitch: 0, curYaw: 0, curPitch: 0, at: 0 },
+  };
   // coordenadas do assento -> mundo, sem precisar do root de um ator
   function seatLocal(seat, x, y, z) {
     const cfg = SEATS[seat];
@@ -1694,7 +1707,7 @@ export async function createScene3D(container, options = {}) {
         const actor = actors[seat];
         // se um lance assumiu a pata no meio, quem devolve ela é o lance
         if (actor && !animating) {
-          actor.paws.R.pos.copy(actor.rest.R); actor.paws.R.curl = 0; actor.paws.R.pitch = 0.10;
+          actor.paws.R.pos.copy(actor.rest.R); actor.paws.R.curl = 0; actor.paws.R.pitch = 0.10; actor.paws.R.gesture = null; actor.paws.R.gestureEnv = 0;
         }
         continue;
       }
@@ -1827,6 +1840,14 @@ export async function createScene3D(container, options = {}) {
       o.receiveShadow = false;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       mats.forEach((m) => { m.roughness = Math.max(m.roughness ?? 0.8, 0.62); });
+      if (seat === 'player') {
+        // braço escuro em primeiro plano some no tampo: um emissivo quente
+        // mínimo separa a pata da mesa sem virar lanterna.
+        o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+          if ('emissive' in m) { m.emissive.setHex(0x2a140c); m.emissiveIntensity = 0.38; }
+        });
+      }
       if (o.isSkinnedMesh) {
         o.geometry.computeBoundingBox();
         const s = o.geometry.boundingBox.getSize(V3());
@@ -1836,7 +1857,7 @@ export async function createScene3D(container, options = {}) {
         }
       }
     });
-    if (seat === 'player') keepOnlyArms(model);
+    if (seat === 'player' && !spectator) keepOnlyArms(model);
 
     const cfg = SEATS[seat];
     const root = new T.Group();
@@ -1916,8 +1937,8 @@ export async function createScene3D(container, options = {}) {
       const W = b.palm.getWorldPosition(V3());
       actor.armLen[s] = { l1: S.distanceTo(E), l2: E.distanceTo(W), shoulderRest: S };
       // pata apoiada na mesa, ao lado do tabuleiro — nunca sobre uma casa
-      actor.rest[s] = local(sign * cfg.pawX, TABLE_Y + 0.035, cfg.pawZ);
-      actor.paws[s] = { pos: actor.rest[s].clone(), pitch: 0.10, curl: 0 };
+      actor.rest[s] = local(sign * cfg.pawX, TABLE_Y + (seat === 'player' ? 0.072 : 0.035), cfg.pawZ);
+      actor.paws[s] = { pos: actor.rest[s].clone(), pitch: 0.10, curl: 0, gesture: null, gestureEnv: 0 };
     }
     return actor;
   }
@@ -1953,7 +1974,29 @@ export async function createScene3D(container, options = {}) {
       .add(V3(0, -Math.sin(pitch), 0)).normalize();
     aimBoneDir(b.palm, b.finger, dir, 0.82);
     const curl = actor.paws[s].curl;
-    if (curl > 0.01) {
+    const gesture = actor.paws[s].gesture;
+    const gestureEnv = actor.paws[s].gestureEnv || 0;
+    if (gesture && gestureEnv > 0.01) {
+      /* O rig tem quatro dedos: Digit1 = polegar, Digit2 = indicador,
+         Digit3 = médio, Digit4 = anelar/mínimo. O gesto é a mão de verdade:
+         só o dedo do recado fica esticado e os outros fecham. O emoji é apoio. */
+      const extended = gesture === 'middle' ? '3' : '1';
+      for (const dgt of b.digits) {
+        const m = /Digit(\d)(\d)/.exec(dgt.name);
+        if (!m) continue;
+        const joint = Number(m[2]);
+        if (m[1] === extended) {
+          rotateBoneAxis(dgt, actor.right, -0.16 * gestureEnv);
+        } else {
+          // no negativo a palma vira de cabeça para baixo: o sinal inverte
+          // para os outros dedos fecharem em vez de abrirem para baixo
+          const sign = gesture === 'thumbDown' ? -1 : 1;
+          rotateBoneAxis(dgt, actor.right, sign * gestureEnv * (joint === 1 ? 0.82 : 0.66));
+          if (gesture === 'middle' && m[1] === '1' && joint === 1)
+            rotateBoneAxis(dgt, actor.forward, 0.55 * gestureEnv);
+        }
+      }
+    } else if (curl > 0.01) {
       for (const dgt of b.digits) rotateBoneAxis(dgt, actor.right, curl * 0.34);
     }
   }
@@ -1988,7 +2031,7 @@ export async function createScene3D(container, options = {}) {
     // olhar: a cabeça segue a peça que está se mexendo, encara você de vez em
     // quando e volta para o tabuleiro. É isso que tira o ar de estátua.
     actor.focus.lerp(actor.focusGoal, 1 - Math.pow(0.0025, dt));
-    if (actor.seat === 'opponent') {
+    if (actor.seat === 'opponent' || spectator) {
       actor.root.updateMatrixWorld(true);
       const headW = actor.bones.head.getWorldPosition(V3());
       const localFocus = actor.root.worldToLocal(actor.focus.clone());
@@ -1997,11 +2040,20 @@ export async function createScene3D(container, options = {}) {
       const yaw = clamp(Math.atan2(d.x, Math.max(d.z, 0.05)), -0.72, 0.72);
       const pitch = clamp(Math.atan2(-d.y, Math.hypot(d.x, d.z)), -0.30, 0.62) * 0.72;
       const idleYaw = Math.sin(t * 0.00031 + actor.phase) * 0.05;
+      // olhar sincronizado manda na cabeça enquanto estiver fresco (4 s):
+      // yaw positivo = olhando para a própria direita; pitch positivo = para cima.
+      const rl = remoteLook[actor.seat];
+      const rlK = 1 - Math.pow(0.001, dt);
+      rl.curYaw += (rl.yaw - rl.curYaw) * rlK;
+      rl.curPitch += (rl.pitch - rl.curPitch) * rlK;
+      const fresh = rl.at && (t - rl.at < 4000 || frozenAt !== null);
+      const lookYaw = fresh ? clamp(-rl.curYaw, -0.78, 0.78) : yaw;
+      const lookPitch = fresh ? clamp(0.18 - rl.curPitch * 0.8, -0.34, 0.62) : pitch;
       const tilt = Math.sin(t * 0.00023 + 1.7) * 0.045 + sway * 0.4;
-      rotateBoneAxis(actor.bones.neck, V3(0, 1, 0), (yaw + idleYaw) * 0.38);
-      rotateBoneAxis(actor.bones.head, V3(0, 1, 0), (yaw + idleYaw) * 0.62);
-      rotateBoneAxis(actor.bones.neck, actor.right, pitch * 0.35 - lean * 0.25);
-      rotateBoneAxis(actor.bones.head, actor.right, pitch * 0.65 - lean * 0.35 + nod);
+      rotateBoneAxis(actor.bones.neck, V3(0, 1, 0), (lookYaw + (fresh ? 0 : idleYaw)) * 0.38);
+      rotateBoneAxis(actor.bones.head, V3(0, 1, 0), (lookYaw + (fresh ? 0 : idleYaw)) * 0.62);
+      rotateBoneAxis(actor.bones.neck, actor.right, lookPitch * 0.35 - lean * 0.25);
+      rotateBoneAxis(actor.bones.head, actor.right, lookPitch * 0.65 - lean * 0.35 + nod);
       rotateBoneAxis(actor.bones.head, actor.forward, tilt);
     }
     /* Gesto do emote: levanta a pata direita na direção do outro lado da
@@ -2019,10 +2071,13 @@ export async function createScene3D(container, options = {}) {
         actor.paws.R.pos.lerpVectors(actor.rest.R, raised, env);
         const pitch = emote.kind === 'thumbDown' ? 1.25 : -1.15;
         actor.paws.R.pitch = lerp(0.10, pitch, env);
-        actor.paws.R.curl = emote.kind === 'middle' ? 0 : 0.9 * env;
+        actor.paws.R.curl = 0;
+        actor.paws.R.gesture = emote.kind;
+        actor.paws.R.gestureEnv = env;
         if (emote.kind === 'middle') actor.paws.R.pos.y += Math.sin(f * Math.PI * 5) * 0.012 * env;
       }
     }
+    if (!emote) { actor.paws.R.gesture = null; actor.paws.R.gestureEnv = 0; }
     actor.root.updateMatrixWorld(true);
     solveArm(actor, 'L');
     solveArm(actor, 'R');
@@ -2110,7 +2165,7 @@ export async function createScene3D(container, options = {}) {
         const model = await loadModel(key, report);
         if (actorKeys[seat] !== key) continue;
         actors[seat] = buildActor(model, seat, key);
-        if (seat === 'player') actors[seat].root.visible = cameraMode === 'first';
+        if (seat === 'player') actors[seat].root.visible = spectator || cameraMode === 'first';
         onStatus({ type: 'ready', seat, character: key });
       } catch (error) {
         // fallback gracioso: a cadeira fica vazia e a partida continua jogável,
@@ -2137,7 +2192,7 @@ export async function createScene3D(container, options = {}) {
    * Primeira pessoa de verdade: o olho fica onde a cabeça do jogador estaria,
    * então ele nunca vê o próprio corpo — só as patas na mesa, nos cantos.
    * A distância não é um número chutado por aparelho: a cena procura a menor
-   * distância em que o tabuleiro inteiro e a cabeça do oponente cabem no
+   * distância em que tabuleiro, cabeça do oponente e patas do jogador cabem no
    * quadro, então celular em retrato e monitor largo enquadram do mesmo jeito. */
   const camParams = {
     first: { target: V3(0, 1.03, -0.16), elevation: 0.40, fov: 64, headY: 1.64, nearY: -0.92 },
@@ -2149,7 +2204,7 @@ export async function createScene3D(container, options = {}) {
   let viewW = 1, viewH = 1;
 
   function fitCamera() {
-    const p = camParams[cameraMode];
+    const p = spectator ? camParams.elevated : camParams[cameraMode];
     const aspect = viewW / Math.max(viewH, 1);
     camera.aspect = aspect;
     camera.fov = p.fov + clamp((1.15 - aspect), 0, 0.75) * 17;
@@ -2162,6 +2217,12 @@ export async function createScene3D(container, options = {}) {
     for (const x of [-0.34, 0.34]) corners.push(V3(x, PIECE_Y + 0.16, 0.30));
     const head = V3(0, p.headY, -0.96);
     const shoulders = [V3(-0.34, 1.06, -0.96), V3(0.34, 1.06, -0.96)];
+    // patas em repouso: sem incluí-las, em retrato estreito a palma projeta
+    // em NDC ±0,97/-0,95 e vira só uma mancha cortada no canto da mesa.
+    const playerPaws = cameraMode === 'first' && !spectator
+      ? [V3(-SEATS.player.pawX, TABLE_Y + 0.072, SEATS.player.z - SEATS.player.pawZ),
+         V3(SEATS.player.pawX, TABLE_Y + 0.072, SEATS.player.z - SEATS.player.pawZ)]
+      : [];
     const fits = (D) => {
       camera.position.copy(p.target).addScaledVector(dir, D);
       camera.lookAt(p.target);
@@ -2174,6 +2235,10 @@ export async function createScene3D(container, options = {}) {
       const hn = head.clone().project(camera);
       if (hn.y > 0.985) return false;
       for (const s of shoulders) if (Math.abs(s.clone().project(camera).x) > 1.02) return false;
+      for (const paw of playerPaws) {
+        const n = paw.clone().project(camera);
+        if (Math.abs(n.x) > 0.88 || n.y < -0.90) return false;
+      }
       return true;
     };
     let lo = 0.55, hi = 3.2;
@@ -2181,9 +2246,9 @@ export async function createScene3D(container, options = {}) {
     else for (let i = 0; i < 34; i++) { const mid = (lo + hi) / 2; fits(mid) ? hi = mid : lo = mid; }
     camGoal.pos.copy(p.target).addScaledVector(dir, hi);
     camGoal.target.copy(p.target);
-    playerChair.visible = cameraMode === 'elevated';
-    pendant.visible = cameraMode === 'first';   // de cima ela taparia o oponente
-    if (actors.player) actors.player.root.visible = cameraMode === 'first';
+    playerChair.visible = spectator || cameraMode === 'elevated';
+    pendant.visible = cameraMode === 'first' && !spectator;   // de cima ela taparia o oponente
+    if (actors.player) actors.player.root.visible = spectator || cameraMode === 'first';
     return hi;
   }
   function snapCamera() {
@@ -2230,17 +2295,45 @@ export async function createScene3D(container, options = {}) {
     }
     return pieceSq;
   }
-  let downAt = null;
-  const onPointerDown = (e) => { downAt = [e.clientX, e.clientY]; };
+  /* Olhar em volta arrastando (bem Liar's Bar): toque curto continua sendo
+     toque em peça/destino; passou de ~10 px vira arrasto e gira a cabeça.
+     Limites para não perder o tabuleiro, e recentraliza sozinho depois de
+     ~2,5 s sem arrastar. O olhar sai pelo onLook (com throttle) para o jogo
+     sincronizar pela sala e o oponente ver a cabeça virar. */
+  const look = { yaw: 0, pitch: 0, targetYaw: 0, targetPitch: 0,
+    dragging: false, lastDragAt: 0, lastSentAt: 0, sentYaw: 0, sentPitch: 0 };
+  let downAt = null, dragMoved = 0;
+  const onPointerDown = (e) => {
+    downAt = [e.clientX, e.clientY]; dragMoved = 0; look.lastXY = [e.clientX, e.clientY];
+    renderer.domElement.setPointerCapture?.(e.pointerId);
+  };
   const onPointerUp = (e) => {
     if (!downAt) return;
     const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]);
     downAt = null;
+    if (look.dragging) { look.dragging = false; look.lastDragAt = now(); return; }
     if (moved > 10 || animating) return;
     const sq = pick(e.clientX, e.clientY);
     if (sq) onSquare(sq);
   };
+  const onPointerCancel = () => { downAt = null; look.dragging = false; look.lastDragAt = now(); };
   const onPointerMove = (e) => {
+    if (downAt && cameraMode === 'first' && !spectator) {
+      const dx = e.clientX - downAt[0], dy = e.clientY - downAt[1];
+      if (!look.dragging && Math.hypot(dx, dy) > 10) look.dragging = true;
+      if (look.dragging) {
+        look.targetYaw = clamp(look.targetYaw + (e.movementX || 0) * 0.0038, -0.85, 0.85);
+        look.targetPitch = clamp(look.targetPitch - (e.movementY || 0) * 0.0032, -0.42, 0.52);
+        // sem movementX (alguns toques), usa o deslocamento desde o último ponto
+        if (!e.movementX && !e.movementY && look.lastXY) {
+          look.targetYaw = clamp(look.targetYaw + (e.clientX - look.lastXY[0]) * 0.0038, -0.85, 0.85);
+          look.targetPitch = clamp(look.targetPitch - (e.clientY - look.lastXY[1]) * 0.0032, -0.42, 0.52);
+        }
+        look.lastXY = [e.clientX, e.clientY];
+        look.lastDragAt = now();
+        return;
+      }
+    }
     if (e.pointerType !== 'mouse' || animating) return;
     const sq = pick(e.clientX, e.clientY);
     if (sq !== hoverSquare) {
@@ -2252,6 +2345,9 @@ export async function createScene3D(container, options = {}) {
   renderer.domElement.addEventListener('pointerdown', onPointerDown);
   renderer.domElement.addEventListener('pointerup', onPointerUp);
   renderer.domElement.addEventListener('pointermove', onPointerMove);
+  renderer.domElement.addEventListener('pointercancel', onPointerCancel);
+  renderer.domElement.addEventListener('dblclick', () => { look.targetYaw = 0; look.targetPitch = 0; look.lastDragAt = 0; });
+  renderer.domElement.style.touchAction = 'none';
 
   /* ------------------------------------------------------------- animação */
   let timeOffset = 0, frozenAt = null;
@@ -2281,7 +2377,7 @@ export async function createScene3D(container, options = {}) {
       for (const s of ['L', 'R']) {
         if (actor.paws[s] && actor.rest[s]) {
           actor.paws[s].pos.copy(actor.rest[s]);
-          actor.paws[s].curl = 0; actor.paws[s].pitch = 0.10;
+          actor.paws[s].curl = 0; actor.paws[s].pitch = 0.10; actor.paws[s].gesture = null; actor.paws[s].gestureEnv = 0;
         }
       }
     }
@@ -2544,6 +2640,24 @@ export async function createScene3D(container, options = {}) {
       camera.position.x += Math.sin(t * 0.00037) * 0.004;
     }
     camera.lookAt(camNow.target);
+    if (cameraMode === 'first' && !spectator) {
+      if (!look.dragging && t - look.lastDragAt > 2500) {
+        look.targetYaw *= Math.pow(0.25, dt);
+        look.targetPitch *= Math.pow(0.25, dt);
+        if (Math.abs(look.targetYaw) < 0.001) look.targetYaw = 0;
+        if (Math.abs(look.targetPitch) < 0.001) look.targetPitch = 0;
+      }
+      const lk = 1 - Math.pow(0.0005, dt);
+      look.yaw += (look.targetYaw - look.yaw) * lk;
+      look.pitch += (look.targetPitch - look.pitch) * lk;
+      camera.rotateY(-look.yaw);
+      camera.rotateX(look.pitch);
+      if (t - look.lastSentAt > 120
+        && (Math.abs(look.yaw - look.sentYaw) > 0.012 || Math.abs(look.pitch - look.sentPitch) > 0.012)) {
+        look.lastSentAt = t; look.sentYaw = look.yaw; look.sentPitch = look.pitch;
+        onLook({ yaw: look.yaw, pitch: look.pitch });
+      }
+    }
     fill.position.copy(camera.position).add(V3(0.25, 0.22, 0.1));
 
     const opp = actors.opponent;
@@ -2657,6 +2771,15 @@ export async function createScene3D(container, options = {}) {
       if (instant) snapCamera();
     },
     getCamera() { return cameraMode; },
+    setLook(seat, yaw, pitch) {
+      const rl = remoteLook[seat];
+      if (!rl || !Number.isFinite(yaw) || !Number.isFinite(pitch)) return;
+      rl.yaw = clamp(yaw, -0.9, 0.9);
+      rl.pitch = clamp(pitch, -0.5, 0.6);
+      rl.at = now();
+    },
+    getLook() { return { yaw: look.yaw, pitch: look.pitch }; },
+    recenterLook() { look.targetYaw = 0; look.targetPitch = 0; look.lastDragAt = 0; },
     setQuality,
     setPaused(value) {
       paused = !!value;
@@ -2672,6 +2795,7 @@ export async function createScene3D(container, options = {}) {
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('pointercancel', onPointerCancel);
       scene.traverse((o) => {
         o.geometry?.dispose?.();
         if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
