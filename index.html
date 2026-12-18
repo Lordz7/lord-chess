@@ -380,6 +380,7 @@ let characterDialogPromise = null;
 function chooseCharacter3({ title, subtitle, preselected = null, opponentCharacter = null,
   opponentNick = '', confirmLabel = 'Confirmar', previousLabel = false }) {
   if (characterDialogPromise) return characterDialogPromise;
+  precarregarModelos3();   // diálogo 3D aberto é intenção 3D de verdade
   characterDialogPromise = new Promise((resolve, reject) => {
     const dialog = document.createElement('dialog');
     dialog.className = 'dialog3'; dialog.id = 'characterDialog';
@@ -509,6 +510,7 @@ function abrirSetup(tresD) {
   choice.hidden = !tresD;
   $('setup').hidden = jaAberto;
   if (!jaAberto) { $('playFriends').hidden = true; renderPlayFriends(); }
+  if (tresD && !jaAberto) precarregarModelos3();
 }
 $('play').onclick = () => abrirSetup(false);
 mode3.onclick = () => abrirSetup(true);
@@ -549,10 +551,25 @@ function loadSceneModule() {
     const attempt = sceneModuleAttempt;
     // ?v= porque o index e o módulo têm caches independentes no Pages; a
     // tentativa entra na URL para um import() que falhou não ficar em cache
-    sceneModulePromise = import('./scene3d.js?v=20261218' + (attempt ? '&tentativa=' + attempt : ''))
+    sceneModulePromise = import('./scene3d.js?v=20261218-2' + (attempt ? '&tentativa=' + attempt : ''))
       .catch((e) => { sceneModulePromise = null; sceneModuleAttempt++; throw e; });
   }
   return sceneModulePromise;
+}
+/* Pré-carregamento dos personagens. Só quando o painel 3D do lobby ou o
+   diálogo de personagem abre — quem só joga o clássico 2D não baixa os
+   15 MB dos .glb, e quem vai jogar 3D ganha de graça o tempo de escolher
+   amigo e personagem. São só os bytes (sem parse, sem WebGL), e a cena
+   reaproveita o mesmo cache; se o pré-carregamento falhar, a partida tenta
+   de novo com a porcentagem na tela. Economia de dados e 2G ficam de fora,
+   decisão do preloadModels. */
+let preload3Feito = false;
+function precarregarModelos3() {
+  if (preload3Feito) return;
+  preload3Feito = true;
+  loadSceneModule()
+    .then((m) => m.preloadModels?.(CHARACTERS, { modelsBaseUrl: 'models/' }))
+    .catch(() => { preload3Feito = false; });
 }
 function webglDisponivel() {
   try {
@@ -567,27 +584,46 @@ function overlay3(text, { retry = false, spin = true } = {}) {
   $('overlay3Spin').hidden = !spin;
   $('overlay3Retry').hidden = !retry;
 }
-const failedSeats3 = new Set();
+/* Falha por assento, com nome. Os modelos agora carregam um por vez (o do
+   jogador primeiro), então o aviso precisa sobreviver ao carregamento do
+   outro assento: antes, o 'loading' seguinte escondia a nota e ninguém a
+   mostrava de volta — o jogador ficava sem patas e sem explicação. */
+const failedSeats3 = new Map();
+function paintNote3() {
+  $('note3').hidden = !failedSeats3.size;
+  if (failedSeats3.size) {
+    $('note3Text').textContent = 'Não consegui carregar '
+      + [...failedSeats3.values()].join(' nem ')
+      + '. A partida continua normalmente, com emote e tudo.';
+  }
+}
 function status3(s) {
   const name = CHARACTER3[s.character]?.name || 'personagem';
   if (s.type === 'loading') {
     failedSeats3.delete(s.seat);
-    $('note3').hidden = true;
+    paintNote3();
     $('load3').textContent = 'Carregando ' + name + '…';
+  } else if (s.type === 'progress') {
+    $('load3').textContent = s.phase === 'montando'
+      ? 'Carregando ' + name + '… quase lá'
+      : 'Carregando ' + name + '…'
+        + (s.attempt > 1 ? ' tentando de novo' : '')
+        + (typeof s.pct === 'number' ? ' ' + s.pct + '%' : '');
   } else if (s.type === 'ready') {
     failedSeats3.delete(s.seat);
     $('load3').textContent = '';
-    if (!failedSeats3.size) $('note3').hidden = true;
+    paintNote3();
   } else if (s.type === 'error') {
     // personagem é enfeite, peça é o jogo: a cadeira fica vazia e a partida segue
-    failedSeats3.add(s.seat);
+    failedSeats3.set(s.seat, name);
     $('load3').textContent = '';
-    $('note3Text').textContent = 'Não consegui carregar ' + name + '. A partida continua normalmente.';
-    $('note3').hidden = false;
+    paintNote3();
   }
 }
 $('note3Retry').onclick = () => {
-  if (scene3 && desired3) { $('note3').hidden = true; scene3.setCharacters(desired3.characters); }
+  // a nota some quando o 'loading' do assento chega; se a cena ainda está
+  // carregando o outro, ela espera na fila em vez de fingir que já foi
+  if (scene3 && desired3) scene3.setCharacters(desired3.characters);
 };
 $('overlay3Retry').onclick = () => { ensureScene3().then(() => desired3 && applySync3(desired3)).catch(() => {}); };
 
@@ -610,6 +646,10 @@ async function ensureScene3() {
     scene3 = scene;
     tela3 = null;
     overlay3(null);
+    // os botões de emote nasceram desabilitados porque a cena ainda não
+    // existia no primeiro render; sem isto eles só acordavam no snapshot
+    // seguinte, que numa partida retomada pode demorar
+    paintEmoteButtons();
     return scene;
   })().catch((e) => {
     overlay3(/WebGL/.test(e.message) ? e.message
@@ -911,7 +951,7 @@ async function openPreview3() {
       quality: $('previewQuality').value,
       onSquare: (sq) => previewClick(sq),
       onStatus: (s) => {
-        if (s.type === 'loading') previewStatus('Carregando ' + (CHARACTER3[s.character]?.name || 'personagem') + '…');
+        if (s.type === 'loading' || s.type === 'progress') previewStatus('Carregando ' + (CHARACTER3[s.character]?.name || 'personagem') + '…' + (s.phase === 'montando' ? ' quase lá' : typeof s.pct === 'number' ? ' ' + s.pct + '%' : ''));
         else if (s.type === 'error') previewStatus('Não consegui carregar ' + (CHARACTER3[s.character]?.name || 'o personagem') + ' — a cadeira fica vazia, mas dá para jogar.');
         else if (preview && !preview.demo) previewPaint(preview.last);
       },

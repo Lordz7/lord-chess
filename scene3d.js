@@ -71,6 +71,23 @@
  *   resize()                           Também é automático via ResizeObserver.
  *   dispose()                          Solta GPU, listeners e o canvas.
  *   ready                              Promise dos personagens iniciais.
+ *   preloadModels(keys, {modelsBaseUrl})
+ *                                      Exportação do módulo (não da cena):
+ *                                      baixa os .glb para o cache de buffers
+ *                                      sem parse nem WebGL. O jogo chama isso
+ *                                      quando o painel 3D do lobby abre, então
+ *                                      quem só joga 2D não baixa 15 MB.
+ *
+ * CARREGAMENTO DOS MODELOS (o bug do "Preparando suas patas…" eterno)
+ *   Antes era loader.loadAsync() puro: sem progresso, sem timeout e sem
+ *   retry, com os dois modelos em paralelo disputando a thread principal com
+ *   o loop de renderização contínua. Uma conexão que pendurava no meio do
+ *   scubby.glb (9,5 MB) deixava a promessa pendurada para sempre, a pílula
+ *   nunca sumia e o jogador ficava sem patas, sem emote e com o lance
+ *   parecendo teleporte. Agora o download é nosso: fetch com leitura em
+ *   pedaços (progresso real na pílula), aborta se ficar 12 s sem byte novo,
+ *   tenta até 3 vezes com cache-bust, e o parse também tem prazo. A pílula
+ *   some em todos os desfechos; em falha, quem avisa é o onStatus 'error'.
  *
  * COORDENADAS DO MUNDO (metros de verdade)
  *   Tabuleiro centrado na origem, casa de 8,5 cm, mesa redonda de 1,56 m com
@@ -104,6 +121,149 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const smooth = (t) => t * t * (3 - 2 * t);
+
+/* ------------------------------------------------- download dos modelos
+ * O cache de buffers mora no módulo, não na cena: a prévia, a partida e o
+ * pré-carregamento do lobby compartilham os mesmos bytes, e uma cena nova
+ * nunca baixa de novo o que a aba já tem. O parse, esse sim, é por cena —
+ * objetos do Three.js pertencem a um renderer, bytes não.
+ *
+ * Os prazos: 12 s sem nenhum byte novo é stall (uma conexão lenta mas viva
+ * manda pedaço bem antes disso; uma pendurada não manda nunca). 120 s é o
+ * teto de uma tentativa inteira, para o gotejamento eterno também terminar
+ * — e nesse caso não há retry automático, porque recomeçar do zero numa
+ * conexão dessas só repete o sofrimento; quem decide é o jogador, pelo
+ * botão de tentar de novo. O parse ganha 60 s: nesta CPU fraca de teste ele
+ * leva dezenas de segundos com a cena desenhando, então prazo curto aqui
+ * transformaria aparelho lento em falha. */
+const MODEL_LOAD = { stallMs: 12000, attemptMs: 120000, parseMs: 60000, attempts: 3 };
+const modelDownloads = new Map();      // url -> {promise, state, listeners}
+
+function withTimeout(promise, ms, label) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Object.assign(
+        Error(label + ' não terminou em ' + Math.round(ms / 1000) + ' s'), { kind: 'timeout' })), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
+
+async function fetchModelOnce(url, attempt, timing, notify) {
+  const controller = new AbortController();
+  let stallTimer, abortReason = '';
+  const armStall = () => {
+    clearTimeout(stallTimer);
+    stallTimer = setTimeout(() => { abortReason = 'stall'; controller.abort(); }, timing.stallMs);
+  };
+  const attemptTimer = setTimeout(() => { abortReason = 'lento'; controller.abort(); }, timing.attemptMs);
+  try {
+    armStall();                        // cabeçalho também pode pendurar
+    const target = attempt > 1
+      ? url + (url.includes('?') ? '&' : '?') + 'tentativa=' + attempt + '&t=' + Date.now()
+      : url;
+    const res = await fetch(target, {
+      signal: controller.signal,
+      cache: attempt > 1 ? 'reload' : 'default',
+    });
+    if (!res.ok) throw Error('HTTP ' + res.status + ' ao baixar ' + url);
+    // o Pages pode mandar gzip: content-length é do corpo comprimido e os
+    // pedaços já vêm descomprimidos, então a porcentagem para em 99 até o fim
+    const total = Number(res.headers.get('content-length')) || null;
+    if (!res.body?.getReader) {
+      const buf = await res.arrayBuffer();
+      if (!buf.byteLength) throw Error('resposta vazia ao baixar ' + url);
+      notify({ phase: 'baixando', attempt, received: buf.byteLength, total, pct: 100 });
+      return buf;
+    }
+    const reader = res.body.getReader();
+    const chunks = [];
+    let received = 0;
+    for (;;) {
+      armStall();
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.byteLength;
+      notify({
+        phase: 'baixando', attempt, received, total,
+        pct: total ? Math.min(99, Math.floor(received / total * 100)) : null,
+      });
+    }
+    if (!received) throw Error('resposta vazia ao baixar ' + url);
+    const buf = new Uint8Array(received);
+    let offset = 0;
+    for (const c of chunks) { buf.set(c, offset); offset += c.byteLength; }
+    notify({ phase: 'baixando', attempt, received, total, pct: 100 });
+    return buf.buffer;
+  } catch (e) {
+    if (abortReason === 'stall') {
+      throw Object.assign(Error('a conexão pendurou baixando ' + url
+        + ' (' + Math.round(timing.stallMs / 1000) + ' s sem byte novo)'), { kind: 'stall' });
+    }
+    if (abortReason === 'lento') {
+      throw Object.assign(Error('o download de ' + url + ' não terminou em '
+        + Math.round(timing.attemptMs / 1000) + ' s'), { kind: 'lento' });
+    }
+    throw e;
+  } finally {
+    clearTimeout(stallTimer);
+    clearTimeout(attemptTimer);
+  }
+}
+
+function downloadModelBuffer(url, timing = MODEL_LOAD, onProgress = null) {
+  let entry = modelDownloads.get(url);
+  if (!entry) {
+    entry = {
+      listeners: new Set(),
+      state: { phase: 'baixando', attempt: 1, received: 0, total: null, pct: null },
+      promise: null,
+    };
+    const notify = (state) => {
+      entry.state = state;
+      for (const l of entry.listeners) { try { l(state); } catch { /* ouvinte quebrado não para o download */ } }
+    };
+    entry.promise = (async () => {
+      let last;
+      for (let attempt = 1; attempt <= timing.attempts; attempt++) {
+        notify({ phase: attempt > 1 ? 'tentando' : 'baixando', attempt, received: 0, total: null, pct: null });
+        try {
+          return await fetchModelOnce(url, attempt, timing, notify);
+        } catch (e) {
+          last = e;
+          console.warn('[lord-chess 3D] tentativa ' + attempt + '/' + timing.attempts
+            + ' de ' + url + ' falhou: ' + e.message);
+          if (e.kind === 'lento' || attempt === timing.attempts) break;
+          await new Promise((r) => setTimeout(r, attempt * 700));
+        }
+      }
+      throw last;
+    })();
+    // falha não fica em cache: o botão de tentar de novo precisa de uma
+    // tentativa de verdade, não da mesma rejeição de antes
+    entry.promise.catch(() => { if (modelDownloads.get(url) === entry) modelDownloads.delete(url); });
+    modelDownloads.set(url, entry);
+  }
+  if (onProgress) {
+    entry.listeners.add(onProgress);
+    onProgress(entry.state);           // quem chega no meio já vê onde está
+    entry.promise.finally(() => entry.listeners.delete(onProgress)).catch(() => {});
+  }
+  return entry.promise;
+}
+
+/* Pré-carregamento: só os bytes, em paralelo (sem parse e sem cena
+ * desenhando, a banda é o único custo, e ela é compartilhada de qualquer
+ * jeito). Economiza de dados ou rede 2G não pré-carrega nada — nesses
+ * casos o download acontece na partida, com a porcentagem na tela. */
+export function preloadModels(keys = ['foxy', 'scubby'], { modelsBaseUrl = 'models/' } = {}) {
+  const conn = typeof navigator !== 'undefined' ? navigator.connection : null;
+  if (conn?.saveData || /2g/.test(conn?.effectiveType || '')) return [];
+  return keys.filter(Boolean).map((key) =>
+    downloadModelBuffer(modelsBaseUrl + key + '.glb').catch(() => null));
+}
 
 /* ------------------------------------------------------------------ textura
  * Tudo procedural em canvas: nenhum asset de terceiro entra no jogo. As
@@ -425,6 +585,7 @@ export async function createScene3D(container, options = {}) {
   const modelsBaseUrl = options.modelsBaseUrl ?? 'models/';
   const onSquare = options.onSquare || (() => {});
   const onStatus = options.onStatus || (() => {});
+  const modelTiming = { ...MODEL_LOAD, ...(options.modelLoad || {}) };
 
   /* ------------------------------------------------------------- renderer */
   if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
@@ -1306,9 +1467,49 @@ export async function createScene3D(container, options = {}) {
   const actors = { opponent: null, player: null };
   /* Emotes: um sprite de emoji por assento, criado sob demanda e reutilizado.
      O gesto em si mora no updateActor (braço + dedos); o sprite garante que
-     dá para ler o que foi dito mesmo com a pata pequena na tela do celular. */
+     dá para ler o que foi dito mesmo com a pata pequena na tela do celular.
+
+     O estado do emote mora no ASSENTO, não no ator. Antes ele era um campo
+     do ator e playEmote devolvia false sem modelo: na partida em que o
+     Scubby não carregou, apertar 👍 só acendia o botão — nem o emoji
+     aparecia, dos dois lados. Agora o emoji sempre aparece (a posição sai
+     da geometria fixa da cadeira) e o braço entra quando há modelo. */
   const EMOTE_EMOJI = { thumbUp: '👍', middle: '🖕', thumbDown: '👎' };
   const emoteSprites = { opponent: null, player: null };
+  const emotes = { opponent: null, player: null };
+  // coordenadas do assento -> mundo, sem precisar do root de um ator
+  function seatLocal(seat, x, y, z) {
+    const cfg = SEATS[seat];
+    return cfg.ry ? V3(-x, y, cfg.z - z) : V3(x, y, cfg.z + z);
+  }
+  function updateEmotes(t) {
+    for (const seat of ['opponent', 'player']) {
+      const emote = emotes[seat];
+      const sprite = emoteSprites[seat]?.sprite;
+      if (!emote) { if (sprite) sprite.visible = false; continue; }
+      const f = (t - emote.start) / emote.dur;
+      if (f >= 1) {
+        emotes[seat] = null;
+        if (sprite) sprite.visible = false;
+        const actor = actors[seat];
+        // se um lance assumiu a pata no meio, quem devolve ela é o lance
+        if (actor && !animating) {
+          actor.paws.R.pos.copy(actor.rest.R); actor.paws.R.curl = 0; actor.paws.R.pitch = 0.10;
+        }
+        continue;
+      }
+      if (!sprite) continue;
+      const env = smooth(clamp(f / 0.22, 0, 1)) * smooth(clamp((1 - f) / 0.25, 0, 1));
+      sprite.position.copy(seat === 'opponent'
+        ? seatLocal(seat, -0.40, 1.52, 0.46)
+        : seatLocal(seat, -0.36, 1.16, 0.52));
+      sprite.position.y += Math.sin(clamp(f, 0, 1) * Math.PI) * 0.05;
+      const scale = (seat === 'opponent' ? 0.34 : 0.26) * (0.55 + 0.45 * env);
+      sprite.scale.set(scale, scale, 1);
+      sprite.material.opacity = clamp(env * 1.6, 0, 1);
+      sprite.visible = true;
+    }
+  }
   function emoteSprite(seat, kind) {
     if (!emoteSprites[seat]) {
       const canvas = document.createElement('canvas');
@@ -1331,28 +1532,63 @@ export async function createScene3D(container, options = {}) {
     return e.sprite;
   }
   function playEmote(seat, kind) {
-    const actor = actors[seat];
-    if (!actor || !EMOTE_EMOJI[kind]) return false;
-    actor.emote = { kind, start: now(), dur: 1800 };
-    const sprite = emoteSprite(seat, kind);
-    sprite.visible = true;
+    if (!SEATS[seat] || !EMOTE_EMOJI[kind]) return false;
+    emotes[seat] = { kind, start: now(), dur: 1800 };
+    emoteSprite(seat, kind);
+    updateEmotes(now());
     return true;
   }
   const actorKeys = { opponent: undefined, player: undefined };
-  const modelCache = new Map();
+  const parsedModels = new Map();      // key -> Promise da cena-fonte do .glb
   const loader = new GLTFLoader();
-  let loadingCount = 0;
-  function setLoading(delta, message) {
-    loadingCount = Math.max(0, loadingCount + delta);
-    if (message) loadingEl.textContent = message;
-    loadingEl.style.opacity = loadingCount ? '1' : '0';
+
+  /* A pílula de carregamento. Ela só existe enquanto há trabalho de verdade
+     em andamento, e o trabalho inteiro tem prazo — download, parse e o
+     import do SkeletonUtils. É essa combinação que garante que a mensagem
+     sempre some: antes ela só sumia no finally de uma promessa que podia
+     nunca resolver. */
+  const loadingJobs = new Map();       // assento -> {label, state}
+  function paintLoading() {
+    if (!loadingJobs.size) { loadingEl.style.opacity = '0'; return; }
+    const job = loadingJobs.values().next().value;
+    const st = job.state || {};
+    const parts = [];
+    if (st.phase === 'montando') parts.push('quase lá');
+    else {
+      if (st.attempt > 1) parts.push('a conexão tropeçou, tentando de novo ('
+        + st.attempt + '/' + modelTiming.attempts + ')');
+      if (typeof st.pct === 'number') parts.push(st.pct + '%');
+      else if (st.received) parts.push((st.received / 1048576).toFixed(1).replace('.', ',') + ' MB');
+    }
+    loadingEl.textContent = job.label + '…' + (parts.length ? ' ' + parts.join(' · ') : '');
+    loadingEl.style.opacity = '1';
   }
 
-  async function loadModel(key) {
-    if (!modelCache.has(key)) {
-      modelCache.set(key, loader.loadAsync(modelsBaseUrl + key + '.glb').then((g) => g.scene));
+  async function loadModel(key, report = () => {}) {
+    const buffer = await downloadModelBuffer(modelsBaseUrl + key + '.glb', modelTiming, report);
+    report({ phase: 'montando', pct: 100 });
+    if (!parsedModels.has(key)) {
+      // slice: o buffer do cache é compartilhado com outras cenas, e o
+      // parser não tem por que encostar no original
+      const parsed = loader.parseAsync(buffer.slice(0), modelsBaseUrl).then((g) => g.scene);
+      parsed.catch(() => { if (parsedModels.get(key) === parsed) parsedModels.delete(key); });
+      parsedModels.set(key, parsed);
     }
-    const source = await modelCache.get(key);
+    /* Prazo do parse sem retry automático: parse não se cancela, então uma
+       segunda tentativa só colocaria dois parses disputando a mesma thread.
+       A promessa continua em cache — se o jogador apertar "tentar de novo",
+       ele espera o parse que já está andando, que a essa altura costuma ter
+       terminado. */
+    let source;
+    try {
+      source = await withTimeout(parsedModels.get(key), modelTiming.parseMs,
+        'a montagem de ' + key + '.glb');
+    } catch (e) {
+      // quem chamou pode esperar o parse terminar em segundo plano e sentar
+      // o personagem atrasado, sem segurar a pílula na tela enquanto isso
+      if (e.kind === 'timeout') e.pendingParse = parsedModels.get(key);
+      throw e;
+    }
     // cada assento precisa do próprio esqueleto, então clonamos com os ossos
     const { clone } = await importSkeletonUtils();
     const model = clone(source);
@@ -1361,13 +1597,24 @@ export async function createScene3D(container, options = {}) {
     model.traverse((o) => { if (o.isMesh) o.geometry = o.geometry.clone(); });
     return model;
   }
-  let skeletonUtils = null;
+  let skeletonUtils = null, skeletonAttempt = 0;
   async function importSkeletonUtils() {
     if (skeletonUtils) return skeletonUtils;
     if (options.SkeletonUtils) return (skeletonUtils = options.SkeletonUtils);
-    skeletonUtils = await import(/* @vite-ignore */
-      'https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/utils/SkeletonUtils.js/+esm');
-    return skeletonUtils;
+    // este import também pendurava a pílula para sempre se o CDN engasgasse
+    // depois do download; import() pendurado não se cancela, então a nova
+    // tentativa precisa de outra URL para não cair na mesma promessa
+    let last;
+    for (let i = 0; i < 2; i++) {
+      const bust = skeletonAttempt++ ? '?tentativa=' + skeletonAttempt : '';
+      try {
+        skeletonUtils = await withTimeout(import(/* @vite-ignore */
+          'https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/utils/SkeletonUtils.js/+esm' + bust),
+        20000, 'o carregamento do SkeletonUtils');
+        return skeletonUtils;
+      } catch (e) { last = e; }
+    }
+    throw last;
   }
 
   function buildActor(model, seat, key) {
@@ -1435,6 +1682,10 @@ export async function createScene3D(container, options = {}) {
     };
     const local = (x, y, z) => root.localToWorld(V3(x, y, z));
     actor.local = local;
+    // leitura antiga (testes de foto): o estado é do assento, o ator só aponta
+    Object.defineProperty(actor, 'emote', {
+      get: () => emotes[seat], set: (v) => { emotes[seat] = v; },
+    });
     actor.forward = V3(0, 0, 1).applyQuaternion(root.quaternion);
     actor.right = V3(1, 0, 0).applyQuaternion(root.quaternion);
 
@@ -1558,34 +1809,17 @@ export async function createScene3D(container, options = {}) {
        balançando para o dedo do meio) e volta sozinho em ~1,8 s. Se um lance
        estiver animando com essa pata, quem manda é o lance — o emoji
        flutuante continua contando a história. */
-    const sprite = emoteSprites[actor.seat]?.sprite;
-    if (actor.emote) {
-      const f = (t - actor.emote.start) / actor.emote.dur;
-      if (f >= 1) {
-        actor.emote = null;
-        if (sprite) sprite.visible = false;
-        actor.paws.R.pos.copy(actor.rest.R); actor.paws.R.curl = 0; actor.paws.R.pitch = 0.10;
-      } else {
+    const emote = emotes[actor.seat];
+    if (emote && !animating) {
+      const f = (t - emote.start) / emote.dur;
+      if (f < 1) {
         const env = smooth(clamp(f / 0.22, 0, 1)) * smooth(clamp((1 - f) / 0.25, 0, 1));
-        if (!animating) {
-          const raised = actor.local(-0.30, 1.22, 0.46);
-          actor.paws.R.pos.lerpVectors(actor.rest.R, raised, env);
-          const pitch = actor.emote.kind === 'thumbDown' ? 1.25 : -1.15;
-          actor.paws.R.pitch = lerp(0.10, pitch, env);
-          actor.paws.R.curl = actor.emote.kind === 'middle' ? 0 : 0.9 * env;
-          if (actor.emote.kind === 'middle') actor.paws.R.pos.y += Math.sin(f * Math.PI * 5) * 0.012 * env;
-        }
-        if (sprite) {
-          const above = actor.seat === 'opponent'
-            ? actor.local(-0.40, 1.52, 0.46)
-            : actor.local(-0.36, 1.16, 0.52);
-          sprite.position.copy(above);
-          sprite.position.y += Math.sin(f * Math.PI) * 0.05;
-          const scale = (actor.seat === 'opponent' ? 0.34 : 0.26) * (0.55 + 0.45 * env);
-          sprite.scale.set(scale, scale, 1);
-          sprite.material.opacity = clamp(env * 1.6, 0, 1);
-          sprite.visible = true;
-        }
+        const raised = actor.local(-0.30, 1.22, 0.46);
+        actor.paws.R.pos.lerpVectors(actor.rest.R, raised, env);
+        const pitch = emote.kind === 'thumbDown' ? 1.25 : -1.15;
+        actor.paws.R.pitch = lerp(0.10, pitch, env);
+        actor.paws.R.curl = emote.kind === 'middle' ? 0 : 0.9 * env;
+        if (emote.kind === 'middle') actor.paws.R.pos.y += Math.sin(f * Math.PI * 5) * 0.012 * env;
       }
     }
     actor.root.updateMatrixWorld(true);
@@ -1604,30 +1838,97 @@ export async function createScene3D(container, options = {}) {
     };
   }
 
-  async function setCharacters({ player, opponent } = {}) {
-    const jobs = [];
-    for (const [seat, key] of [['opponent', opponent], ['player', player]]) {
+  /* Um modelo por vez, o do jogador primeiro, e as chamadas em fila.
+   *
+   * Em paralelo, os dois downloads dividem a mesma banda (15 MB são 15 MB
+   * de qualquer jeito) e os dois parses dividem a thread principal com o
+   * loop de renderização — foi assim que o Scubby de 9,5 MB não concluiu em
+   * dois minutos ao vivo, enquanto a Foxy, menor, sentou normalmente.
+   * Sequencial com o jogador primeiro faz as patas aparecerem o quanto antes,
+   * que é o que o jogador está esperando, e o oponente vem logo depois com
+   * a porcentagem na tela, em vez de uma cadeira vazia sem explicação. O
+   * custo é pequeno e honesto: numa conexão rápida o download do oponente
+   * não se sobrepõe ao parse do jogador, o que atrasa a mesa completa por
+   * mais ou menos o tempo desse download — e o pré-carregamento do lobby
+   * costuma já ter os dois buffers antes de a partida começar.
+   *
+   * A fila existe porque trocar personagem na prévia ou receber snapshots
+   * durante a carga gerava chamadas sobrepostas; agora cada uma vê o estado
+   * que a anterior deixou, e nenhuma fica órfã segurando a pílula. */
+  let charactersChain = Promise.resolve();
+  const seatRequests = { player: 0, opponent: 0 };
+  function setCharacters(next = {}) {
+    /* Pedido novo aposenta o que ainda espera na fila para o mesmo assento.
+       Trocar de sala no meio da carga não pode sentar primeiro o personagem
+       da sala antiga — além de errado na tela, isso fazia quem espera os
+       atores achar que a mesa nova já estava pronta e clicar no meio do
+       parse seguinte. O parse já em andamento não se cancela; o resto sim. */
+    const gens = {};
+    for (const seat of ['player', 'opponent']) {
+      if (next[seat] !== undefined) gens[seat] = ++seatRequests[seat];
+    }
+    charactersChain = charactersChain
+      .then(() => doSetCharacters(next, gens))
+      .catch((e) => {
+        console.warn('[lord-chess 3D] setCharacters falhou', e);
+        return { opponent: !!actors.opponent, player: !!actors.player };
+      });
+    return charactersChain;
+  }
+  async function doSetCharacters({ player, opponent } = {}, gens = {}) {
+    for (const [seat, key] of [['player', player], ['opponent', opponent]]) {
       // mesmo personagem já sentado (ou cadeira já vazia): nada a fazer.
       // Mesmo personagem com a cadeira vazia é uma nova tentativa depois de
       // uma falha de rede, e ela precisa acontecer de verdade.
-      if (key === undefined || (actorKeys[seat] === key && (!key || actors[seat]))) continue;
+      if (key === undefined || gens[seat] !== seatRequests[seat]) continue;
+      if (actorKeys[seat] === key && (!key || actors[seat])) continue;
       actorKeys[seat] = key;
       if (actors[seat]) { scene.remove(actors[seat].root); actors[seat] = null; }
       if (!key) continue;
-      setLoading(1, seat === 'opponent' ? 'Chamando seu adversário…' : 'Preparando suas patas…');
+      loadingJobs.set(seat, {
+        label: seat === 'opponent' ? 'Chamando seu adversário' : 'Preparando suas patas',
+        state: null,
+      });
+      paintLoading();
       onStatus({ type: 'loading', seat, character: key });
-      jobs.push(loadModel(key).then((model) => {
-        if (actorKeys[seat] !== key) return;
+      let lastPainted = '';
+      const report = (state) => {
+        const job = loadingJobs.get(seat);
+        if (!job) return;
+        job.state = state;
+        paintLoading();
+        // o jogo também mostra o progresso na barra; inteiro basta, pedaço
+        // de rede não precisa virar evento de DOM
+        const mark = [state.phase, state.attempt, state.pct].join('/');
+        if (mark !== lastPainted) {
+          lastPainted = mark;
+          onStatus({ type: 'progress', seat, character: key, ...state });
+        }
+      };
+      try {
+        const model = await loadModel(key, report);
+        if (actorKeys[seat] !== key) continue;
         actors[seat] = buildActor(model, seat, key);
+        if (seat === 'player') actors[seat].root.visible = cameraMode === 'first';
         onStatus({ type: 'ready', seat, character: key });
-      }).catch((error) => {
-        // fallback gracioso: a cadeira fica vazia e a partida continua jogável
-        modelCache.delete(key);
+      } catch (error) {
+        // fallback gracioso: a cadeira fica vazia e a partida continua jogável,
+        // com emote e lance animado mesmo assim
         onStatus({ type: 'error', seat, character: key, error });
         console.warn(`[lord-chess 3D] não consegui carregar ${key}.glb`, error);
-      }).finally(() => setLoading(-1)));
+        /* Aparelho muito lento pode só estar atrasado, não quebrado — três
+           cenas do SwiftShader disputando 1,5 CPU estouraram os 60 s no
+           teste do espectador. A pílula some no prazo e o aviso aparece,
+           mas se o parse terminar depois, o personagem senta sozinho e o
+           aviso limpa, sem o jogador precisar apertar nada. */
+        error.pendingParse?.then(() => {
+          if (actorKeys[seat] === key && !actors[seat]) setCharacters({ [seat]: key });
+        }, () => {});
+      } finally {
+        loadingJobs.delete(seat);
+        paintLoading();
+      }
     }
-    await Promise.all(jobs);
     return { opponent: !!actors.opponent, player: !!actors.player };
   }
 
@@ -1863,14 +2164,20 @@ export async function createScene3D(container, options = {}) {
     if (epoch !== animEpoch) return;
     paw.pos.copy(restPos); paw.curl = 0; actor.shift = 0; actor.lean = 0;
   }
+  /* Lance sem mão (modelo que não carregou, ou câmera elevada): arco alto,
+     longo e com a peça inclinando no caminho. Os 760 ms de antes cabiam em
+     dois ou três quadros de um navegador lento, e a peça simplesmente
+     aparecia no destino — teleporte, não lance. */
   async function slidePiece(piece, fromPos, toPos, total, epoch = animEpoch) {
-    const lift = 0.09 + fromPos.distanceTo(toPos) * 0.18;
-    await tween(total, (f) => {
+    const lift = 0.13 + fromPos.distanceTo(toPos) * 0.22;
+    await tween(total, (f, raw) => {
       piece.position.copy(arc(fromPos, toPos, f, lift));
+      piece.rotation.z = Math.sin(Math.PI * raw) * 0.10 * (toPos.x >= fromPos.x ? -1 : 1);
       if (actors.opponent) actors.opponent.focusGoal.copy(piece.position).add(V3(0, 0.06, 0));
     }, easeInOut, epoch);
     if (epoch !== animEpoch) return;
     piece.position.copy(toPos);
+    piece.rotation.z = 0;
   }
   function dismissCaptured(piece, towardSeat, epoch = animEpoch) {
     if (!piece) return;
@@ -1915,7 +2222,7 @@ export async function createScene3D(container, options = {}) {
       let seat = opts.actor && opts.actor !== 'auto' ? opts.actor : (mine ? 'player' : 'opponent');
       if (seat === 'player' && cameraMode !== 'first') seat = 'none';
       const actor = seat === 'none' ? null : actors[seat];
-      const total = opts.duration || (actor ? 1560 : 760);
+      const total = opts.duration || (actor ? 1560 : 1100);
 
       // estado lógico primeiro; o visual persegue
       onBoard.delete(from);
@@ -2006,9 +2313,22 @@ export async function createScene3D(container, options = {}) {
   /* ----------------------------------------------------------------- loop */
   let paused = false, disposed = false, lastT = now();
   let quality = { pixelRatio: 1.5, shadows: true, dust: true };
+  let nextRenderAt = -1e9, forceRender = false;
   function frame() {
     if (disposed || paused) return;
     const t = now();
+    /* Enquanto um modelo carrega, a cena desenha a ~5 fps. O parse do .glb e
+       o decode das texturas (PNGs de 2048/4096) moram na mesma thread do
+       render, e desenhar o bar inteiro sem parar só rouba tempo de quem está
+       tentando terminar: medido aqui, os dois modelos levavam ~23 s com o
+       render pausado e ~31 s em Média desenhando direto. Lance e emote
+       passam na frente do limite — são curtos, e são o jogo acontecendo.
+       O prazo conta também a partir do fim do quadro: num aparelho em que
+       desenhar a cena leva mais que o intervalo, limitar só pelo início não
+       limitaria nada, porque o quadro seguinte já nasceria atrasado. */
+    if (!forceRender && loadingJobs.size && !animating
+      && !emotes.player && !emotes.opponent && t < nextRenderAt) return;
+    forceRender = false;
     const dt = clamp((t - lastT) / 1000, 0.001, 0.1);
     lastT = t;
     runTweens(t);
@@ -2033,6 +2353,7 @@ export async function createScene3D(container, options = {}) {
       else if (highlights.lastMove) opp.focusGoal.copy(squarePoint(highlights.lastMove.to, PIECE_Y + 0.07));
       else opp.focusGoal.set(Math.sin(t * 0.00016) * 0.18, PIECE_Y + 0.05, Math.cos(t * 0.00013) * 0.12);
     }
+    updateEmotes(t);
     updateActor(actors.opponent, t, dt);
     updateActor(actors.player, t, dt);
 
@@ -2055,6 +2376,7 @@ export async function createScene3D(container, options = {}) {
       pos.needsUpdate = true;
     }
     renderer.render(scene, camera);
+    if (loadingJobs.size) nextRenderAt = Math.max(t + 200, now() + 150);
   }
   renderer.setAnimationLoop(frame);
 
@@ -2176,14 +2498,23 @@ export async function createScene3D(container, options = {}) {
       refit(instant = true) { const d = fitCamera(); if (instant) snapCamera(); return d; },
       freeze(t) { frozenAt = t; },
       unfreeze() { frozenAt = null; lastT = now(); },
-      renderOnce() { const was = paused; paused = false; frame(); paused = was; },
-      step(t) { frozenAt = t; runTweens(t); updateActor(actors.opponent, t, 0.016);
+      renderOnce() { const was = paused; paused = false; forceRender = true; frame(); paused = was; },
+      step(t) { frozenAt = t; runTweens(t); updateEmotes(t);
+        updateActor(actors.opponent, t, 0.016);
         updateActor(actors.player, t, 0.016); },
       get animating() { return animating; },
       get emote() {
-        const state = (seat) => actors[seat]?.emote
-          ? { kind: actors[seat].emote.kind, sprite: !!emoteSprites[seat]?.sprite.visible } : null;
+        const state = (seat) => emotes[seat]
+          ? { kind: emotes[seat].kind, sprite: !!emoteSprites[seat]?.sprite.visible } : null;
         return { player: state('player'), opponent: state('opponent') };
+      },
+      get loading() {
+        return {
+          jobs: [...loadingJobs.entries()].map(([seat, j]) => ({ seat, label: j.label, state: j.state })),
+          pill: loadingEl.textContent,
+          pillVisible: loadingEl.style.opacity === '1',
+          timing: { ...modelTiming },
+        };
       },
     },
   };
