@@ -154,7 +154,7 @@ const MODEL_FILES = {
   scubby: { file: 'scubby.glb.b64.txt', bytes: 2189724 },
   foxy: { file: 'foxy.glb.b64.txt', bytes: 1736168 },
 };
-const ASSET_VERSION = '20261218-6';
+const ASSET_VERSION = '20261218-7';
 function modelUrl(base, key) {
   const file = MODEL_FILES[key]?.file || key + '.glb';
   return base + file + (file.endsWith('.b64.txt') ? '?v=' + ASSET_VERSION : '');
@@ -1605,10 +1605,21 @@ export async function createScene3D(container, options = {}) {
     // um borrão gigante e torto ocupando metade da tela de quem mandou
     const point = actor ? actor.local(-0.20, 1.18, 0.60) : seatLocal(seat, -0.20, 1.18, 0.60);
     if (seat !== 'player') return point;
-    const n = point.clone().project(camera);
-    const edge = point.clone().add(V3(0.10, 0, 0)).project(camera);
-    const allowed = 0.94 - Math.abs(edge.x - n.x);
-    if (n.x > allowed && n.x > 0) point.x = Math.max(point.x * allowed / n.x, 0.08);
+    /* Puxa a pata levantada para dentro do quadro nos dois eixos, usando a
+       projeção de verdade: em câmera elevada, retrato estreito ou olhar
+       desviado, o gesto de quem manda nunca nasce fora da tela. */
+    camera.updateMatrixWorld();
+    const camRight = V3(1, 0, 0).applyQuaternion(camera.quaternion);
+    const camUp = V3(0, 1, 0).applyQuaternion(camera.quaternion);
+    for (let i = 0; i < 4; i++) {
+      const n = point.clone().project(camera);
+      const dist = Math.max(camera.position.distanceTo(point), 0.2);
+      const dx = clamp(n.x, -0.72, 0.72) - n.x;
+      const dy = clamp(n.y, -0.55, 0.68) - n.y;
+      if (!dx && !dy) break;
+      point.addScaledVector(camRight, dx * dist * 0.55)
+        .addScaledVector(camUp, dy * dist * 0.55);
+    }
     return point;
   }
 
@@ -1635,17 +1646,18 @@ export async function createScene3D(container, options = {}) {
       emote.start = t;               // primeiro quadro pintado
       emote.lastPaint = t;
       emote.paintedFrames = 1;
-      emote.age = 280;               // já entra visível, sem fade de minutos em CPU fraca
+      emote.age = 460;               // primeiro quadro já é a pose cheia, mesmo a poucos fps
     } else {
       emote.paintedFrames = (emote.paintedFrames || 0) + 1;
       const frameAge = emote.age + clamp(t - emote.lastPaint, 0, EMOTE_MAX_FRAME_MS);
-      const realAge = 280 + Math.max(t - emote.start, 0);
+      const realAge = 460 + Math.max(t - emote.start, 0);
       emote.age = Math.max(frameAge, Math.min(realAge, emote.dur));
       emote.lastPaint = t;
       // janela mínima de relógio real E de quadros pintados: em navegador
       // a poucos fps o gesto não nasce e morre entre duas capturas
-      if (emote.age >= emote.dur && (emote.paintedFrames < 14 || t - emote.start < 3200)) {
-        emote.age = emote.dur * 0.72;
+      if (emote.age >= emote.dur && t - emote.start < 9000
+        && (emote.paintedFrames < 20 || t - emote.start < 4200)) {
+        emote.age = emote.dur * 0.55;   // platô da pose cheia
       }
     }
     return emote.age;
@@ -1754,7 +1766,7 @@ export async function createScene3D(container, options = {}) {
        de espera coma nada do gesto. `start` começa igual ao pedido e é
        recarimbado nesse primeiro quadro. */
     const emote = {
-      kind, dur: EMOTE_DUR, queuedAt: now(), start: now(), age: 280, lastPaint: null, paintedFrames: 0,
+      kind, dur: EMOTE_DUR, queuedAt: now(), start: now(), age: 460, lastPaint: null, paintedFrames: 0,
     };
     emotes[seat] = emote;
     if (seat === 'player') playerEmoteEmoji.textContent = EMOTE_EMOJI[kind];
@@ -2026,11 +2038,18 @@ export async function createScene3D(container, options = {}) {
       const curNormal = V3().crossVectors(curSide, curFinger).normalize();
       curSide.crossVectors(curFinger, curNormal).normalize();
       const F = actor.forward, U = V3(0, 1, 0);
+      /* Fotos da mão do Henrique, vista de quem manda: dedo do meio com a
+         palma para o próprio jogador, médio bem vertical e isolado no
+         centro, vizinhos dobrados para dentro sobre a palma e o polegar
+         segurando do lado; joia de perfil, palma para quem manda, punho
+         fechado de frente e dedão vertical saindo do topo; joia pra baixo
+         é o punho de perfil com as costas para quem manda e o dedão
+         vertical para baixo. Quem recebe vê o outro lado da mesma mão. */
       const want = gesture === 'middle'
-        ? { finger: U.clone().addScaledVector(F, 0.18).normalize(), normal: F.clone() }
+        ? { finger: U.clone().addScaledVector(F, 0.05).normalize(), normal: F.clone().negate() }
         : gesture === 'thumbUp'
-          ? { finger: U.clone(), normal: F.clone().addScaledVector(actor.right, -0.30).normalize() }
-          : { finger: F.clone(), normal: U.clone().negate() };
+          ? { finger: actor.right.clone(), normal: F.clone().negate() }
+          : { finger: actor.right.clone(), normal: F.clone() };
       const wantSide = V3().crossVectors(want.finger, want.normal).normalize();
       want.normal.crossVectors(wantSide, want.finger).normalize();
       const qCur = new T.Quaternion().setFromRotationMatrix(
@@ -2052,11 +2071,18 @@ export async function createScene3D(container, options = {}) {
         const joint = Number(m[2]);
         if (m[1] === extended) {
           rotateBoneAxis(dgt, side, -0.10 * gestureEnv);
+        } else if (gesture === 'middle' && m[1] === '1') {
+          // polegar segurando do lado, sobre o indicador dobrado
+          const bend = joint === 1 ? 0.55 : joint === 2 ? 0.75 : 0.55;
+          rotateBoneAxis(dgt, side, -bend * gestureEnv);
+          if (joint === 1) rotateBoneAxis(dgt, F, -0.30 * gestureEnv);
         } else {
-          const bend = joint === 1 ? 1.05 : joint === 2 ? 0.92 : 0.70;
+          const bend = gesture === 'thumbUp'
+            ? (joint === 1 ? 1.15 : joint === 2 ? 1.00 : 0.75)
+            : gesture === 'thumbDown'
+              ? -(joint === 1 ? 0.55 : joint === 2 ? 0.95 : 0.75)
+              : -(joint === 1 ? 1.25 : joint === 2 ? 1.15 : 0.85);
           rotateBoneAxis(dgt, side, bend * gestureEnv);
-          if (gesture === 'middle' && m[1] === '1' && joint === 1)
-            rotateBoneAxis(dgt, F, -0.45 * gestureEnv);   // polegar atravessa a frente
         }
       }
       // o dedo do recado apontado de verdade: médio para cima, dedão
@@ -2064,13 +2090,17 @@ export async function createScene3D(container, options = {}) {
       const ext = byDigit[extended];
       if (ext?.[1] && ext?.[2]) {
         const aimDir = gesture === 'thumbDown' ? U.clone().negate() : U.clone();
-        aimBoneDir(ext[1], ext[2], aimDir, gestureEnv);
+        // segmento a segmento: mirar só a base deixava a ponta do dedão
+        // deitada no quadro de perfil da joia
+        for (let j = 1; ext[j] && ext[j + 1]; j++) aimBoneDir(ext[j], ext[j + 1], aimDir, gestureEnv);
         if (gesture !== 'middle') {
           // dedão para fora da silhueta do punho, senão some atrás dos
           // dedos fechados para quem está do outro lado da mesa
           const thumbSide = Math.sign(wp(ext[1]).sub(wp(b.palm)).dot(wantSide)) || 1;
-          rotateBoneAxis(ext[1], F, -thumbSide * 0.90 * gestureEnv
+          rotateBoneAxis(ext[1], F, -thumbSide * 0.38 * gestureEnv
             * (gesture === 'thumbDown' ? -1 : 1));
+          if (gesture === 'thumbDown' && ext[2])
+            rotateBoneAxis(ext[2], F, -1.15 * gestureEnv);
         }
       }
     } else if (curl > 0.01) {
@@ -2746,7 +2776,11 @@ export async function createScene3D(container, options = {}) {
       // olhando para baixo a câmera recua e sobe um pouco: o antebraço
       // inteiro cabe no quadro e o recorte do braço sai pela borda,
       // em vez de terminar cortado no meio da tela
-      if (look.pitch < 0) { camera.translateZ(-look.pitch * 0.22); camera.position.y += -look.pitch * 0.05; }
+      /* Olhando para baixo a câmera avança e desce um pouco, para os
+         antebraços saírem pelas bordas inferiores do quadro em vez de
+         terminarem em cotoco cortado no meio do primeiro plano (recuar,
+         como antes, só expunha o corte dos braços recortados). */
+      if (look.pitch < 0) { camera.translateZ(look.pitch * 0.58); camera.position.y += look.pitch * 0.06; }
       if (t - look.lastSentAt > 120
         && (Math.abs(look.yaw - look.sentYaw) > 0.012 || Math.abs(look.pitch - look.sentPitch) > 0.012)) {
         look.lastSentAt = t; look.sentYaw = look.yaw; look.sentPitch = look.pitch;
