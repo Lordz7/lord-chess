@@ -199,9 +199,65 @@ header h1{margin:0;font:700 clamp(19px,5.3vw,24px) Georgia,'Times New Roman',ser
 #bootText{margin:22px 0 12px;color:#e8d5ae;font-size:16px}
 .bootBar{width:min(280px,70vw);height:4px;margin:auto;border-radius:99px;background:#ffffff22;overflow:hidden}
 #bootFill{height:100%;width:8%;border-radius:99px;background:linear-gradient(90deg,#c98f2e,#ffe9a8);box-shadow:0 0 10px #f0c36baa;transition:width .5s ease}
-</style><div id="bootSplash" role="status" aria-label="Carregando o LORD CHESS"><div class="bootInner"><span class="emblem emblemImg" aria-hidden="true"></span><div class="bootName">LORD CHESS</div><div class="bootRule"><i></i><b></b><i></i></div><p id="bootText">Entrando…</p><div class="bootBar"><div id="bootFill"></div></div></div></div><script>(()=>{const sp=document.getElementById('bootSplash'),tx=document.getElementById('bootText'),fl=document.getElementById('bootFill');let done=false,shown=Date.now(),pct=8;const tick=setInterval(()=>{if(done)return;pct=Math.min(86,pct+Math.random()*13);fl.style.width=pct+'%'},320);const hide=()=>{if(done)return;done=true;clearInterval(tick);fl.style.width='100%';setTimeout(()=>{sp.classList.add('bootHide');setTimeout(()=>sp.remove(),520)},Math.max(0,750-(Date.now()-shown)))};const check=()=>{if(done)return;const app=document.getElementById('app'),login=document.getElementById('login'),msg=document.getElementById('msg'),name=document.getElementById('myname')?.textContent?.trim();if(app&&!app.hidden&&name){tx.textContent='Entrando como '+name+'…';hide();return}if(login&&!login.hidden&&msg&&msg.textContent.trim()&&msg.textContent.trim()!=='Conectando…'){hide();return}setTimeout(check,220)};check();setTimeout(hide,7000)})();</script><main><header><button id="menuButton" hidden aria-label="Menu" aria-expanded="false"><span id="menuGameBadge" class="counter"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div class="brand"><span class="emblem emblemPrev" aria-hidden="true"></span><div class="brandText"><h1>LORD CHESS</h1><div class="brandRule" aria-hidden="true"><i></i><b></b><i></i></div></div></div><button id="headerFriends" hidden aria-label="Amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/></svg><span id="friendBadge" class="counter"></span></button><button id="bell" hidden aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7L22 6"/></svg><span id="bellCount" class="counter"></span></button><button id="adminButton" hidden aria-label="Administração"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22S3 18 3 10V5l9-3 9 3v5c0 8-9 12-9 12Z"/><path d="m9 12 2 2 4-4"/></svg></button><button id="settings" hidden aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button></header><p id="msg" role="status">Conectando…</p><section id="login"><div class="panel authform"><h2>Entre na sua conta</h2><label>E-mail<input id="email" type="email" placeholder="Seu e-mail" autocomplete="email"></label><label>Senha<input id="pass" type="password" placeholder="Sua senha" autocomplete="current-password"></label><button class="primary" id="signin">Entrar</button><button class="wide" id="google">Entrar com Google</button><div class="authlinks"><button id="signup">Criar conta</button><button id="reset">Esqueci a senha</button></div></div></section><section id="register" hidden><div class="panel authform"><button data-auth="login">‹ Voltar</button><h2>Criar conta</h2><label>Nickname<input id="regnick" maxlength="24" autocomplete="nickname"></label><label>E-mail<input id="regemail" type="email" autocomplete="email"></label><label>Senha<input id="regpass" type="password" autocomplete="new-password" minlength="6"></label><label>Confirmar senha<input id="regconfirm" type="password" autocomplete="new-password"></label><button id="registerSubmit" class="primary">Criar minha conta</button></div></section><section id="recover" hidden><div class="panel authform"><button data-auth="login">‹ Voltar</button><h2>Recuperar senha</h2><p>Informe o e-mail cadastrado. Enviaremos um link seguro para escolher uma nova senha.</p><label>E-mail da conta<input id="recoverEmail" type="email" autocomplete="email"></label><button id="recoverSubmit" class="primary">Enviar link de recuperação</button></div></section><section id="preferences" hidden><div class="panel"><h2>Configurações</h2><label>Aparência<select id="appearance"><option value="auto">Bar LORD CHESS (padrão)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label><label>Tema do tabuleiro<select id="theme"><option value="green">Verde clássico</option><option value="wood">Madeira</option><option value="blue">Azul</option></select></label><label>Som das partidas<select id="soundSetting"><option value="on">Ligado</option><option value="off">Desligado</option></select></label><label>Indicadores de movimentos<select id="moveStyle"><option value="dots">Pontinhos</option><option value="arrows">Setas verdes</option></select></label><button id="prefProfile" hidden>Editar perfil</button><button id="prefClose" class="wide">Voltar</button></div></section><section id="app" hidden><section id="home"><div class="panel"><div class="row"><img class="avatar" id="myphoto"><div><strong id="myname"></strong><div id="rating"></div><div id="level"></div></div></div><progress id="xp" max="10" value="0"></progress></div><button id="resume" hidden>Retomar partida</button><button class="primary" id="play">♟ Jogar com um amigo</button><div class="panel" id="setup" hidden><button id="listFriends" class="wide">Lista de amigos</button><div id="playFriends" hidden></div><label>Tempo<select id="time"><option>10</option><option>20</option><option>30</option><option>60</option><option value="0">Sem limite</option><option value="custom">Personalizado</option></select></label><input id="custom" type="number" min="1" max="180" value="15" hidden><label>Cor<select id="color"><option value="random">Aleatória</option><option value="w">Brancas</option><option value="b">Pretas</option></select></label><div class="spectator-settings"><div class="spectator-toggle-row"><span>Permitir espectadores</span><button type="button" id="spectatorToggle" role="switch" aria-checked="false" aria-label="Permitir espectadores"><span></span></button></div><div id="spectatorOptions" hidden><div class="spectator-options" role="group" aria-label="Quem pode assistir"><button type="button" id="spectatorFriends" aria-pressed="true">Somente amigos</button><button type="button" id="spectatorAll" aria-pressed="false">Todos</button></div><p class="muted">Outros jogadores poderão assistir à partida em tempo real.</p></div></div><button id="create" class="primary">Enviar desafio</button><input id="code" placeholder="Código da sala"><button id="join">Entrar na sala</button><button id="watchCode">Assistir à partida</button></div><div class="panel"><h3>Seus dados</h3><div class="stats" id="stats"></div></div></section><section id="friends" hidden><h2>Meus amigos</h2><input id="searchNick" placeholder="Pesquisar nickname"><button id="searchFriend">Pesquisar</button><div id="searchResults"></div><div class="tabs"><button id="tabFriends" class="chosen">Amigos</button><button id="tabRequests">Solicitações <span id="requestBadge" class="request-count" hidden></span></button></div><div id="friendList"></div><div id="requestPane" hidden><h3>Solicitações de amizade</h3><div id="requests"></div><h3>Convites para jogar</h3><div id="invites"></div></div></section><section id="history" hidden><h2>Minhas partidas</h2><div id="games"></div></section><section id="profile" hidden><h2>Meu perfil</h2><div class="profileCard"><img class="avatar" id="preview" alt="Sua foto de perfil"><div class="profileInfo"><strong class="profileName" id="profileName"></strong><div class="profilePresence"><span class="presence-dot presence-online" id="profileDot" aria-hidden="true"></span><span id="profilePresence">Online agora</span></div><div class="profileRating"><strong id="profileRating">—</strong><small>RATING</small></div></div></div><label>Nome<input id="nick" maxlength="24" placeholder="Nickname"></label><label>Foto de perfil<input id="photo" type="file"></label><h3>Selecione a moldura</h3><div id="frameChoices"></div><button id="save" class="primary">Salvar perfil</button><p id="account"></p><button id="accountEdit" class="wide">Alterar e-mail e senha</button><div id="accountFields" hidden class="panel"><label>Senha atual<input id="currentPass" type="password" autocomplete="current-password"></label><label>Novo e-mail (opcional)<input id="newEmail" type="email" autocomplete="email"></label><label>Nova senha (opcional)<input id="newPass" type="password" autocomplete="new-password"></label><button id="changeAccount" class="wide">Confirmar alteração</button><button id="accountReset" class="wide">Esqueci a senha</button></div><button id="logout" class="wide">Sair da conta</button><button id="deleteAccount" class="wide danger">Excluir minha conta</button><div id="deleteFields" class="panel" hidden><p>Esta ação exclui seu acesso definitivamente. Registros históricos de partidas poderão permanecer.</p><label>Confirme sua senha<input id="deletePass" type="password" autocomplete="current-password"></label><button id="confirmDelete" class="wide danger">Confirmar exclusão</button><button id="deleteReset" class="wide">Esqueci a senha</button><button id="cancelDelete" class="wide">Cancelar</button></div></section><section id="publicProfile" hidden><button data-page="friends">‹ Amigos</button><div id="publicContent"></div></section><section id="notifications" hidden><h2>Notificações</h2><div id="notificationList"></div></section><section id="admin" hidden><h2>👑 Administração</h2><p class="muted">Painel do Owner: molduras, comunicados, jogadores, partidas e estatísticas do LORD CHESS.</p><a href="https://console.firebase.google.com/project/lord-chess/authentication/users" target="_blank" rel="noopener">Gerenciar contas no Firebase</a><div id="adminStats"></div><div class="panel"><h3>Molduras de foto de perfil</h3><p class="muted">Carregue PNGs com fundo transparente. Eles viram molduras que os jogadores podem escolher no editar perfil.</p><label>Enviar moldura (PNG transparente)<input id="frameFile" type="file"></label><div id="adminFrames"></div></div><div class="panel"><h3>Enviar comunicado</h3><select id="recipient"></select><textarea id="announcement" maxlength="1000" placeholder="Mensagem"></textarea><button id="sendAnnouncement">Enviar</button></div><h3>Jogadores</h3><input id="adminSearch" placeholder="Buscar jogador pelo nome"><div id="adminUsers"></div><h3>Partidas</h3><div id="adminRooms"></div></section><section id="game" hidden><div class="row"><button id="backhome">‹ Início</button><span id="roomlabel"></span><button id="share">Convidar</button></div><div class="player"><img class="avatar" id="oppimg"><div class="playerinfo"><span class="presence-dot presence-offline" id="opppresence" role="img" aria-label="Offline" title="Offline"></span><strong id="oppname"></strong><div class="meta"><span id="opprating"></span><span id="oppping"></span></div><div class="captured" id="oppcaptured"></div></div><span class="clock" id="oppclock"></span></div><div id="board"></div><div id="spectatorPanel" class="panel"><span id="spectatorCount"></span> <button id="flipWatch" hidden>Inverter tabuleiro</button></div><div class="player"><img class="avatar" id="selfimg"><div class="playerinfo"><span class="presence-dot presence-offline" id="selfpresence" role="img" aria-label="Offline" title="Offline"></span><strong id="selfname"></strong><div class="meta"><span id="selfrating"></span><span id="selfping"></span></div><div class="captured" id="selfcaptured"></div></div><span class="clock" id="selfclock"></span></div><div id="status"></div><div id="drawAsk" hidden role="alertdialog" aria-label="Proposta de empate"><strong>O adversário propôs empate</strong><p>Você concorda em encerrar a partida empatada?</p><div class="row"><button id="drawYes">Sim</button><button id="drawNo">Não</button></div></div><div id="rematchAsk" hidden role="alertdialog" aria-label="Pedido de revanche"><strong>O adversário pediu revanche</strong><p>Quer jogar de novo? As cores invertem.</p><div class="row"><button id="rematchYes">Sim</button><button id="rematchNo">Não</button></div></div><div class="review"><button id="prev">❮</button><button id="next">❯</button></div><div class="movebox"><h3>Histórico de movimentos</h3><div id="notation"></div></div><div class="row"><button id="cancelRoom" hidden>Encerrar partida</button><button id="resign">Desistir</button><button id="draw">Empate</button><button id="rematch">Revanche</button></div></section><nav id="drawer" hidden aria-label="Menu principal"><button data-page="home">⌂ Início</button><button data-page="history">▦ Partidas <span id="gameBadge" class="request-count" hidden></span></button><button data-page="friends">♟ Amigos <span id="notice"></span></button></nav></section><dialog id="cropDialog" aria-label="Enquadramento da foto"><div class="cropHead"><button id="cropCancel" aria-label="Cancelar">✕</button><h3>Enquadramento</h3><button id="cropApply" aria-label="Confirmar">✓</button></div><div id="cropStage"><canvas id="cropCanvas" width="720" height="720"></canvas><div id="cropFrame"><span class="corner tl" data-corner="tl"></span><span class="corner tr" data-corner="tr"></span><span class="corner bl" data-corner="bl"></span><span class="corner br" data-corner="br"></span></div></div><p class="muted" style="text-align:center">Arraste a foto, arraste os cantos para ajustar o corte e use a pinça para dar zoom.</p><div class="cropRuler"><span aria-hidden="true">⟲</span><input id="cropRotate" type="range" min="-30" max="30" step="0.5" value="0" aria-label="Endireitar a foto"><span aria-hidden="true">⟳</span></div></dialog><dialog id="promoDialog" aria-label="Escolher peça da promoção"><h3>Promoção do peão</h3><p>Toque na peça que você quer colocar no tabuleiro.</p><div id="promoChoices"></div><button id="promoCancel">Cancelar</button></dialog><dialog id="feedback"><h2 id="feedbackText"></h2><button id="feedbackClose" class="primary">OK</button></dialog><aside id="toast46" hidden role="status" aria-live="polite"></aside></main><script>(()=>{const cur='20261222-6';const limpar=()=>{try{const u=new URL(location.href);if(u.searchParams.has('atualizado')||u.searchParams.has('t')){u.searchParams.delete('atualizado');u.searchParams.delete('t');history.replaceState(null,'',u)}}catch{}};const conferir=()=>{try{fetch(location.pathname+'?versao='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/scene3d\.js\?v=([\w-]+)/.exec(t);const u=new URL(location.href);if(m&&m[1]!==cur&&u.searchParams.get('atualizado')!==m[1]){u.searchParams.set('atualizado',m[1]);u.searchParams.set('t',Date.now());location.replace(u)}else limpar()}).catch(()=>limpar())}catch{}};conferir();window.addEventListener('pageshow',e=>{if(e.persisted)conferir()})})();</script><script>window.addEventListener('error',e=>{document.getElementById('msg').textContent='Erro: '+e.message});window.addEventListener('unhandledrejection',e=>{document.getElementById('msg').textContent='Erro: '+(e.reason?.message||e.reason)});</script><script type="module">
-import {CHARACTERS,normalizeCharacter,charactersForRoom,planSync3,entryTransaction,entryUpdateFields,validPing,PING_TIMEOUT_MS,EMOTES,EMOTE_COOLDOWN_MS,normalizeEmote,shouldPlayEmote} from './game3d-logic.js?v=20261222-6'
-import {DEFAULT_FRAMES} from './frames-padrao.js?v=20261222-6';;
+
+
+/* Treinamento */
+#training{padding:12px}
+.tr-head{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.tr-head h2{margin:0;font-size:22px}
+.tr-back{flex:0 0 auto}
+.tr-panel{margin:12px 0}
+.tr-xp{font-weight:700;color:#e8b34c;margin-bottom:6px}
+.tr-wide{width:100%;margin-top:10px}
+.tr-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}
+@media(min-width:640px){.tr-grid{grid-template-columns:1fr 1fr}}
+.tr-card{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:18px;border-radius:14px}
+.tr-card strong{font-size:20px}
+.tr-card-icon{font-size:34px}
+.tr-rec{font-size:13px;color:#e8b34c}
+.tr-bar{height:10px;border-radius:99px;background:#0008;overflow:hidden;margin:6px 0 10px;border:1px solid #5d463055}
+.tr-bar i{display:block;height:100%;background:linear-gradient(90deg,#b9822e,#e8b34c);border-radius:99px;transition:width .4s}
+.tr-prow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tr-levels{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.tr-level{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px;border-radius:12px}
+.tr-level.chosen,.tr-colors button.chosen{outline:2px solid #e8b34c;background:#4a3018}
+.tr-colors{display:flex;gap:8px;margin:8px 0}
+.tr-colors button{flex:1}
+.tr-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:560px;margin:10px auto;aspect-ratio:1;overflow:hidden;border-radius:8px;box-shadow:0 10px 28px #0007}
+.tr-board .sq{grid-template-rows:repeat(1,1fr)}
+.sq.tr-hint{box-shadow:inset 0 0 0 4px #e8b34c}
+.tr-match-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:6px 0}
+.tr-evalwrap{display:flex;align-items:center;gap:10px;margin:6px 0}
+.tr-evalbar{flex:1;height:12px;border-radius:99px;background:#2b2b2b;border:1px solid #5d4630;overflow:hidden}
+.tr-evalbar i{display:block;height:100%;background:linear-gradient(90deg,#d8d8d8,#fafafa);transition:width .4s}
+.tr-coach{margin:10px 0}
+.tr-moves{margin:8px 0;overflow-wrap:anywhere}
+.tr-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tr-actions button{flex:1;min-width:100px}
+.tr-lessons{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.tr-lesson{display:flex;align-items:center;gap:12px;text-align:left;padding:11px 12px;border-radius:12px}
+.tr-lesson .tr-step{flex:0 0 30px;height:30px;display:grid;place-items:center;border-radius:50%;border:2px solid #8a6a3d;font-weight:700}
+.tr-lesson.done .tr-step{background:#426523;border-color:#92c747;color:#fff}
+.tr-lesson.current{outline:2px solid #e8b34c}
+.tr-lesson:disabled{opacity:.45}
+.tr-text{line-height:1.55}
+.tr-task{font-weight:700;color:#e8b34c}
+.tr-feedback{padding:12px 14px;border-radius:12px;margin:10px 0;font-weight:600}
+.tr-feedback.ok{background:#2e4a1c;border:1px solid #92c747;color:#e6f5d8}
+.tr-feedback.bad{background:#4a1f1c;border:1px solid #c7564a;color:#fbe3df}
+.tr-done-msg{color:#b7e39a;font-weight:700}
+.tr-ic{display:inline-flex;align-items:center;justify-content:center;color:#e8b34c;flex:0 0 auto}
+.tr-ic svg{width:19px;height:19px;display:block}
+.tr-ic-lg svg{width:26px;height:26px}
+.tr-ic-xl svg{width:38px;height:38px}
+.tr-title{display:flex;align-items:center;gap:9px}
+.tr-ictext{display:inline-flex;align-items:center;gap:7px}
+.tr-xp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tr-step .tr-ic svg{width:15px;height:15px}
+#drawer button svg{width:20px;height:20px;vertical-align:-4px;margin-right:8px;color:#e8b34c}
+</style><div id="bootSplash" role="status" aria-label="Carregando o LORD CHESS"><div class="bootInner"><span class="emblem emblemImg" aria-hidden="true"></span><div class="bootName">LORD CHESS</div><div class="bootRule"><i></i><b></b><i></i></div><p id="bootText">Entrando…</p><div class="bootBar"><div id="bootFill"></div></div></div></div><script>(()=>{const sp=document.getElementById('bootSplash'),tx=document.getElementById('bootText'),fl=document.getElementById('bootFill');let done=false,shown=Date.now(),pct=8;const tick=setInterval(()=>{if(done)return;pct=Math.min(86,pct+Math.random()*13);fl.style.width=pct+'%'},320);const hide=()=>{if(done)return;done=true;clearInterval(tick);fl.style.width='100%';setTimeout(()=>{sp.classList.add('bootHide');setTimeout(()=>sp.remove(),520)},Math.max(0,750-(Date.now()-shown)))};const check=()=>{if(done)return;const app=document.getElementById('app'),login=document.getElementById('login'),msg=document.getElementById('msg'),name=document.getElementById('myname')?.textContent?.trim();if(app&&!app.hidden&&name){tx.textContent='Entrando como '+name+'…';hide();return}if(login&&!login.hidden&&msg&&msg.textContent.trim()&&msg.textContent.trim()!=='Conectando…'){hide();return}setTimeout(check,220)};check();setTimeout(hide,7000)})();</script><main><header><button id="menuButton" hidden aria-label="Menu" aria-expanded="false"><span id="menuGameBadge" class="counter"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div class="brand"><span class="emblem emblemPrev" aria-hidden="true"></span><div class="brandText"><h1>LORD CHESS</h1><div class="brandRule" aria-hidden="true"><i></i><b></b><i></i></div></div></div><button id="headerFriends" hidden aria-label="Amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/></svg><span id="friendBadge" class="counter"></span></button><button id="bell" hidden aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7L22 6"/></svg><span id="bellCount" class="counter"></span></button><button id="adminButton" hidden aria-label="Administração"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22S3 18 3 10V5l9-3 9 3v5c0 8-9 12-9 12Z"/><path d="m9 12 2 2 4-4"/></svg></button><button id="settings" hidden aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button></header><p id="msg" role="status">Conectando…</p><section id="login"><div class="panel authform"><h2>Entre na sua conta</h2><label>E-mail<input id="email" type="email" placeholder="Seu e-mail" autocomplete="email"></label><label>Senha<input id="pass" type="password" placeholder="Sua senha" autocomplete="current-password"></label><button class="primary" id="signin">Entrar</button><button class="wide" id="google">Entrar com Google</button><div class="authlinks"><button id="signup">Criar conta</button><button id="reset">Esqueci a senha</button></div></div></section><section id="register" hidden><div class="panel authform"><button data-auth="login">‹ Voltar</button><h2>Criar conta</h2><label>Nickname<input id="regnick" maxlength="24" autocomplete="nickname"></label><label>E-mail<input id="regemail" type="email" autocomplete="email"></label><label>Senha<input id="regpass" type="password" autocomplete="new-password" minlength="6"></label><label>Confirmar senha<input id="regconfirm" type="password" autocomplete="new-password"></label><button id="registerSubmit" class="primary">Criar minha conta</button></div></section><section id="recover" hidden><div class="panel authform"><button data-auth="login">‹ Voltar</button><h2>Recuperar senha</h2><p>Informe o e-mail cadastrado. Enviaremos um link seguro para escolher uma nova senha.</p><label>E-mail da conta<input id="recoverEmail" type="email" autocomplete="email"></label><button id="recoverSubmit" class="primary">Enviar link de recuperação</button></div></section><section id="preferences" hidden><div class="panel"><h2>Configurações</h2><label>Aparência<select id="appearance"><option value="auto">Bar LORD CHESS (padrão)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label><label>Tema do tabuleiro<select id="theme"><option value="green">Verde clássico</option><option value="wood">Madeira</option><option value="blue">Azul</option></select></label><label>Som das partidas<select id="soundSetting"><option value="on">Ligado</option><option value="off">Desligado</option></select></label><label>Indicadores de movimentos<select id="moveStyle"><option value="dots">Pontinhos</option><option value="arrows">Setas verdes</option></select></label><button id="prefProfile" hidden>Editar perfil</button><button id="prefClose" class="wide">Voltar</button></div></section><section id="app" hidden><section id="home"><div class="panel"><div class="row"><img class="avatar" id="myphoto"><div><strong id="myname"></strong><div id="rating"></div><div id="level"></div></div></div><progress id="xp" max="10" value="0"></progress></div><button id="resume" hidden>Retomar partida</button><button class="primary" id="play">♟ Jogar com um amigo</button><div class="panel" id="setup" hidden><button id="listFriends" class="wide">Lista de amigos</button><div id="playFriends" hidden></div><label>Tempo<select id="time"><option>10</option><option>20</option><option>30</option><option>60</option><option value="0">Sem limite</option><option value="custom">Personalizado</option></select></label><input id="custom" type="number" min="1" max="180" value="15" hidden><label>Cor<select id="color"><option value="random">Aleatória</option><option value="w">Brancas</option><option value="b">Pretas</option></select></label><div class="spectator-settings"><div class="spectator-toggle-row"><span>Permitir espectadores</span><button type="button" id="spectatorToggle" role="switch" aria-checked="false" aria-label="Permitir espectadores"><span></span></button></div><div id="spectatorOptions" hidden><div class="spectator-options" role="group" aria-label="Quem pode assistir"><button type="button" id="spectatorFriends" aria-pressed="true">Somente amigos</button><button type="button" id="spectatorAll" aria-pressed="false">Todos</button></div><p class="muted">Outros jogadores poderão assistir à partida em tempo real.</p></div></div><button id="create" class="primary">Enviar desafio</button><input id="code" placeholder="Código da sala"><button id="join">Entrar na sala</button><button id="watchCode">Assistir à partida</button></div><div class="panel"><h3>Seus dados</h3><div class="stats" id="stats"></div></div></section><section id="friends" hidden><h2>Meus amigos</h2><input id="searchNick" placeholder="Pesquisar nickname"><button id="searchFriend">Pesquisar</button><div id="searchResults"></div><div class="tabs"><button id="tabFriends" class="chosen">Amigos</button><button id="tabRequests">Solicitações <span id="requestBadge" class="request-count" hidden></span></button></div><div id="friendList"></div><div id="requestPane" hidden><h3>Solicitações de amizade</h3><div id="requests"></div><h3>Convites para jogar</h3><div id="invites"></div></div></section><section id="history" hidden><h2>Minhas partidas</h2><div id="games"></div></section><section id="profile" hidden><h2>Meu perfil</h2><div class="profileCard"><img class="avatar" id="preview" alt="Sua foto de perfil"><div class="profileInfo"><strong class="profileName" id="profileName"></strong><div class="profilePresence"><span class="presence-dot presence-online" id="profileDot" aria-hidden="true"></span><span id="profilePresence">Online agora</span></div><div class="profileRating"><strong id="profileRating">—</strong><small>RATING</small></div></div></div><label>Nome<input id="nick" maxlength="24" placeholder="Nickname"></label><label>Foto de perfil<input id="photo" type="file"></label><h3>Selecione a moldura</h3><div id="frameChoices"></div><button id="save" class="primary">Salvar perfil</button><p id="account"></p><button id="accountEdit" class="wide">Alterar e-mail e senha</button><div id="accountFields" hidden class="panel"><label>Senha atual<input id="currentPass" type="password" autocomplete="current-password"></label><label>Novo e-mail (opcional)<input id="newEmail" type="email" autocomplete="email"></label><label>Nova senha (opcional)<input id="newPass" type="password" autocomplete="new-password"></label><button id="changeAccount" class="wide">Confirmar alteração</button><button id="accountReset" class="wide">Esqueci a senha</button></div><button id="logout" class="wide">Sair da conta</button><button id="deleteAccount" class="wide danger">Excluir minha conta</button><div id="deleteFields" class="panel" hidden><p>Esta ação exclui seu acesso definitivamente. Registros históricos de partidas poderão permanecer.</p><label>Confirme sua senha<input id="deletePass" type="password" autocomplete="current-password"></label><button id="confirmDelete" class="wide danger">Confirmar exclusão</button><button id="deleteReset" class="wide">Esqueci a senha</button><button id="cancelDelete" class="wide">Cancelar</button></div></section><section id="publicProfile" hidden><button data-page="friends">‹ Amigos</button><div id="publicContent"></div></section><section id="notifications" hidden><h2>Notificações</h2><div id="notificationList"></div></section><section id="admin" hidden><h2>👑 Administração</h2><p class="muted">Painel do Owner: molduras, comunicados, jogadores, partidas e estatísticas do LORD CHESS.</p><a href="https://console.firebase.google.com/project/lord-chess/authentication/users" target="_blank" rel="noopener">Gerenciar contas no Firebase</a><div id="adminStats"></div><div class="panel"><h3>Molduras de foto de perfil</h3><p class="muted">Carregue PNGs com fundo transparente. Eles viram molduras que os jogadores podem escolher no editar perfil.</p><label>Enviar moldura (PNG transparente)<input id="frameFile" type="file"></label><div id="adminFrames"></div></div><div class="panel"><h3>Enviar comunicado</h3><select id="recipient"></select><textarea id="announcement" maxlength="1000" placeholder="Mensagem"></textarea><button id="sendAnnouncement">Enviar</button></div><h3>Jogadores</h3><input id="adminSearch" placeholder="Buscar jogador pelo nome"><div id="adminUsers"></div><h3>Partidas</h3><div id="adminRooms"></div></section><section id="game" hidden><div class="row"><button id="backhome">‹ Início</button><span id="roomlabel"></span><button id="share">Convidar</button></div><div class="player"><img class="avatar" id="oppimg"><div class="playerinfo"><span class="presence-dot presence-offline" id="opppresence" role="img" aria-label="Offline" title="Offline"></span><strong id="oppname"></strong><div class="meta"><span id="opprating"></span><span id="oppping"></span></div><div class="captured" id="oppcaptured"></div></div><span class="clock" id="oppclock"></span></div><div id="board"></div><div id="spectatorPanel" class="panel"><span id="spectatorCount"></span> <button id="flipWatch" hidden>Inverter tabuleiro</button></div><div class="player"><img class="avatar" id="selfimg"><div class="playerinfo"><span class="presence-dot presence-offline" id="selfpresence" role="img" aria-label="Offline" title="Offline"></span><strong id="selfname"></strong><div class="meta"><span id="selfrating"></span><span id="selfping"></span></div><div class="captured" id="selfcaptured"></div></div><span class="clock" id="selfclock"></span></div><div id="status"></div><div id="drawAsk" hidden role="alertdialog" aria-label="Proposta de empate"><strong>O adversário propôs empate</strong><p>Você concorda em encerrar a partida empatada?</p><div class="row"><button id="drawYes">Sim</button><button id="drawNo">Não</button></div></div><div id="rematchAsk" hidden role="alertdialog" aria-label="Pedido de revanche"><strong>O adversário pediu revanche</strong><p>Quer jogar de novo? As cores invertem.</p><div class="row"><button id="rematchYes">Sim</button><button id="rematchNo">Não</button></div></div><div class="review"><button id="prev">❮</button><button id="next">❯</button></div><div class="movebox"><h3>Histórico de movimentos</h3><div id="notation"></div></div><div class="row"><button id="cancelRoom" hidden>Encerrar partida</button><button id="resign">Desistir</button><button id="draw">Empate</button><button id="rematch">Revanche</button></div></section><section id="training" hidden></section><nav id="drawer" hidden aria-label="Menu principal"><button data-page="home">⌂ Início</button><button data-page="history">▦ Partidas <span id="gameBadge" class="request-count" hidden></span></button><button data-page="friends">♟ Amigos <span id="notice"></span></button><button data-page="training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2 9l10 5 10-5-10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>Treinamento</button></nav></section><dialog id="cropDialog" aria-label="Enquadramento da foto"><div class="cropHead"><button id="cropCancel" aria-label="Cancelar">✕</button><h3>Enquadramento</h3><button id="cropApply" aria-label="Confirmar">✓</button></div><div id="cropStage"><canvas id="cropCanvas" width="720" height="720"></canvas><div id="cropFrame"><span class="corner tl" data-corner="tl"></span><span class="corner tr" data-corner="tr"></span><span class="corner bl" data-corner="bl"></span><span class="corner br" data-corner="br"></span></div></div><p class="muted" style="text-align:center">Arraste a foto, arraste os cantos para ajustar o corte e use a pinça para dar zoom.</p><div class="cropRuler"><span aria-hidden="true">⟲</span><input id="cropRotate" type="range" min="-30" max="30" step="0.5" value="0" aria-label="Endireitar a foto"><span aria-hidden="true">⟳</span></div></dialog><dialog id="promoDialog" aria-label="Escolher peça da promoção"><h3>Promoção do peão</h3><p>Toque na peça que você quer colocar no tabuleiro.</p><div id="promoChoices"></div><button id="promoCancel">Cancelar</button></dialog><dialog id="feedback"><h2 id="feedbackText"></h2><button id="feedbackClose" class="primary">OK</button></dialog><aside id="toast46" hidden role="status" aria-live="polite"></aside></main><script>(()=>{const cur='20261223-1';const limpar=()=>{try{const u=new URL(location.href);if(u.searchParams.has('atualizado')||u.searchParams.has('t')){u.searchParams.delete('atualizado');u.searchParams.delete('t');history.replaceState(null,'',u)}}catch{}};const conferir=()=>{try{fetch(location.pathname+'?versao='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/scene3d\.js\?v=([\w-]+)/.exec(t);const u=new URL(location.href);if(m&&m[1]!==cur&&u.searchParams.get('atualizado')!==m[1]){u.searchParams.set('atualizado',m[1]);u.searchParams.set('t',Date.now());location.replace(u)}else limpar()}).catch(()=>limpar())}catch{}};conferir();window.addEventListener('pageshow',e=>{if(e.persisted)conferir()})})();</script><script>window.addEventListener('error',e=>{document.getElementById('msg').textContent='Erro: '+e.message});window.addEventListener('unhandledrejection',e=>{document.getElementById('msg').textContent='Erro: '+(e.reason?.message||e.reason)});</script><script type="module">
+import {CHARACTERS,normalizeCharacter,charactersForRoom,planSync3,entryTransaction,entryUpdateFields,validPing,PING_TIMEOUT_MS,EMOTES,EMOTE_COOLDOWN_MS,normalizeEmote,shouldPlayEmote} from './game3d-logic.js?v=20261223-1'
+import {DEFAULT_FRAMES} from './frames-padrao.js?v=20261223-1';;
 const status=document.getElementById('msg');
 const load=async url=>{status.textContent='Carregando '+url.split('/').pop()+'…';try{return await Promise.race([import(url),new Promise((_,reject)=>setTimeout(()=>reject(Error('Tempo limite')),20000))])}catch(e){throw Error('Falha ao carregar '+url+' — '+e.message)}};
 try {
@@ -218,7 +274,7 @@ const frameFit=ov=>{const f=ov.dataset.fit?JSON.parse(ov.dataset.fit):null;ov.st
 const framePhoto=(el,fit)=>{if(fit||fit===null){const z=fit?.[4]??1.15,sx=fit?.[5]??0,sy=fit?.[6]??0;
   el.style.transform=`translate(${sx*100}%,${sy*100}%) scale(${z})`;el.style.borderRadius='0';el.style.border='none'}
   else{el.style.transform='';el.style.borderRadius='';el.style.border=''}};
-const img=(el,p)=>{el.src=p?.photo||fallback;const apply=()=>{if(!el.isConnected){requestAnimationFrame(apply);return}let wrap=el.parentElement;if(!wrap||!wrap.classList.contains('avatarWrap')){wrap=document.createElement('span');wrap.className='avatarWrap';el.before(wrap);wrap.append(el)}let ov=wrap.querySelector('.frameOverlay');const f=p?.frame&&frames[p.frame]?.img;if(f){if(!ov){ov=document.createElement('img');ov.className='frameOverlay';ov.alt='';wrap.append(ov)}if(ov.src!==f)ov.src=f;ov.dataset.fit=frames[p.frame].fit?JSON.stringify(frames[p.frame].fit):'';frameFit(ov);framePhoto(el,frames[p.frame].fit||null);ov.hidden=false}else{if(ov)ov.hidden=true;framePhoto(el,false)}};apply()};const bind=(id,fn)=>$(id).onclick=async()=>{const b=$(id);if(b.disabled)return;b.disabled=true;try{await fn()}catch(e){say(/permission denied/i.test(e.message||'')?'Acesso negado. Verifique se a amizade ou sala ainda está disponível.':e.message||String(e))}finally{b.disabled=false;if(id==='create')syncCreateButton()}};function page(p){if(p!=='game'&&watching)leaveWatch().catch(()=>{});say('');closeMenu();for(const k of ['home','history','profile','game','friends','admin','notifications','publicProfile'])$(k).hidden=k!==p;if(p==='admin'){if(!isAdmin())return page('home');loadAdmin().catch(e=>say(e.message))}if(p==='notifications')renderNotifications();if(p==='history'||p==='home')loadGames().catch(e=>say(e.message));if(p==='profile'){$('nick').value=profile.nick;photo=profile.photo||'';selectedFrame=profile.frame||'';img($('preview'),{...profile,photo,frame:selectedFrame});renderFrameChoices();$('account').textContent=user.email||'';$('profileName').textContent=profile.nick;const st=presence[user.uid]?.state;$('profilePresence').textContent=st==='playing'?'Em partida':'Online agora';$('profileDot').className='presence-dot '+(st==='playing'?'presence-playing':'presence-online');$('profileRating').textContent=localRating??'—';if(localRating==null)loadGames().then(()=>{$('profileRating').textContent=localRating??'—'}).catch(()=>{})}}document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));window.addEventListener('pageshow',e=>{if(e.persisted&&user){showRoomTransition();page('home')}});let authScreen='login',pendingNick='',prefOpen=false;function authPage(p){authScreen=p;for(const k of ['login','register','recover'])$(k).hidden=k!==p||!!user||prefOpen;say('');}function emailValue(id){const e=$(id);if(!e.value.trim()||!e.checkValidity())throw Error('Informe um e-mail válido.');return e.value.trim();}function friendly(e){return ({'auth/invalid-email':'Informe um e-mail válido.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/email-already-in-use':'Este e-mail já está cadastrado.','auth/weak-password':'Escolha uma senha com pelo menos 6 caracteres.','auth/popup-closed-by-user':'Login Google cancelado. Tente novamente e mantenha a janela aberta.','auth/popup-blocked':'O navegador bloqueou a janela. Permita pop-ups para este site.','auth/network-request-failed':'Falha de conexão. Verifique sua internet.','auth/too-many-requests':'Muitas tentativas. Aguarde e tente novamente.','auth/unauthorized-domain':'Domínio não autorizado no Firebase.'})[e.code]||e.message||String(e)}function authAction(id,fn){$(id).onclick=async()=>{const b=$(id);b.disabled=true;try{await fn()}catch(e){say(friendly(e))}finally{b.disabled=false}}}document.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>authPage(b.dataset.auth));bind('signup',()=>authPage('register'));bind('reset',()=>authPage('recover'));authAction('signin',()=>{const e=emailValue('email');if(!$('pass').value)throw Error('Digite sua senha.');return signInWithEmailAndPassword(auth,e,$('pass').value)});authAction('registerSubmit',async()=>{const e=emailValue('regemail'),p=$('regpass').value,n=$('regnick').value.trim();if(!n)throw Error('Digite seu nickname.');if(p.length<6)throw Error('A senha deve ter pelo menos 6 caracteres.');if(p!==$('regconfirm').value)throw Error('As senhas não coincidem.');nickKey(n);pendingNick=n;try{await createUserWithEmailAndPassword(auth,e,p)}catch(e){pendingNick='';throw e}});authAction('google',()=>signInWithPopup(auth,new GoogleAuthProvider()));authAction('recoverSubmit',async()=>{await sendPasswordResetEmail(auth,emailValue('recoverEmail'));say('Se houver uma conta com esse e-mail, confira sua caixa de entrada e spam.');});function prefs(open){prefOpen=open;$('preferences').hidden=!open;$('app').hidden=open||!user;$('prefProfile').hidden=!user;for(const k of ['login','register','recover'])$(k).hidden=open||!!user||k!==authScreen;}bind('settings',()=>{closeMenu();prefs(!prefOpen)});bind('prefClose',()=>prefs(false));bind('prefProfile',()=>{prefs(false);page('profile')});bind('headerFriends',()=>{prefs(false);page('friends')});function theme(){const t=$('theme').value,c=({green:['#eeeed2','#769656'],wood:['#f0d9b5','#b58863'],blue:['#e7edf4','#7293b4']})[t];document.documentElement.style.setProperty('--light',c[0]);document.documentElement.style.setProperty('--dark',c[1]);localStorage.setItem('lordTheme',t)}$('theme').value=localStorage.getItem('lordTheme')||'green';if(!$('theme').value)$('theme').value='green';$('theme').onchange=theme;theme();function socialTab(requests){$('friendList').hidden=requests;$('requestPane').hidden=!requests;$('tabFriends').classList.toggle('chosen',!requests);$('tabRequests').classList.toggle('chosen',requests)}bind('tabFriends',()=>socialTab(false));bind('tabRequests',()=>socialTab(true));bind('logout',async()=>{if(user)await set(R('presence/'+user.uid),null);await signOut(auth)});function showProfile(){$('myname').textContent=profile.nick;img($('myphoto'),profile);const pn=$('profileName');if(pn)pn.textContent=profile.nick}document.addEventListener('input',e=>{if(e.target.id==='nick')$('profileName').textContent=e.target.value.trim()||profile.nick});let selectedFrame='';
+const img=(el,p)=>{el.src=p?.photo||fallback;const apply=()=>{if(!el.isConnected){requestAnimationFrame(apply);return}let wrap=el.parentElement;if(!wrap||!wrap.classList.contains('avatarWrap')){wrap=document.createElement('span');wrap.className='avatarWrap';el.before(wrap);wrap.append(el)}let ov=wrap.querySelector('.frameOverlay');const f=p?.frame&&frames[p.frame]?.img;if(f){if(!ov){ov=document.createElement('img');ov.className='frameOverlay';ov.alt='';wrap.append(ov)}if(ov.src!==f)ov.src=f;ov.dataset.fit=frames[p.frame].fit?JSON.stringify(frames[p.frame].fit):'';frameFit(ov);framePhoto(el,frames[p.frame].fit||null);ov.hidden=false}else{if(ov)ov.hidden=true;framePhoto(el,false)}};apply()};const bind=(id,fn)=>$(id).onclick=async()=>{const b=$(id);if(b.disabled)return;b.disabled=true;try{await fn()}catch(e){say(/permission denied/i.test(e.message||'')?'Acesso negado. Verifique se a amizade ou sala ainda está disponível.':e.message||String(e))}finally{b.disabled=false;if(id==='create')syncCreateButton()}};function page(p){if(p!=='game'&&watching)leaveWatch().catch(()=>{});say('');closeMenu();for(const k of ['home','history','profile','game','friends','admin','notifications','publicProfile','training'])$(k).hidden=k!==p;if(p==='admin'){if(!isAdmin())return page('home');loadAdmin().catch(e=>say(e.message))}if(p==='notifications')renderNotifications();if(p==='training')renderTraining();if(p==='history'||p==='home')loadGames().catch(e=>say(e.message));if(p==='profile'){$('nick').value=profile.nick;photo=profile.photo||'';selectedFrame=profile.frame||'';img($('preview'),{...profile,photo,frame:selectedFrame});renderFrameChoices();$('account').textContent=user.email||'';$('profileName').textContent=profile.nick;const st=presence[user.uid]?.state;$('profilePresence').textContent=st==='playing'?'Em partida':'Online agora';$('profileDot').className='presence-dot '+(st==='playing'?'presence-playing':'presence-online');$('profileRating').textContent=localRating??'—';if(localRating==null)loadGames().then(()=>{$('profileRating').textContent=localRating??'—'}).catch(()=>{})}}document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));window.addEventListener('pageshow',e=>{if(e.persisted&&user){showRoomTransition();page('home')}});let authScreen='login',pendingNick='',prefOpen=false;function authPage(p){authScreen=p;for(const k of ['login','register','recover'])$(k).hidden=k!==p||!!user||prefOpen;say('');}function emailValue(id){const e=$(id);if(!e.value.trim()||!e.checkValidity())throw Error('Informe um e-mail válido.');return e.value.trim();}function friendly(e){return ({'auth/invalid-email':'Informe um e-mail válido.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/email-already-in-use':'Este e-mail já está cadastrado.','auth/weak-password':'Escolha uma senha com pelo menos 6 caracteres.','auth/popup-closed-by-user':'Login Google cancelado. Tente novamente e mantenha a janela aberta.','auth/popup-blocked':'O navegador bloqueou a janela. Permita pop-ups para este site.','auth/network-request-failed':'Falha de conexão. Verifique sua internet.','auth/too-many-requests':'Muitas tentativas. Aguarde e tente novamente.','auth/unauthorized-domain':'Domínio não autorizado no Firebase.'})[e.code]||e.message||String(e)}function authAction(id,fn){$(id).onclick=async()=>{const b=$(id);b.disabled=true;try{await fn()}catch(e){say(friendly(e))}finally{b.disabled=false}}}document.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>authPage(b.dataset.auth));bind('signup',()=>authPage('register'));bind('reset',()=>authPage('recover'));authAction('signin',()=>{const e=emailValue('email');if(!$('pass').value)throw Error('Digite sua senha.');return signInWithEmailAndPassword(auth,e,$('pass').value)});authAction('registerSubmit',async()=>{const e=emailValue('regemail'),p=$('regpass').value,n=$('regnick').value.trim();if(!n)throw Error('Digite seu nickname.');if(p.length<6)throw Error('A senha deve ter pelo menos 6 caracteres.');if(p!==$('regconfirm').value)throw Error('As senhas não coincidem.');nickKey(n);pendingNick=n;try{await createUserWithEmailAndPassword(auth,e,p)}catch(e){pendingNick='';throw e}});authAction('google',()=>signInWithPopup(auth,new GoogleAuthProvider()));authAction('recoverSubmit',async()=>{await sendPasswordResetEmail(auth,emailValue('recoverEmail'));say('Se houver uma conta com esse e-mail, confira sua caixa de entrada e spam.');});function prefs(open){prefOpen=open;$('preferences').hidden=!open;$('app').hidden=open||!user;$('prefProfile').hidden=!user;for(const k of ['login','register','recover'])$(k).hidden=open||!!user||k!==authScreen;}bind('settings',()=>{closeMenu();prefs(!prefOpen)});bind('prefClose',()=>prefs(false));bind('prefProfile',()=>{prefs(false);page('profile')});bind('headerFriends',()=>{prefs(false);page('friends')});function theme(){const t=$('theme').value,c=({green:['#eeeed2','#769656'],wood:['#f0d9b5','#b58863'],blue:['#e7edf4','#7293b4']})[t];document.documentElement.style.setProperty('--light',c[0]);document.documentElement.style.setProperty('--dark',c[1]);localStorage.setItem('lordTheme',t)}$('theme').value=localStorage.getItem('lordTheme')||'green';if(!$('theme').value)$('theme').value='green';$('theme').onchange=theme;theme();function socialTab(requests){$('friendList').hidden=requests;$('requestPane').hidden=!requests;$('tabFriends').classList.toggle('chosen',!requests);$('tabRequests').classList.toggle('chosen',requests)}bind('tabFriends',()=>socialTab(false));bind('tabRequests',()=>socialTab(true));bind('logout',async()=>{if(user)await set(R('presence/'+user.uid),null);await signOut(auth)});function showProfile(){$('myname').textContent=profile.nick;img($('myphoto'),profile);const pn=$('profileName');if(pn)pn.textContent=profile.nick}document.addEventListener('input',e=>{if(e.target.id==='nick')$('profileName').textContent=e.target.value.trim()||profile.nick});let selectedFrame='';
 function renderFrameChoices(){const box=$('frameChoices');if(!box||!profile)return;box.replaceChildren();
   const mk=(id,label)=>{const b=document.createElement('button');b.type='button';b.dataset.frame=id;
     if(id===selectedFrame)b.classList.add('chosen');b.setAttribute('aria-pressed',String(id===selectedFrame));
@@ -1037,7 +1093,7 @@ function loadSceneModule() {
     // game3d-logic.js ou modelos; reutilizar a query já fez um navegador
     // rodar o JS velho com os modelos novos. A tentativa entra na URL para
     // um import() que falhou não ficar em cache.
-    sceneModulePromise = import('./scene3d.js?v=20261222-6' + (attempt ? '&tentativa=' + attempt : ''))
+    sceneModulePromise = import('./scene3d.js?v=20261223-1' + (attempt ? '&tentativa=' + attempt : ''))
       .catch((e) => { sceneModulePromise = null; sceneModuleAttempt++; throw e; });
   }
   return sceneModulePromise;
@@ -1577,6 +1633,428 @@ $('previewOrientation').onchange = () => {
 $('previewCamera').onchange = () => preview?.scene.setCamera($('previewCamera').value);
 $('previewQuality').onchange = () => preview?.scene.setQuality($('previewQuality').value);
 
+
+/* ============ TREINAMENTO (aba nova, 23/12/2026) ============
+   Ideias de interação espelhadas do Chess.com (Play Coach, bots por nível,
+   lições por trilha com progresso, dicas limitadas, voltar lance, avaliação,
+   resumo pós-partida, XP/sequência), adaptadas à identidade do LORD CHESS.
+   Código, textos, aulas e comentários próprios, em pt-BR. Modo isolado:
+   não escreve em salas do Firebase; progresso no localStorage por usuário. */
+const TR_LEVELS=[
+ {id:1,name:'Iniciante',rating:400,depth:1,blunder:.45,desc:'Aprende junto com você e erra bastante.'},
+ {id:2,name:'Fácil',rating:800,depth:1,blunder:.22,desc:'Joga lances simples, dá pra vencer.'},
+ {id:3,name:'Médio',rating:1200,depth:2,blunder:.10,desc:'Já pune peça pendurada.'},
+ {id:4,name:'Difícil',rating:1600,depth:3,blunder:.03,desc:'Calcula combinações curtas.'},
+ {id:5,name:'Mestre',rating:2000,depth:3,blunder:0,desc:'O Ratongo de terno. Boa sorte.'}];
+const TR_TRACKS=[
+ {id:'zero',name:'Do zero',icon:'♟',desc:'Nunca jogou ou está começando agora.'},
+ {id:'inter',name:'Intermediário',icon:'♞',desc:'Já sabe mover as peças e quer tática.'},
+ {id:'avanc',name:'Avançado',icon:'♛',desc:'Estratégia, finais e cálculo.'}];
+/* task: {fen, prompt, ok:[[from,to]...] | 'mate' | 'tap:e4', hint1, hint2} */
+const TR_LESSONS={
+zero:[
+ {t:'O tabuleiro e as casas',x:'O tabuleiro tem 64 casas, alternando claras e escuras. Cada casa tem nome: a letra é a coluna (a até h) e o número é a fileira (1 até 8). A casa da direita de cada jogador é sempre clara. As brancas começam embaixo, nas fileiras 1 e 2.',
+  task:{fen:'8/8/8/8/8/8/8/4K2k w - - 0 1',prompt:'Toque na casa e4 (coluna e, fileira 4).',ok:'tap:e4',hint1:'Conte as colunas da esquerda: a, b, c, d, e…',hint2:'A casa acesa é o alvo: coluna e, quarta fileira de baixo pra cima.'}},
+ {t:'O peão',x:'O peão anda uma casa pra frente (duas no primeiro lance) e captura na diagonal, também pra frente. Ele nunca anda pra trás. Se chegar ao outro lado, vira outra peça: a promoção.',
+  task:{fen:'4k3/8/8/8/8/8/4P3/4K3 w - - 0 1',prompt:'Avance o peão de e2 duas casas, até e4.',ok:[['e2','e4']],hint1:'No primeiro lance o peão pode pular duas casas.',hint2:'Toque no peão em e2 e depois na casa e4.'}},
+ {t:'O cavalo em L',x:'O cavalo anda em L: duas casas numa direção e uma pro lado. É a única peça que pula por cima das outras. Por isso ele é ótimo no começo, quando o tabuleiro está cheio.',
+  task:{fen:'4k3/8/8/8/8/8/8/1N2K3 w - - 0 1',prompt:'Desenvolva o cavalo de b1 para c3.',ok:[['b1','c3']],hint1:'Duas casas pra frente e uma pro lado.',hint2:'De b1, o L leva o cavalo até c3.'}},
+ {t:'O bispo nas diagonais',x:'O bispo anda quantas casas quiser, mas só nas diagonais, sempre na mesma cor de casa. Um bispo fica nas casas claras, o outro nas escuras, a partida inteira.',
+  task:{fen:'4k3/8/8/6p1/8/8/8/2B1K3 w - - 0 1',prompt:'Capture o peão preto com o bispo.',ok:[['c1','g5']],hint1:'Siga a diagonal do bispo até o peão.',hint2:'O bispo de c1 alcança g5 pela diagonal.'}},
+ {t:'A torre em linha reta',x:'A torre anda em linha reta: horizontal e vertical, quantas casas quiser. Torre na coluna aberta (sem peões) é uma arma forte, principalmente no final do jogo.',
+  task:{fen:'4k3/p7/8/8/8/8/8/R3K3 w - - 0 1',prompt:'Capture o peão da coluna a com a torre.',ok:[['a1','a7']],hint1:'A coluna a está livre até o peão.',hint2:'Suba a torre de a1 direto até a7.'}},
+ {t:'A dama, a mais forte',x:'A dama combina torre e bispo: anda em linha reta e na diagonal, quantas casas quiser. É a peça mais valiosa depois do rei. Não exponha a dama cedo, ela vira alvo.',
+  task:{fen:'4k3/8/8/7p/8/8/8/3QK3 w - - 0 1',prompt:'Capture o peão preto com a dama.',ok:[['d1','h5']],hint1:'A dama também anda na diagonal, como o bispo.',hint2:'De d1, a diagonal leva a dama até h5.'}},
+ {t:'Xeque: o rei ameaçado',x:'Xeque é quando o rei está sob ataque. Você é obrigado a sair do xeque: mover o rei, bloquear o ataque ou capturar a peça atacante. Não existe "ignorar" um xeque.',
+  task:{fen:'k3r3/8/8/8/8/8/8/4K3 w - - 0 1',prompt:'Seu rei está em xeque pela torre. Saia do xeque.',ok:[['e1','d1'],['e1','f1'],['e1','d2'],['e1','f2']],hint1:'Saia da coluna e, onde a torre ataca.',hint2:'Mova o rei para d1, f1, d2 ou f2.'}},
+ {t:'Xeque-mate',x:'Xeque-mate é o xeque sem saída: o rei não pode fugir, bloquear nem capturar. A partida acaba na hora. Este é o mate mais famoso do começo: a dama captura em f7 protegida pelo bispo.',
+  task:{fen:'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1',prompt:'Dê xeque-mate em um lance.',ok:'mate',hint1:'Olhe para o peão de f7, o ponto fraco do rei preto.',hint2:'A dama de h5 captura em f7: é mate.'}},
+ {t:'Roque e lances especiais',x:'O roque protege o rei e ativa a torre de uma vez: o rei anda duas casas pro lado e a torre pula pra junto dele. Só vale se nenhum dos dois tiver se movido e o caminho estiver livre e sem ataque. Outro lance especial é o en passant: capturar um peão que pulou duas casas como se tivesse andado uma.',
+  task:{fen:'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1',prompt:'Faça o roque pequeno (rei para g1).',ok:[['e1','g1']],hint1:'Mova o rei duas casas para a direita.',hint2:'Toque no rei e1 e depois na casa g1. A torre acompanha sozinha.'}},
+ {t:'Promoção do peão',x:'Peão que chega à última fileira vira qualquer peça, quase sempre dama. Por isso um peão passado no final vale ouro: ele é uma dama em potencial.',
+  task:{fen:'8/4P3/8/8/8/8/k6K/8 w - - 0 1',prompt:'Promova o peão a dama.',ok:[['e7','e8']],hint1:'É só avançar o peão até o fim.',hint2:'Mova o peão de e7 para e8.'}},
+ {t:'Valores das peças e revisão',x:'Valores aproximados: peão 1, cavalo 3, bispo 3, torre 5, dama 9. O rei não tem preço. Trocar peça maior por menor sem motivo é perder material. Revisão da trilha: peão anda pra frente e captura na diagonal; cavalo em L pula peças; bispo só diagonal; torre linha reta; dama tudo; xeque precisa de resposta; mate encerra; roque protege o rei; peão no fim vira dama.',
+  task:{fen:'4k3/8/8/8/8/8/8/3QK3 w - - 0 1',prompt:'Revisão: dê xeque com a dama na coluna e.',ok:[['d1','e2'],['d1','d8'],['d1','h5'],['d1','a4'],['d1','e1'],['d1','d7']],hint1:'A dama precisa atacar o rei de e8.',hint2:'Dama em e2, d8 ou h5 dá xeque no rei preto.'}}],
+inter:[
+ {t:'Princípios da abertura',x:'Três ideias mandam na abertura: ocupe o centro com peões, desenvolva cavalos e bispos, e faça o roque cedo. Quem segue isso sai da abertura com as peças jogando; quem passeia com a dama cedo perde tempo.',
+  task:{fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',prompt:'Comece bem: ocupe o centro ou desenvolva um cavalo.',ok:[['e2','e4'],['d2','d4'],['g1','f3'],['b1','c3']],hint1:'Peão no centro ou cavalo desenvolvido.',hint2:'e4, d4, Cf3 ou Cc3 são bons começos.'}},
+ {t:'Garfo de cavalo',x:'Garfo é atacar duas peças ao mesmo tempo. O cavalo é o rei do garfo porque ataca em L, sem ser bloqueado. Garfo com xeque é ainda melhor: o rei foge e você captura a outra peça.',
+  task:{fen:'r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1',prompt:'Faça um garfo: xeque no rei atacando a torre.',ok:[['d5','c7']],hint1:'O cavalo pode dar xeque e atacar a torre ao mesmo tempo.',hint2:'Cavalo de d5 para c7: xeque e garfo na torre de a8.'}},
+ {t:'Espeto',x:'Espeto é o contrário da cravada: a peça valiosa fica na frente e, quando ela sai, você captura a de trás. Torre e bispo são as peças do espeto.',
+  task:{fen:'q7/8/8/k7/8/8/8/1R2K3 w - - 0 1',prompt:'Espete o rei contra a dama com a torre.',ok:[['b1','a1']],hint1:'Coloque a torre na coluna a, atrás do rei está a dama.',hint2:'Torre de b1 para a1: xeque, e a dama fica espetada.'}},
+ {t:'Cravada',x:'Cravada é prender uma peça na frente de outra mais valiosa: se ela sair, a de trás cai. Peça cravada é peça fraca: ataque ela de novo com peão ou outra peça.',
+  task:{fen:'r1bqkb1r/pppp1ppp/5n2/6B1/4P3/8/PPPP1PPP/RN1QKBNR w KQkq - 0 1',prompt:'O cavalo de f6 está cravado pelo bispo. Ataque-o com o peão.',ok:[['e4','e5']],hint1:'O peão de e4 pode avançar atacando o cavalo cravado.',hint2:'Jogue e5: o cavalo não pode fugir sem expor a dama.'}},
+ {t:'Mate na última fileira',x:'Rei atrás dos próprios peões, sem casa de fuga, é convite ao mate na última fileira. Torre ou dama na oitava fileira encerra. Sempre confira se seu rei tem uma "janelinha" de escape.',
+  task:{fen:'6k1/5ppp/8/8/8/8/8/3R2K1 w - - 0 1',prompt:'Dê mate na última fileira.',ok:'mate',hint1:'O rei preto está preso atrás dos peões dele.',hint2:'Torre de d1 até d8 é mate.'}},
+ {t:'Mate com dama e rei',x:'Dama e rei contra rei é mate garantido: empurre o rei inimigo pra borda com a dama, aproxime seu rei e dê o mate de perto, sem afogar o rei adversário (rei sem lance e sem xeque é empate).',
+  task:{fen:'7k/5Q2/6K1/8/8/8/8/8 w - - 0 1',prompt:'Dê o mate com a dama.',ok:'mate',hint1:'A dama mateia colada no rei, protegida pelo seu rei.',hint2:'Dama de f7 para g7 é mate.'}},
+ {t:'Final de peões: peão passado',x:'Peão passado é o que não tem peão inimigo na frente nem nas colunas vizinhas. No final, peão passado tem que andar: cada passo aproxima a promoção e obriga o rei inimigo a correr atrás.',
+  task:{fen:'8/8/8/3P4/8/8/k6K/8 w - - 0 1',prompt:'Avance o peão passado.',ok:[['d5','d6']],hint1:'Peão passado se empurra.',hint2:'Mova o peão de d5 para d6.'}},
+ {t:'Não pendure peças',x:'Antes de cada lance, pergunte: o que meu adversário ameaça? Peça atacada e sem defesa é peça pendurada. Defenda, mova ou contra-ataque. A maioria das partidas de iniciante se decide em peça pendurada.',
+  task:{fen:'3rk3/8/8/8/8/8/8/3QK3 w - - 0 1',prompt:'Sua dama está atacada pela torre. Resolva capturando.',ok:[['d1','d8']],hint1:'Quem ataca também pode ser capturado.',hint2:'Dama de d1 captura a torre em d8.'}},
+ {t:'Revisão tática',x:'Revisão da trilha: garfo ataca dois alvos, espeto pega a peça de trás, cravada prende e enfraquece, mate na última fileira pune rei sem fuga, peão passado anda, e peça pendurada perde partida. Antes de jogar, procure xeques, capturas e ameaças, nessa ordem.',
+  task:{fen:'6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1',prompt:'Revisão: mate em um lance.',ok:'mate',hint1:'Última fileira de novo…',hint2:'Torre de e1 até e8 é mate.'}}],
+avanc:[
+ {t:'Casas fracas',x:'Casa fraca é a que nenhum peão consegue defender mais. Peça menor instalada numa casa fraca perto do rei inimigo vira uma fortaleza. Avançar peões sem pensar cria buracos permanentes.',
+  task:null},
+ {t:'Profilaxia',x:'Profilaxia é perguntar "o que ele quer fazer?" e impedir antes. Jogador forte não joga só o próprio plano: ele mata o plano do adversário primeiro, às vezes com um lance quieto.',
+  task:null},
+ {t:'Cálculo: lances candidatos',x:'Calcular bem é listar os lances candidatos (xeques, capturas, ameaças), analisar cada um até a posição ficar quieta e só então escolher. Nunca pare no meio de uma sequência de capturas.',
+  task:{fen:'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1',prompt:'Calcule: mate em um.',ok:'mate',hint1:'Xeques primeiro: a dama tem um xeque decisivo.',hint2:'Dama captura f7, mate.'}},
+ {t:'Final de torre: torre ativa',x:'Em final de torre, atividade vale mais que peão: torre atrás do peão passado (seu ou do adversário), rei centralizado e xeques de longe pra afastar o rei inimigo. Torre passiva perde final ganho.',
+  task:{fen:'8/8/8/8/8/8/3pk3/3RK3 w - - 0 1',prompt:'Capture o peão avançado com a torre.',ok:[['d1','d2']],hint1:'A torre está atrás do peão, do jeito certo.',hint2:'Torre de d1 captura em d2.'}},
+ {t:'Peão passado protegido',x:'Peão passado protegido por outro peão é uma máquina: ele avança, restringe as peças inimigas e no fim custa uma peça. Crie peões passados com trocas pensadas, não por acaso.',
+  task:{fen:'8/8/8/3P4/2P5/8/k6K/8 w - - 0 1',prompt:'Avance o peão passado protegido.',ok:[['d5','d6']],hint1:'O peão de c4 protege o de d5.',hint2:'Empurre d5 para d6.'}},
+ {t:'Troque quando estiver ganhando',x:'Com material a mais, troque peças (principalmente damas) e simplifique pro final. Com material a menos, mantenha peças e crie complicações. Quem está ganhando quer tédio; quem está perdendo quer bagunça.',
+  task:{fen:'3qk3/8/8/8/8/8/8/3QK2R w - - 0 1',prompt:'Você tem torre a mais: troque as damas.',ok:[['d1','d8']],hint1:'Simplifique capturando a dama.',hint2:'Dama de d1 captura em d8 e o final é seu.'}},
+ {t:'Rei ativo no final',x:'No final, o rei vira peça de ataque: centralize e marche com ele. Rei escondido no canto em final de peões é meio ponto jogado fora.',
+  task:{fen:'8/8/4k3/8/8/8/8/4K3 w - - 0 1',prompt:'Centralize o rei avançando.',ok:[['e1','e2'],['e1','d2'],['e1','f2']],hint1:'Rei pro centro, sem medo.',hint2:'Re2, Rd2 ou Rf2 centralizam.'}},
+ {t:'Ataque de minoria',x:'Ataque de minoria é avançar dois peões contra três na ala da dama pra criar um peão fraco no campo inimigo. É estratégia clássica de quem tem estrutura melhor: o alvo não é o rei, é o peão atrasado que sobra.',
+  task:null},
+ {t:'Revisão avançada',x:'Revisão da trilha: ocupe casas fracas, jogue profilaxia, calcule candidatos até a posição aquietar, torre ativa no final, peão passado protegido avança, troque peças ganhando, rei ativo no final. Xadrez avançado é acumular vantagens pequenas até o adversário não ter lance bom.',
+  task:{fen:'6k1/6pp/8/8/8/8/8/5RK1 w - - 0 1',prompt:'Revisão: mate em um.',ok:'mate',hint1:'Última fileira, rei sem fuga completa.',hint2:'Torre de f1 até f8 é mate.'}}]};
+
+/* ---- progresso (localStorage por usuário) ---- */
+const trKey=()=>'lordTrainingV1:'+(user?.uid||'guest');
+function trLoad(){try{const p=JSON.parse(localStorage.getItem(trKey())||'null');if(p&&p.v===1)return p}catch{}return{v:1,xp:0,done:{zero:[],inter:[],avanc:[]},last:null,ai:{},streak:0,lastDay:'',winStreak:0,bestStreak:0}}
+let trP=null;const trProg=()=>trP||(trP=trLoad());
+function trSave(){try{localStorage.setItem(trKey(),JSON.stringify(trProg()))}catch{}}
+function trTouchDay(){const p=trProg(),today=new Date().toISOString().slice(0,10);if(p.lastDay===today)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);p.streak=p.lastDay===y?p.streak+1:1;p.lastDay=today;trSave()}
+const trDoneCount=tr=>trProg().done[tr].length;
+const trNextLesson=tr=>TR_LESSONS[tr].findIndex((_,i)=>!trProg().done[tr].includes(i));
+const trUnlocked=(tr,i)=>i===0||trProg().done[tr].includes(i-1)||trProg().done[tr].includes(i);
+const trStudentLevel=()=>Math.floor(trProg().xp/100)+1;
+/* ---- engine própria: negamax alfa-beta, material + posicional ---- */
+const TR_VAL={p:100,n:320,b:330,r:500,q:900,k:20000};
+const TR_PST={
+p:[0,0,0,0,0,0,0,0,5,10,10,-20,-20,10,10,5,5,-5,-10,0,0,-10,-5,5,0,0,0,20,20,0,0,0,5,5,10,25,25,10,5,5,10,10,20,30,30,20,10,10,50,50,50,50,50,50,50,50,0,0,0,0,0,0,0,0],
+n:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,5,5,0,-20,-40,-30,5,10,15,15,10,5,-30,-30,0,15,20,20,15,0,-30,-30,5,15,20,20,15,5,-30,-30,0,10,15,15,10,0,-30,-40,-20,0,0,0,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+b:[-20,-10,-10,-10,-10,-10,-10,-20,-10,5,0,0,0,0,5,-10,-10,10,10,10,10,10,10,-10,-10,0,10,10,10,10,0,-10,-10,5,5,10,10,5,5,-10,-10,0,5,10,10,5,0,-10,-10,0,0,0,0,0,0,-10,-20,-10,-10,-10,-10,-10,-10,-20],
+r:[0,0,5,10,10,5,0,0,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,5,10,10,10,10,10,10,5,0,0,5,10,10,5,0,0],
+q:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,5,0,0,5,0,-10,-10,5,5,5,5,5,5,-10,0,0,5,5,5,5,0,-5,-5,0,5,5,5,5,0,-5,-10,0,5,5,5,5,0,-10,-10,0,0,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
+k:[20,30,10,0,0,10,30,20,20,20,0,0,0,0,20,20,-10,-20,-20,-20,-20,-20,-20,-10,-20,-30,-30,-40,-40,-30,-30,-20,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30]};
+function trEval(c){ /* centipeões, perspectiva das brancas */
+ let s=0;const b=c.board();
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b[r][f];if(!p)continue;const idx=p.color==='w'?(7-r)*8+f:r*8+f;const v=TR_VAL[p.type]+TR_PST[p.type][idx];s+=p.color==='w'?v:-v}
+ return s}
+let trNodes=0,trDeadline=0;
+function trSearch(c,depth,alpha,beta){
+ if(depth===0)return (c.turn()==='w'?1:-1)*trEval(c);
+ if((++trNodes&511)===0&&Date.now()>trDeadline)throw 'timeout';
+ const moves=c.moves({verbose:true});
+ if(!moves.length)return c.isCheck()?-99999+(4-depth):0;
+ if(c.isDraw())return 0;
+ moves.sort((a,b)=>(TR_VAL[b.captured||'p']*(b.captured?1:0))-(TR_VAL[a.captured||'p']*(a.captured?1:0)));
+ let best=-Infinity;
+ for(const m of moves){c.move(m);let sc;try{sc=-trSearch(c,depth-1,-beta,-alpha)}finally{c.undo()}
+  if(sc>best)best=sc;if(best>alpha)alpha=best;if(alpha>=beta)break}
+ return best}
+function trBestMove(c,depth,timeMs){
+ const moves=c.moves({verbose:true});if(!moves.length)return null;
+ trNodes=0;trDeadline=Date.now()+(timeMs||900);
+ let scored=[];
+ for(const m of moves){c.move(m);let sc;try{sc=depth<=1?-trSearch(c,0,-1e9,1e9):-trSearch(c,depth-1,-1e9,1e9)}catch(e){c.undo();break}c.undo();scored.push({m,sc})}
+ if(!scored.length)scored=moves.map(m=>({m,sc:0}));
+ scored.sort((a,b)=>b.sc-a.sc);return scored}
+function trPickMove(c,level){
+ const scored=trBestMove(c,level.depth,level.depth>=4?1100:700);if(!scored)return null;
+ if(Math.random()<level.blunder){const pool=scored.slice(Math.min(3,scored.length));if(pool.length)return pool[Math.floor(Math.random()*pool.length)].m}
+ const top=scored.filter(s=>s.sc>=scored[0].sc-15);
+ return top[Math.floor(Math.random()*top.length)].m}
+/* ---- tabuleiro reutilizável do treinamento ---- */
+function trBoard(el,c,opt={}){
+ const orient=opt.orientation||'w',sel=opt.selected||'',targets=sel?c.moves({square:sel,verbose:true}).map(m=>m.to):[];
+ el.replaceChildren();el.className='tr-board';
+ for(let i=0;i<64;i++){const j=orient==='w'?i:63-i,file=j%8,rank=8-Math.floor(j/8),sq='abcdefgh'[file]+rank,p=c.get(sq);
+  const b=document.createElement('button');b.type='button';b.dataset.sq=sq;
+  b.className='sq '+((file+rank)%2?'light':'dark');
+  if(opt.last&&(opt.last.from===sq||opt.last.to===sq))b.classList.add('last');
+  if(sel===sq)b.classList.add('selected');
+  if(targets.includes(sq))b.classList.add('target');
+  if(opt.hint===sq)b.classList.add('tr-hint');
+  if(p?.type==='k'&&p.color===c.turn()&&c.isCheck())b.classList.add(c.isCheckmate()?'mate':'check');
+  b.setAttribute('aria-label',sq);
+  if(p){const im=document.createElement('img');im.alt=p.color+p.type;im.src=pieceArt(p.color,p.type);b.append(im)}
+  if(i%8===0){const a=document.createElement('small');a.textContent=rank;b.append(a)}
+  if(i>=56){const a=document.createElement('small');a.className='file';a.textContent=sq[0];b.append(a)}
+  b.onclick=()=>opt.onSquare&&opt.onSquare(sq);
+  el.append(b)}}
+
+/* ícones de linha no padrão dourado do site (sem emoji colorido) */
+const TR_ICONS={
+ cap:'<path d="M12 4 2 9l10 5 10-5-10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/>',
+ bot:'<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4M8 4h8"/><circle cx="9.5" cy="13" r=".6" fill="currentColor"/><circle cx="14.5" cy="13" r=".6" fill="currentColor"/><path d="M9.5 16.5h5"/>',
+ book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+ bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z"/>',
+ flag:'<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
+ undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+ refresh:'<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+ trophy:'<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7l-5.4 2.9 1.1-6L3.2 9.4l6.1-.8L12 3Z"/>',
+ flame:'<path d="M12 3s5 4.5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 10 10 10c0-3 2-7 2-7Z"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+ play:'<path d="M7 4.5v15l13-7.5-13-7.5Z"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+function trIcon(name,cls){const e=trEl('span','tr-ic '+(cls||''));
+ e.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TR_ICONS[name]+'</svg>';return e}
+function trIconText(icon,text){const w=trEl('span','tr-ictext');w.append(trIcon(icon),trEl('span','',text));return w}
+const trEl=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+function trBtn(text,cls,fn){const b=trEl('button',cls||'',text);b.type='button';b.onclick=fn;return b}
+
+/* ---- estado das telas ---- */
+let trView='home',trGame=null,trLesson=null;
+let trLastKey='';function renderTraining(){trP=trLoad();const root=$('training');if(!root)return;
+ const key=trView+(trLesson?trLesson.track+trLesson.index:'')+(trGame?'g':'');if(key!==trLastKey){trLastKey=key;window.scrollTo(0,0)}
+ if(trView==='ai')return trRenderAI(root);
+ if(trView==='lessons')return trRenderTracks(root);
+ if(trView==='lesson')return trRenderLesson(root);
+ trRenderHome(root)}
+function trHeader(root,title,back,icon){const h=trEl('div','tr-head');
+ if(back)h.append(trBtn('‹ Voltar','tr-back',back));
+ const t=trEl('h2','tr-title');if(icon)t.append(trIcon(icon,'tr-ic-lg'));t.append(trEl('span','',title));h.append(t);root.append(h)}
+function trProgressBar(pct){const w=trEl('div','tr-bar');const f=trEl('i');f.style.width=Math.max(0,Math.min(100,pct))+'%';w.append(f);return w}
+function trRenderHome(root){root.replaceChildren();const p=trProg();
+ trHeader(root,'Treinamento',null,'cap');
+ const totalDone=TR_TRACKS.reduce((s,t)=>s+trDoneCount(t.id),0);
+ const totalLessons=TR_TRACKS.reduce((s,t)=>s+TR_LESSONS[t.id].length,0);
+ const panel=trEl('div','panel tr-panel');
+ const xpLine=trEl('div','tr-xp');xpLine.append(trIcon('star'),trEl('span','',`${p.xp} XP · Nível do aluno ${trStudentLevel()} · `),trIcon('flame'),trEl('span','',`${p.streak||0} dia(s) de sequência`));panel.append(xpLine);
+ panel.append(trEl('p','muted',`Aulas concluídas: ${totalDone} de ${totalLessons}. Vitórias seguidas contra a IA: ${p.winStreak||0} (recorde ${p.bestStreak||0}).`));
+ const last=p.last;
+ if(last&&TR_LESSONS[last.track]&&last.index<TR_LESSONS[last.track].length){
+  panel.append(trBtn(`Continuar de onde parei: ${TR_LESSONS[last.track][last.index].t}`,'primary tr-wide',()=>trOpenLesson(last.track,last.index)))}
+ else{const nx=trNextLesson('zero');if(nx>=0)panel.append(trBtn(`Aula do dia: ${TR_LESSONS.zero[nx].t}`,'primary tr-wide',()=>trOpenLesson('zero',nx)))}
+ root.append(panel);
+ const grid=trEl('div','tr-grid');
+ const ai=trEl('button','tr-card');ai.type='button';
+ ai.append(trIcon('bot','tr-ic-xl'),trEl('strong','','Jogar contra IA'),
+  trEl('span','muted','Escolha o nível, jogue no tabuleiro e receba comentários do Ratongo.'));
+ const rec=Object.entries(p.ai).map(([lv,r])=>`${TR_LEVELS[lv-1].name}: ${r.w}V ${r.d}E ${r.l}D`).join(' · ');
+ if(rec)ai.append(trEl('span','tr-rec',rec));
+ ai.onclick=()=>{trView='ai';renderTraining()};
+ const ls=trEl('button','tr-card');ls.type='button';
+ ls.append(trIcon('book','tr-ic-xl'),trEl('strong','','Modo aulas'),
+  trEl('span','muted','Do zero, intermediário ou avançado, com tarefas no tabuleiro e progresso salvo.'));
+ ls.onclick=()=>{trView='lessons';renderTraining()};
+ grid.append(ai,ls);root.append(grid);
+ const prog=trEl('div','panel tr-panel');prog.append(trEl('h3','','Seu progresso'));
+ for(const t of TR_TRACKS){const n=trDoneCount(t.id),tot=TR_LESSONS[t.id].length;
+  const row=trEl('div','tr-prow');row.append(trEl('span','',`${t.icon} ${t.name}`),trEl('span','muted',`${n}/${tot} · ${Math.round(n/tot*100)}%`));
+  prog.append(row,trProgressBar(n/tot*100))}
+ const reset=trBtn('Zerar progresso','wide danger',()=>{
+  if(reset.dataset.arm){trP={v:1,xp:0,done:{zero:[],inter:[],avanc:[]},last:null,ai:{},streak:0,lastDay:'',winStreak:0,bestStreak:0};trSave();trGame=null;renderTraining();say('Progresso do treinamento zerado.')}
+  else{reset.dataset.arm='1';reset.textContent='Tem certeza? Toque de novo para zerar tudo';
+   setTimeout(()=>{delete reset.dataset.arm;reset.textContent='Zerar progresso'},4000)}});
+ prog.append(reset);root.append(prog)}
+/* ---- Jogar contra IA ---- */
+function trNewGame(levelId,colorChoice){
+ const level=TR_LEVELS[levelId-1];
+ const color=colorChoice==='random'?(Math.random()<.5?'w':'b'):colorChoice;
+ trGame={c:new Chess(),level,color,selected:'',over:false,result:'',hints:3,hintsUsed:0,
+  comment:'Boa partida, Henrique! Eu sou o Ratongo, seu coach. Jogue e eu comento os momentos importantes.',
+  blunders:0,captures:0,last:null,hintSq:'',thinking:false,suggest:0};
+ trView='ai';renderTraining();
+ if(color==='b')trAiTurn()}
+function trRenderAI(root){root.replaceChildren();
+ trHeader(root,'Jogar contra IA',()=>{trView='home';renderTraining()},'bot');
+ if(!trGame){
+  const panel=trEl('div','panel tr-panel');
+  panel.append(trEl('h3','','Escolha o nível'));
+  let selLevel=2,selColor='w';
+  const lvBox=trEl('div','tr-levels');
+  const paint=()=>{[...lvBox.children].forEach((b,i)=>b.classList.toggle('chosen',TR_LEVELS[i].id===selLevel));
+   [...colBox.children].forEach(b=>b.classList.toggle('chosen',b.dataset.c===selColor))};
+  for(const lv of TR_LEVELS){const b=trEl('button','tr-level');b.type='button';
+   const r=trProg().ai[lv.id];
+   b.append(trEl('strong','',`${lv.name}`),trEl('span','muted',`≈${lv.rating} · ${lv.desc}`),
+    trEl('span','tr-rec',r?`Seu recorde: ${r.w}V ${r.d}E ${r.l}D`:'Ainda sem partidas neste nível'));
+   b.onclick=()=>{selLevel=lv.id;paint()};lvBox.append(b)}
+  panel.append(lvBox,trEl('h3','','Jogar de'));
+  const colBox=trEl('div','tr-colors');
+  for(const [c,label] of [['w','♔ Brancas'],['random','⚄ Aleatório'],['b','♚ Pretas']]){
+   const b=trBtn(label,'',()=>{selColor=c;paint()});b.dataset.c=c;colBox.append(b)}
+  panel.append(colBox);
+  panel.append(trBtn('Começar partida','primary tr-wide',()=>trNewGame(selLevel,selColor)));
+  panel.append(trEl('p','muted','Dicas: 3 por partida. Voltar lance liberado até o nível Médio.'));
+  root.append(panel);paint();return}
+ const g=trGame,c=g.c;
+ const top=trEl('div','tr-match-head');
+ top.append(trEl('strong','',`Ratongo · ${g.level.name} (≈${g.level.rating})`),
+  trEl('span','muted',g.over?g.result:(g.thinking?'Pensando…':c.turn()===g.color?'Sua vez':'Vez da IA')));
+ root.append(top);
+ const ev=trEval(c),pct=50+50*Math.tanh(ev/600);
+ const evalWrap=trEl('div','tr-evalwrap');
+ const evalBar=trEl('div','tr-evalbar');const fill=trEl('i');fill.style.width=pct+'%';evalBar.append(fill);
+ const evTxt=Math.abs(ev)<60?'Posição equilibrada':(ev>0?'Vantagem das brancas':'Vantagem das pretas')+` (${(Math.abs(ev)/100).toFixed(1)})`;
+ evalWrap.append(evalBar,trEl('span','muted',evTxt));root.append(evalWrap);
+ const board=trEl('div');root.append(board);
+ trBoard(board,c,{orientation:g.color,selected:g.selected,last:g.last,hint:g.hintSq,onSquare:trAiSquare});
+ const coach=trEl('div','panel tr-coach');coach.append(trEl('strong','','Ratongo (coach): '),trEl('span','',g.comment));root.append(coach);
+ const hist=c.history();const movesEl=trEl('div','tr-moves muted',
+  hist.length?hist.map((m,i)=>i%2?'':(i/2+1)+'. '+m+(hist[i+1]?' '+hist[i+1]:'')).filter(Boolean).join('  '):'Nenhum lance ainda.');
+ root.append(movesEl);
+ const row=trEl('div','tr-actions');
+ const hintBtn=trBtn(g.hints>0?`Dica (${g.hints})`:'Sem dicas','',trAiHint);
+ hintBtn.disabled=g.hints<=0||g.over||c.turn()!==g.color||g.thinking;
+ const undoBtn=trBtn('Voltar lance','',trAiUndo);
+ undoBtn.disabled=g.level.id>3||g.over||g.thinking||c.history().length<2;
+ const resignBtn=trBtn('Desistir','',()=>{if(!g.over)trAiFinish(g.color==='w'?'b':'w','Você desistiu.')});
+ resignBtn.disabled=g.over;
+ row.append(hintBtn,undoBtn,resignBtn);root.append(row);
+ const row2=trEl('div','tr-actions');
+ row2.append(trBtn('Novo jogo','',()=>{trGame=null;renderTraining()}),
+  trBtn('Treinamento','',()=>{trView='home';renderTraining()}));
+ if(g.suggest){const target=g.level.id+g.suggest;
+  if(target>=1&&target<=5)row2.append(trBtn(g.suggest>0?`Tentar nível ${TR_LEVELS[target-1].name}`:`Voltar ao nível ${TR_LEVELS[target-1].name}`,'primary',
+   ()=>trNewGame(target,g.color)))}
+ root.append(row2)}
+function trAiSquare(sq){const g=trGame;if(!g||g.over||g.thinking||g.c.turn()!==g.color)return;
+ const c=g.c,p=c.get(sq);
+ if(p&&p.color===g.color){g.selected=sq;renderTraining();return}
+ if(!g.selected)return;
+ const from=g.selected;g.selected='';g.hintSq='';
+ const before=trEval(c)*(g.color==='w'?1:-1);
+ let mv=null;try{mv=c.move({from,to:sq,promotion:'q'})}catch{}
+ if(!mv){renderTraining();return}
+ g.last={from:mv.from,to:mv.to};playSound(mv.captured?'capture':'move');
+ if(mv.captured){g.captures++;
+  if(TR_VAL[mv.captured]>=500)g.comment=`Boa captura! Você pegou ${mv.captured==='q'?'a dama':'a torre'}. Material é material.`}
+ const after=trEval(c)*(g.color==='w'?1:-1);
+ if(before-after>220&&!c.isCheckmate()){g.blunders++;
+  g.comment='Opa, esse lance custou caro. Antes de jogar, confira xeques, capturas e ameaças do adversário.'}
+ else if(c.isCheck()&&!c.isCheckmate())g.comment='Xeque! Pressão no rei, gostei.';
+ if(trAiCheckEnd()){renderTraining();return}
+ renderTraining();trAiTurn()}
+function trAiTurn(){const g=trGame;if(!g||g.over)return;g.thinking=true;renderTraining();
+ setTimeout(()=>{if(trGame!==g)return;
+  const mv=trPickMove(g.c,g.level);g.thinking=false;
+  if(mv){const played=g.c.move(mv);g.last={from:played.from,to:played.to};
+   playSound(played.captured?'capture':'move');
+   if(played.captured&&TR_VAL[played.captured]>=500)g.comment=`Capturei ${played.captured==='q'?'sua dama':'sua torre'}. Peça valiosa precisa de defesa, Henrique.`;
+   else if(g.c.isCheck()&&!g.c.isCheckmate())g.comment='Xeque! Seu rei precisa de atenção agora.'}
+  if(!trAiCheckEnd())renderTraining()},350)}
+function trAiCheckEnd(){const g=trGame,c=g.c;
+ if(c.isCheckmate()){trAiFinish(c.turn()==='w'?'b':'w','Xeque-mate.');return true}
+ if(c.isDraw()||c.isStalemate()||c.isThreefoldRepetition()||c.isInsufficientMaterial()){trAiFinish('d','Empate.');return true}
+ return false}
+function trAiFinish(winner,reason){const g=trGame;if(g.over)return;g.over=true;g.thinking=false;
+ const p=trProg();trTouchDay();
+ const rec=p.ai[g.level.id]||(p.ai[g.level.id]={w:0,d:0,l:0});
+ let outcome;
+ if(winner==='d'){rec.d++;outcome='Empate';p.winStreak=0;g.suggest=0}
+ else if(winner===g.color){rec.w++;outcome='Você venceu!';p.winStreak=(p.winStreak||0)+1;
+  p.bestStreak=Math.max(p.bestStreak||0,p.winStreak);g.suggest=p.winStreak>=2?1:0;p.xp+=15}
+ else{rec.l++;outcome='A IA venceu.';p.winStreak=0;g.suggest=g.level.id>1?-1:0}
+ trSave();playSound('end');
+ g.result=`${outcome} ${reason}`;
+ g.comment=`Fim de partida: ${outcome} ${reason} Lances: ${Math.ceil(g.c.history().length/2)}. Suas capturas: ${g.captures}. Erros grandes: ${g.blunders}. Dicas usadas: ${g.hintsUsed} de 3.`+
+  (g.suggest>0?' Você está pronto pra subir de nível.':g.suggest<0?' Que tal treinar um nível abaixo e voltar mais forte?':'');
+ renderTraining()}
+function trAiHint(){const g=trGame;if(!g||g.hints<=0||g.over||g.c.turn()!==g.color)return;
+ const scored=trBestMove(g.c,3,800);if(!scored)return;
+ g.hints--;g.hintsUsed++;const m=scored[0].m;g.hintSq=m.from;g.selected=m.from;
+ g.comment=`Dica (${g.hints} restante${g.hints===1?'':'s'}): considere ${m.san}. A casa acesa é a peça.`;
+ renderTraining()}
+function trAiUndo(){const g=trGame;if(!g||g.level.id>3||g.over)return;
+ g.c.undo();g.c.undo();g.selected='';g.hintSq='';g.last=null;
+ g.comment='Lance desfeito. Pense de novo: xeques, capturas, ameaças.';renderTraining()}
+
+/* ---- Modo aulas ---- */
+function trRenderTracks(root){root.replaceChildren();
+ trHeader(root,'Modo aulas',()=>{trView='home';renderTraining()},'book');
+ root.append(trEl('p','muted','Escolha a trilha. Cada aula concluída vale 20 XP e libera a próxima.'));
+ for(const t of TR_TRACKS){
+  const n=trDoneCount(t.id),tot=TR_LESSONS[t.id].length,nx=trNextLesson(t.id);
+  const panel=trEl('div','panel tr-panel');
+  const head=trEl('div','tr-prow');head.append(trEl('strong','',`${t.icon} ${t.name}`),
+   trEl('span','muted',`${n}/${tot} · ${Math.round(n/tot*100)}%`));
+  panel.append(head,trEl('p','muted',t.desc),trProgressBar(n/tot*100));
+  if(nx>=0)panel.append(trBtn(n?`Continuar: ${TR_LESSONS[t.id][nx].t}`:`Começar: ${TR_LESSONS[t.id][0].t}`,'primary tr-wide',
+   ()=>trOpenLesson(t.id,nx)));
+  else panel.append(trEl('p','tr-done-msg','Trilha concluída! Revise qualquer aula abaixo.'));
+  const list=trEl('div','tr-lessons');
+  TR_LESSONS[t.id].forEach((lesson,i)=>{
+   const done=trProg().done[t.id].includes(i),unlocked=trUnlocked(t.id,i);
+   const b=trEl('button','tr-lesson'+(done?' done':i===nx?' current':''));b.type='button';b.disabled=!unlocked;
+   b.append((()=>{const st=trEl('span','tr-step');if(done)st.textContent='✓';else if(unlocked)st.textContent=String(i+1);else st.append(trIcon('lock'));return st})(),
+    trEl('span','',lesson.t));
+   b.onclick=()=>trOpenLesson(t.id,i);list.append(b)});
+  panel.append(list);root.append(panel)}}
+function trOpenLesson(track,index){
+ const lesson=TR_LESSONS[track][index];
+ trLesson={track,index,c:lesson.task?new Chess(lesson.task.fen):null,selected:'',
+  feedback:'',feedbackOk:null,hints:2,hintsUsed:0,hintSq:'',solved:false,last:null};
+ trProg().last={track,index};trSave();
+ trView='lesson';renderTraining()}
+function trRenderLesson(root){root.replaceChildren();const L=trLesson;
+ const track=TR_TRACKS.find(t=>t.id===L.track),lesson=TR_LESSONS[L.track][L.index];
+ const total=TR_LESSONS[L.track].length,done=trProg().done[L.track].includes(L.index);
+ trHeader(root,`${track.icon} ${track.name}`,()=>{trView='lessons';renderTraining()},'book');
+ const panel=trEl('div','panel tr-panel');
+ panel.append(trEl('div','muted',`Aula ${L.index+1} de ${total}${done?' · já concluída ✓':''} · vale 20 XP`),
+  trEl('h3','',lesson.t),trEl('p','tr-text',lesson.x));
+ root.append(panel);
+ if(lesson.task){
+  panel.append(trEl('p','tr-task','Objetivo: '+lesson.task.prompt));
+  const board=trEl('div');root.append(board);
+  trBoard(board,L.c,{selected:L.selected,last:L.last,hint:L.hintSq,onSquare:trLessonSquare});
+ }else{
+  panel.append(trBtn(done?'✓ Aula concluída':'Entendi, concluir aula','primary tr-wide',()=>trCompleteLesson()));
+ }
+ if(L.feedback){const fb=trEl('div','tr-feedback '+(L.feedbackOk?'ok':'bad'),L.feedback);root.append(fb)}
+ const row=trEl('div','tr-actions');
+ if(lesson.task&&!L.solved){
+  const hintBtn=trBtn(L.hints>0?`Dica (${L.hints})`:'Sem dicas','',trLessonHint);
+  hintBtn.disabled=L.hints<=0;row.append(hintBtn);
+  row.append(trBtn('Reiniciar tarefa','',()=>trOpenLesson(L.track,L.index)))}
+ const prev=trBtn('‹ Aula anterior','',()=>trOpenLesson(L.track,L.index-1));
+ prev.disabled=L.index===0;
+ const next=trBtn('Avançar ›','primary',()=>{
+   if(L.index+1<total)trOpenLesson(L.track,L.index+1);
+   else{trView='lessons';renderTraining()}});
+ next.disabled=!(done||L.solved)&&L.index+1<total&&!trUnlocked(L.track,L.index+1);
+ if(L.index+1>=total)next.textContent='Voltar às trilhas';
+ row.append(prev,next);root.append(row)}
+function trLessonSquare(sq){const L=trLesson,lesson=TR_LESSONS[L.track][L.index];
+ if(!lesson.task||L.solved)return;
+ const task=lesson.task;
+ if(typeof task.ok==='string'&&task.ok.startsWith('tap:')){
+  if(sq===task.ok.slice(4))return trLessonSolved('Isso! Casa '+sq+' encontrada.');
+  L.feedback='Não é essa casa. Confira coluna e fileira e tente de novo.';L.feedbackOk=false;playSound('check');renderTraining();return}
+ const p=L.c.get(sq);
+ if(p&&p.color==='w'){L.selected=sq;renderTraining();return}
+ if(!L.selected)return;
+ const from=L.selected;L.selected='';
+ let mv=null;try{mv=L.c.move({from,to:sq,promotion:'q'})}catch{}
+ if(!mv){renderTraining();return}
+ L.last={from:mv.from,to:mv.to};
+ const correct=task.ok==='mate'?L.c.isCheckmate()
+  :task.ok.some(([f,t])=>f===from&&t===sq);
+ if(correct){playSound(mv.captured?'capture':'move');return trLessonSolved('Correto! '+mv.san+' — mandou bem.')}
+ L.c.undo();L.last=null;L.feedback='Não foi dessa vez. Pense no objetivo da tarefa e tente outro lance.';L.feedbackOk=false;
+ playSound('check');renderTraining()}
+function trLessonSolved(msg){const L=trLesson;L.solved=true;L.feedbackOk=true;
+ const already=trProg().done[L.track].includes(L.index);
+ L.feedback=msg+(already?'':' +20 XP!')+(L.hintsUsed?` Dicas usadas: ${L.hintsUsed} de 2.`:' Sem usar dica, bonito!');
+ trCompleteLesson(true)}
+function trCompleteLesson(fromTask){const L=trLesson,p=trProg();trTouchDay();
+ if(!p.done[L.track].includes(L.index)){p.done[L.track].push(L.index);p.xp+=20}
+ const nx=trNextLesson(L.track);
+ p.last={track:L.track,index:nx>=0?nx:L.index};trSave();
+ playSound('end');
+ if(!fromTask){L.solved=true;L.feedback='Aula concluída! +20 XP.';L.feedbackOk=true}
+ renderTraining()}
+function trLessonHint(){const L=trLesson,lesson=TR_LESSONS[L.track][L.index];
+ if(L.hints<=0||!lesson.task)return;
+ L.hints--;L.hintsUsed++;
+ if(L.hintsUsed===1){L.feedback='Dica: '+lesson.task.hint1}
+ else{L.feedback='Dica: '+lesson.task.hint2;
+  const ok=lesson.task.ok;
+  if(Array.isArray(ok))L.hintSq=ok[0][0];
+  else if(typeof ok==='string'&&ok.startsWith('tap:'))L.hintSq=ok.slice(4)}
+ L.feedbackOk=null;renderTraining()}
 say('Aguardando autenticação…');
 onAuthStateChanged(auth,async u=>{try{stopSocial();if(unsub)unsub();reset3();room=null;id=undefined;user=u&&!u.isAnonymous?u:null;prefOpen=false;$('preferences').hidden=true;$('settings').hidden=!user;$('headerFriends').hidden=!user;$('searchNick').value='';$('searchResults').replaceChildren();$('setup').hidden=true;$('playFriends').hidden=true;challengeUid='';$('menuButton').hidden=!user;closeMenu();$('bell').hidden=!user;$('adminButton').hidden=!isAdmin();announcements={};readAnnouncements={};announcementsLoaded=false;readsLoaded=false;updateGameBadge(0);for(const k of ['login','register','recover'])$(k).hidden=!!user||k!=='login';authScreen='login';$('app').hidden=!user;if(!user){say('Entre para jogar.');return}const r=R('profiles/'+user.uid);profile=(await get(r)).val();if(!profile){profile={nick:(pendingNick||user.displayName||user.email?.split('@')[0]||'Jogador').slice(0,24),photo:'',frame:''};}pendingNick='';try{await publishProfile()}catch(e){page('profile');say('Escolha um nickname disponível e salve seu perfil.');return}try{if((await get(R('banned/'+user.uid))).val()){say('Esta conta foi suspensa pela administração.');await signOut(auth);return}}catch{}
 showProfile();page('home');await startSocial();watchAnnouncements();say('');/* Abrir o jogo cai na home: a sala salva NÃO reabre sozinha (nem encerrada,
