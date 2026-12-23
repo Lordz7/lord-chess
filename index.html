@@ -223,9 +223,16 @@ header h1{margin:0;font:700 clamp(19px,5.3vw,24px) Georgia,'Times New Roman',ser
 .tr-level.chosen,.tr-colors button.chosen{outline:2px solid #e8b34c;background:#4a3018}
 .tr-colors{display:flex;gap:8px;margin:8px 0}
 .tr-colors button{flex:1}
-.tr-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:560px;margin:10px auto;aspect-ratio:1;overflow:hidden;border-radius:8px;box-shadow:0 10px 28px #0007}
+.tr-board{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:560px;margin:10px auto;aspect-ratio:1;overflow:hidden;border-radius:8px;box-shadow:0 10px 28px #0007}
 .tr-board .sq{grid-template-rows:repeat(1,1fr)}
 .sq.tr-hint{box-shadow:inset 0 0 0 4px #e8b34c}
+.tr-board .sq.last{box-shadow:inset 0 0 0 3px #e8b34ccc,inset 0 0 0 100px #c7d64b66}
+.tr-slide-piece{position:absolute;left:0;top:0;width:12.5%;height:12.5%;pointer-events:none;z-index:3;filter:drop-shadow(0 3px 2px #0008);transition:transform .3s ease-in-out;will-change:transform}
+.tr-thinking{display:inline-flex;align-items:center;gap:2px;color:#e8b34c;font-weight:700}
+.tr-thinking i{width:5px;height:5px;border-radius:50%;background:#e8b34c;animation:trThink 1s infinite ease-in-out}
+.tr-thinking i:nth-child(2){animation-delay:.15s}.tr-thinking i:nth-child(3){animation-delay:.3s}
+@keyframes trThink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.tr-slide-piece{transition:none}.tr-thinking i{animation:none}}
 .tr-match-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:6px 0}
 .tr-evalwrap{display:flex;align-items:center;gap:10px;margin:6px 0}
 .tr-evalbar{flex:1;height:12px;border-radius:99px;background:#2b2b2b;border:1px solid #5d4630;overflow:hidden}
@@ -295,9 +302,9 @@ header h1{margin:0;font:700 clamp(19px,5.3vw,24px) Georgia,'Times New Roman',ser
   #previewDialog .bar3 label{font-size:12px;min-width:0;display:flex;align-items:center;gap:6px}
   #previewDialog .bar3 select{min-height:40px;padding:6px;margin:0;min-width:0;flex:1}
 }
-</style><div id="bootSplash" role="status" aria-label="Carregando o LORD CHESS"><div class="bootInner"><span class="emblem emblemImg" aria-hidden="true"></span><div class="bootName">LORD CHESS</div><div class="bootRule"><i></i><b></b><i></i></div><p id="bootText">Entrando…</p><div class="bootBar"><div id="bootFill"></div></div></div></div><script>(()=>{const sp=document.getElementById('bootSplash'),tx=document.getElementById('bootText'),fl=document.getElementById('bootFill');let done=false,shown=Date.now(),pct=8;const tick=setInterval(()=>{if(done)return;pct=Math.min(86,pct+Math.random()*13);fl.style.width=pct+'%'},320);const hide=()=>{if(done)return;done=true;clearInterval(tick);fl.style.width='100%';setTimeout(()=>{sp.classList.add('bootHide');setTimeout(()=>sp.remove(),520)},Math.max(0,750-(Date.now()-shown)))};const check=()=>{if(done)return;const app=document.getElementById('app'),login=document.getElementById('login'),msg=document.getElementById('msg'),name=document.getElementById('myname')?.textContent?.trim();if(app&&!app.hidden&&name){tx.textContent='Entrando como '+name+'…';hide();return}if(login&&!login.hidden&&msg&&msg.textContent.trim()&&msg.textContent.trim()!=='Conectando…'){hide();return}setTimeout(check,220)};check();setTimeout(hide,7000)})();</script><main><header><button id="menuButton" hidden aria-label="Menu" aria-expanded="false"><span id="menuGameBadge" class="counter"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div class="brand"><span class="emblem emblemPrev" aria-hidden="true"></span><div class="brandText"><h1>LORD CHESS</h1><div class="brandRule" aria-hidden="true"><i></i><b></b><i></i></div></div></div><button id="headerFriends" hidden aria-label="Amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/></svg><span id="friendBadge" class="counter"></span></button><button id="bell" hidden aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7L22 6"/></svg><span id="bellCount" class="counter"></span></button><button id="adminButton" hidden aria-label="Administração"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22S3 18 3 10V5l9-3 9 3v5c0 8-9 12-9 12Z"/><path d="m9 12 2 2 4-4"/></svg></button><button id="settings" hidden aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button></header><p id="msg" role="status">Conectando…</p><section id="login"><div class="panel authform"><h2>Entre na sua conta</h2><label>E-mail<input id="email" type="email" placeholder="Seu e-mail" autocomplete="email"></label><label>Senha<input id="pass" type="password" placeholder="Sua senha" autocomplete="current-password"></label><button class="primary" id="signin">Entrar</button><button class="wide" id="google">Entrar com Google</button><div class="authlinks"><button id="signup">Criar conta</button><button id="reset">Esqueci a senha</button></div></div></section><section id="register" hidden><div class="panel authform"><button data-auth="login">‹ Voltar</button><h2>Criar conta</h2><label>Nickname<input id="regnick" maxlength="24" autocomplete="nickname"></label><label>E-mail<input id="regemail" type="email" autocomplete="email"></label><label>Senha<input id="regpass" type="password" autocomplete="new-password" minlength="6"></label><label>Confirmar senha<input id="regconfirm" type="password" autocomplete="new-password"></label><button id="registerSubmit" class="primary">Criar minha conta</button></div></section><section id="recover" hidden><div class="panel authform"><button data-auth="login">‹ Voltar</button><h2>Recuperar senha</h2><p>Informe o e-mail cadastrado. Enviaremos um link seguro para escolher uma nova senha.</p><label>E-mail da conta<input id="recoverEmail" type="email" autocomplete="email"></label><button id="recoverSubmit" class="primary">Enviar link de recuperação</button></div></section><section id="preferences" hidden><div class="panel"><h2>Configurações</h2><label>Aparência<select id="appearance"><option value="auto">Bar LORD CHESS (padrão)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label><label>Tema do tabuleiro<select id="theme"><option value="green">Verde clássico</option><option value="wood">Madeira</option><option value="blue">Azul</option></select></label><label>Som das partidas<select id="soundSetting"><option value="on">Ligado</option><option value="off">Desligado</option></select></label><label>Indicadores de movimentos<select id="moveStyle"><option value="dots">Pontinhos</option><option value="arrows">Setas verdes</option></select></label><button id="prefProfile" hidden>Editar perfil</button><button id="prefClose" class="wide">Voltar</button></div></section><section id="app" hidden><section id="home"><div class="panel"><div class="row"><img class="avatar" id="myphoto" alt="Sua foto de perfil"><div><strong id="myname"></strong><div id="rating"></div><div id="level"></div></div></div><progress id="xp" max="10" value="0"></progress></div><button id="resume" hidden>Retomar partida</button><button class="primary" id="play">♟ Jogar com um amigo</button><div class="panel" id="setup" hidden><button id="listFriends" class="wide">Lista de amigos</button><div id="playFriends" hidden></div><label>Tempo<select id="time"><option>10</option><option>20</option><option>30</option><option>60</option><option value="0">Sem limite</option><option value="custom">Personalizado</option></select></label><input id="custom" type="number" min="1" max="180" value="15" hidden><label>Cor<select id="color"><option value="random">Aleatória</option><option value="w">Brancas</option><option value="b">Pretas</option></select></label><div class="spectator-settings"><div class="spectator-toggle-row"><span>Permitir espectadores</span><button type="button" id="spectatorToggle" role="switch" aria-checked="false" aria-label="Permitir espectadores"><span></span></button></div><div id="spectatorOptions" hidden><div class="spectator-options" role="group" aria-label="Quem pode assistir"><button type="button" id="spectatorFriends" aria-pressed="true">Somente amigos</button><button type="button" id="spectatorAll" aria-pressed="false">Todos</button></div><p class="muted">Outros jogadores poderão assistir à partida em tempo real.</p></div></div><button id="create" class="primary">Enviar desafio</button><input id="code" placeholder="Código da sala"><button id="join">Entrar na sala</button><button id="watchCode">Assistir à partida</button></div><div class="panel"><h3>Seus dados</h3><div class="stats" id="stats"></div></div></section><section id="friends" hidden><h2>Meus amigos</h2><input id="searchNick" placeholder="Pesquisar nickname"><button id="searchFriend">Pesquisar</button><div id="searchResults"></div><div class="tabs"><button id="tabFriends" class="chosen">Amigos</button><button id="tabRequests">Solicitações <span id="requestBadge" class="request-count" hidden></span></button></div><div id="friendList"></div><div id="requestPane" hidden><h3>Solicitações de amizade</h3><div id="requests"></div><h3>Convites para jogar</h3><div id="invites"></div></div></section><section id="history" hidden><h2>Minhas partidas</h2><div id="games"></div></section><section id="profile" hidden><h2>Meu perfil</h2><div class="profileCard"><img class="avatar" id="preview" alt="Sua foto de perfil"><div class="profileInfo"><strong class="profileName" id="profileName"></strong><div class="profilePresence"><span class="presence-dot presence-online" id="profileDot" aria-hidden="true"></span><span id="profilePresence">Online agora</span></div><div class="profileRating"><strong id="profileRating">—</strong><small>RATING</small></div></div></div><label>Nome<input id="nick" maxlength="24" placeholder="Nickname"></label><label>Foto de perfil<input id="photo" type="file"></label><h3>Selecione a moldura</h3><div id="frameChoices"></div><button id="save" class="primary">Salvar perfil</button><p id="account"></p><button id="accountEdit" class="wide">Alterar e-mail e senha</button><div id="accountFields" hidden class="panel"><label>Senha atual<input id="currentPass" type="password" autocomplete="current-password"></label><label>Novo e-mail (opcional)<input id="newEmail" type="email" autocomplete="email"></label><label>Nova senha (opcional)<input id="newPass" type="password" autocomplete="new-password"></label><button id="changeAccount" class="wide">Confirmar alteração</button><button id="accountReset" class="wide">Esqueci a senha</button></div><button id="logout" class="wide">Sair da conta</button><button id="deleteAccount" class="wide danger">Excluir minha conta</button><div id="deleteFields" class="panel" hidden><p>Esta ação exclui seu acesso definitivamente. Registros históricos de partidas poderão permanecer.</p><label>Confirme sua senha<input id="deletePass" type="password" autocomplete="current-password"></label><button id="confirmDelete" class="wide danger">Confirmar exclusão</button><button id="deleteReset" class="wide">Esqueci a senha</button><button id="cancelDelete" class="wide">Cancelar</button></div></section><section id="publicProfile" hidden><button data-page="friends">‹ Amigos</button><div id="publicContent"></div></section><section id="notifications" hidden><h2>Notificações</h2><div id="notificationList"></div></section><section id="admin" hidden><h2>👑 Administração</h2><p class="muted">Painel do Owner: molduras, comunicados, jogadores, partidas e estatísticas do LORD CHESS.</p><a href="https://console.firebase.google.com/project/lord-chess/authentication/users" target="_blank" rel="noopener">Gerenciar contas no Firebase</a><div id="adminStats"></div><div class="panel"><h3>Molduras de foto de perfil</h3><p class="muted">Carregue PNGs com fundo transparente. Eles viram molduras que os jogadores podem escolher no editar perfil.</p><label>Enviar moldura (PNG transparente)<input id="frameFile" type="file"></label><div id="adminFrames"></div></div><div class="panel"><h3>Enviar comunicado</h3><select id="recipient"></select><textarea id="announcement" maxlength="1000" placeholder="Mensagem"></textarea><button id="sendAnnouncement">Enviar</button></div><h3>Jogadores</h3><input id="adminSearch" placeholder="Buscar jogador pelo nome"><div id="adminUsers"></div><h3>Partidas</h3><div id="adminRooms"></div></section><section id="game" hidden><div class="row"><button id="backhome">‹ Início</button><span id="roomlabel"></span><button id="share">Convidar</button></div><div class="player"><img class="avatar" id="oppimg" alt="Foto do adversário"><div class="playerinfo"><span class="presence-dot presence-offline" id="opppresence" role="img" aria-label="Offline" title="Offline"></span><strong id="oppname"></strong><div class="meta"><span id="opprating"></span><span id="oppping"></span></div><div class="captured" id="oppcaptured"></div></div><span class="clock" id="oppclock"></span></div><div id="board"></div><div id="spectatorPanel" class="panel"><span id="spectatorCount"></span> <button id="flipWatch" hidden>Inverter tabuleiro</button></div><div class="player"><img class="avatar" id="selfimg" alt="Sua foto de perfil"><div class="playerinfo"><span class="presence-dot presence-offline" id="selfpresence" role="img" aria-label="Offline" title="Offline"></span><strong id="selfname"></strong><div class="meta"><span id="selfrating"></span><span id="selfping"></span></div><div class="captured" id="selfcaptured"></div></div><span class="clock" id="selfclock"></span></div><div id="status"></div><div id="drawAsk" hidden role="alertdialog" aria-label="Proposta de empate"><strong>O adversário propôs empate</strong><p>Você concorda em encerrar a partida empatada?</p><div class="row"><button id="drawYes">Sim</button><button id="drawNo">Não</button></div></div><div id="rematchAsk" hidden role="alertdialog" aria-label="Pedido de revanche"><strong>O adversário pediu revanche</strong><p>Quer jogar de novo? As cores invertem.</p><div class="row"><button id="rematchYes">Sim</button><button id="rematchNo">Não</button></div></div><div class="review"><button id="prev">❮</button><button id="next">❯</button></div><div class="movebox"><h3>Histórico de movimentos</h3><div id="notation"></div></div><div class="row"><button id="cancelRoom" hidden>Encerrar partida</button><button id="resign">Desistir</button><button id="draw">Empate</button><button id="rematch">Revanche</button></div></section><section id="training" hidden></section><nav id="drawer" hidden aria-label="Menu principal"><button data-page="home"><span class="drawer-ic" aria-hidden="true">⌂</span>Início</button><button data-page="history"><span class="drawer-ic" aria-hidden="true">▦</span>Partidas <span id="gameBadge" class="request-count" hidden></span></button><button data-page="friends"><span class="drawer-ic" aria-hidden="true">♟</span>Amigos <span id="notice"></span></button><button data-page="training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2 9l10 5 10-5-10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>Treinamento</button></nav></section><dialog id="cropDialog" aria-label="Enquadramento da foto"><div class="cropHead"><button id="cropCancel" aria-label="Cancelar">✕</button><h3>Enquadramento</h3><button id="cropApply" aria-label="Confirmar">✓</button></div><div id="cropStage"><canvas id="cropCanvas" width="720" height="720"></canvas><div id="cropFrame"><span class="corner tl" data-corner="tl"></span><span class="corner tr" data-corner="tr"></span><span class="corner bl" data-corner="bl"></span><span class="corner br" data-corner="br"></span></div></div><p class="muted" style="text-align:center">Arraste a foto, arraste os cantos para ajustar o corte e use a pinça para dar zoom.</p><div class="cropRuler"><span aria-hidden="true">⟲</span><input id="cropRotate" type="range" min="-30" max="30" step="0.5" value="0" aria-label="Endireitar a foto"><span aria-hidden="true">⟳</span></div></dialog><dialog id="promoDialog" aria-label="Escolher peça da promoção"><h3>Promoção do peão</h3><p>Toque na peça que você quer colocar no tabuleiro.</p><div id="promoChoices"></div><button id="promoCancel">Cancelar</button></dialog><dialog id="feedback"><h2 id="feedbackText"></h2><button id="feedbackClose" class="primary">OK</button></dialog><aside id="toast46" hidden role="status" aria-live="polite"></aside></main><script>(()=>{const cur='20261223-2';const limpar=()=>{try{const u=new URL(location.href);if(u.searchParams.has('atualizado')||u.searchParams.has('t')){u.searchParams.delete('atualizado');u.searchParams.delete('t');history.replaceState(null,'',u)}}catch{}};const conferir=()=>{try{fetch(location.pathname+'?versao='+Date.now(),{cache:'no-cache'}).then(r=>r.text()).then(t=>{const m=/scene3d\.js\?v=([\w-]+)/.exec(t);const u=new URL(location.href);if(m&&m[1]!==cur&&u.searchParams.get('atualizado')!==m[1]){u.searchParams.set('atualizado',m[1]);u.searchParams.set('t',Date.now());location.replace(u)}else limpar()}).catch(()=>limpar())}catch{}};conferir();window.addEventListener('pageshow',e=>{if(e.persisted)conferir()})})();</script><script>window.addEventListener('error',e=>{document.getElementById('msg').textContent='Erro: '+e.message});window.addEventListener('unhandledrejection',e=>{document.getElementById('msg').textContent='Erro: '+(e.reason?.message||e.reason)});</script><script type="module">
-import {CHARACTERS,normalizeCharacter,charactersForRoom,planSync3,entryTransaction,entryUpdateFields,validPing,PING_TIMEOUT_MS,EMOTES,EMOTE_COOLDOWN_MS,normalizeEmote,shouldPlayEmote} from './game3d-logic.js?v=20261223-2'
-import {DEFAULT_FRAMES} from './frames-padrao.js?v=20261223-2';;
+</style><div id="bootSplash" role="status" aria-label="Carregando o LORD CHESS"><div class="bootInner"><span class="emblem emblemImg" aria-hidden="true"></span><div class="bootName">LORD CHESS</div><div class="bootRule"><i></i><b></b><i></i></div><p id="bootText">Entrando…</p><div class="bootBar"><div id="bootFill"></div></div></div></div><script>(()=>{const sp=document.getElementById('bootSplash'),tx=document.getElementById('bootText'),fl=document.getElementById('bootFill');let done=false,shown=Date.now(),pct=8;const tick=setInterval(()=>{if(done)return;pct=Math.min(86,pct+Math.random()*13);fl.style.width=pct+'%'},320);const hide=()=>{if(done)return;done=true;clearInterval(tick);fl.style.width='100%';setTimeout(()=>{sp.classList.add('bootHide');setTimeout(()=>sp.remove(),520)},Math.max(0,750-(Date.now()-shown)))};const check=()=>{if(done)return;const app=document.getElementById('app'),login=document.getElementById('login'),msg=document.getElementById('msg'),name=document.getElementById('myname')?.textContent?.trim();if(app&&!app.hidden&&name){tx.textContent='Entrando como '+name+'…';hide();return}if(login&&!login.hidden&&msg&&msg.textContent.trim()&&msg.textContent.trim()!=='Conectando…'){hide();return}setTimeout(check,220)};check();setTimeout(hide,7000)})();</script><main><header><button id="menuButton" hidden aria-label="Menu" aria-expanded="false"><span id="menuGameBadge" class="counter"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div class="brand"><span class="emblem emblemPrev" aria-hidden="true"></span><div class="brandText"><h1>LORD CHESS</h1><div class="brandRule" aria-hidden="true"><i></i><b></b><i></i></div></div></div><button id="headerFriends" hidden aria-label="Amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/></svg><span id="friendBadge" class="counter"></span></button><button id="bell" hidden aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7L22 6"/></svg><span id="bellCount" class="counter"></span></button><button id="adminButton" hidden aria-label="Administração"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22S3 18 3 10V5l9-3 9 3v5c0 8-9 12-9 12Z"/><path d="m9 12 2 2 4-4"/></svg></button><button id="settings" hidden aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button></header><p id="msg" role="status">Conectando…</p><section id="login"><div class="panel authform"><h2>Entre na sua conta</h2><label>E-mail<input id="email" type="email" placeholder="Seu e-mail" autocomplete="email"></label><label>Senha<input id="pass" type="password" placeholder="Sua senha" autocomplete="current-password"></label><button class="primary" id="signin">Entrar</button><button class="wide" id="google">Entrar com Google</button><div class="authlinks"><button id="signup">Criar conta</button><button id="reset">Esqueci a senha</button></div></div></section><section id="register" hidden><div class="panel authform"><button data-auth="login">‹ Voltar</button><h2>Criar conta</h2><label>Nickname<input id="regnick" maxlength="24" autocomplete="nickname"></label><label>E-mail<input id="regemail" type="email" autocomplete="email"></label><label>Senha<input id="regpass" type="password" autocomplete="new-password" minlength="6"></label><label>Confirmar senha<input id="regconfirm" type="password" autocomplete="new-password"></label><button id="registerSubmit" class="primary">Criar minha conta</button></div></section><section id="recover" hidden><div class="panel authform"><button data-auth="login">‹ Voltar</button><h2>Recuperar senha</h2><p>Informe o e-mail cadastrado. Enviaremos um link seguro para escolher uma nova senha.</p><label>E-mail da conta<input id="recoverEmail" type="email" autocomplete="email"></label><button id="recoverSubmit" class="primary">Enviar link de recuperação</button></div></section><section id="preferences" hidden><div class="panel"><h2>Configurações</h2><label>Aparência<select id="appearance"><option value="auto">Bar LORD CHESS (padrão)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label><label>Tema do tabuleiro<select id="theme"><option value="green">Verde clássico</option><option value="wood">Madeira</option><option value="blue">Azul</option></select></label><label>Som das partidas<select id="soundSetting"><option value="on">Ligado</option><option value="off">Desligado</option></select></label><label>Indicadores de movimentos<select id="moveStyle"><option value="dots">Pontinhos</option><option value="arrows">Setas verdes</option></select></label><button id="prefProfile" hidden>Editar perfil</button><button id="prefClose" class="wide">Voltar</button></div></section><section id="app" hidden><section id="home"><div class="panel"><div class="row"><img class="avatar" id="myphoto" alt="Sua foto de perfil"><div><strong id="myname"></strong><div id="rating"></div><div id="level"></div></div></div><progress id="xp" max="10" value="0"></progress></div><button id="resume" hidden>Retomar partida</button><button class="primary" id="play">♟ Jogar com um amigo</button><div class="panel" id="setup" hidden><button id="listFriends" class="wide">Lista de amigos</button><div id="playFriends" hidden></div><label>Tempo<select id="time"><option>10</option><option>20</option><option>30</option><option>60</option><option value="0">Sem limite</option><option value="custom">Personalizado</option></select></label><input id="custom" type="number" min="1" max="180" value="15" hidden><label>Cor<select id="color"><option value="random">Aleatória</option><option value="w">Brancas</option><option value="b">Pretas</option></select></label><div class="spectator-settings"><div class="spectator-toggle-row"><span>Permitir espectadores</span><button type="button" id="spectatorToggle" role="switch" aria-checked="false" aria-label="Permitir espectadores"><span></span></button></div><div id="spectatorOptions" hidden><div class="spectator-options" role="group" aria-label="Quem pode assistir"><button type="button" id="spectatorFriends" aria-pressed="true">Somente amigos</button><button type="button" id="spectatorAll" aria-pressed="false">Todos</button></div><p class="muted">Outros jogadores poderão assistir à partida em tempo real.</p></div></div><button id="create" class="primary">Enviar desafio</button><input id="code" placeholder="Código da sala"><button id="join">Entrar na sala</button><button id="watchCode">Assistir à partida</button></div><div class="panel"><h3>Seus dados</h3><div class="stats" id="stats"></div></div></section><section id="friends" hidden><h2>Meus amigos</h2><input id="searchNick" placeholder="Pesquisar nickname"><button id="searchFriend">Pesquisar</button><div id="searchResults"></div><div class="tabs"><button id="tabFriends" class="chosen">Amigos</button><button id="tabRequests">Solicitações <span id="requestBadge" class="request-count" hidden></span></button></div><div id="friendList"></div><div id="requestPane" hidden><h3>Solicitações de amizade</h3><div id="requests"></div><h3>Convites para jogar</h3><div id="invites"></div></div></section><section id="history" hidden><h2>Minhas partidas</h2><div id="games"></div></section><section id="profile" hidden><h2>Meu perfil</h2><div class="profileCard"><img class="avatar" id="preview" alt="Sua foto de perfil"><div class="profileInfo"><strong class="profileName" id="profileName"></strong><div class="profilePresence"><span class="presence-dot presence-online" id="profileDot" aria-hidden="true"></span><span id="profilePresence">Online agora</span></div><div class="profileRating"><strong id="profileRating">—</strong><small>RATING</small></div></div></div><label>Nome<input id="nick" maxlength="24" placeholder="Nickname"></label><label>Foto de perfil<input id="photo" type="file"></label><h3>Selecione a moldura</h3><div id="frameChoices"></div><button id="save" class="primary">Salvar perfil</button><p id="account"></p><button id="accountEdit" class="wide">Alterar e-mail e senha</button><div id="accountFields" hidden class="panel"><label>Senha atual<input id="currentPass" type="password" autocomplete="current-password"></label><label>Novo e-mail (opcional)<input id="newEmail" type="email" autocomplete="email"></label><label>Nova senha (opcional)<input id="newPass" type="password" autocomplete="new-password"></label><button id="changeAccount" class="wide">Confirmar alteração</button><button id="accountReset" class="wide">Esqueci a senha</button></div><button id="logout" class="wide">Sair da conta</button><button id="deleteAccount" class="wide danger">Excluir minha conta</button><div id="deleteFields" class="panel" hidden><p>Esta ação exclui seu acesso definitivamente. Registros históricos de partidas poderão permanecer.</p><label>Confirme sua senha<input id="deletePass" type="password" autocomplete="current-password"></label><button id="confirmDelete" class="wide danger">Confirmar exclusão</button><button id="deleteReset" class="wide">Esqueci a senha</button><button id="cancelDelete" class="wide">Cancelar</button></div></section><section id="publicProfile" hidden><button data-page="friends">‹ Amigos</button><div id="publicContent"></div></section><section id="notifications" hidden><h2>Notificações</h2><div id="notificationList"></div></section><section id="admin" hidden><h2>👑 Administração</h2><p class="muted">Painel do Owner: molduras, comunicados, jogadores, partidas e estatísticas do LORD CHESS.</p><a href="https://console.firebase.google.com/project/lord-chess/authentication/users" target="_blank" rel="noopener">Gerenciar contas no Firebase</a><div id="adminStats"></div><div class="panel"><h3>Molduras de foto de perfil</h3><p class="muted">Carregue PNGs com fundo transparente. Eles viram molduras que os jogadores podem escolher no editar perfil.</p><label>Enviar moldura (PNG transparente)<input id="frameFile" type="file"></label><div id="adminFrames"></div></div><div class="panel"><h3>Enviar comunicado</h3><select id="recipient"></select><textarea id="announcement" maxlength="1000" placeholder="Mensagem"></textarea><button id="sendAnnouncement">Enviar</button></div><h3>Jogadores</h3><input id="adminSearch" placeholder="Buscar jogador pelo nome"><div id="adminUsers"></div><h3>Partidas</h3><div id="adminRooms"></div></section><section id="game" hidden><div class="row"><button id="backhome">‹ Início</button><span id="roomlabel"></span><button id="share">Convidar</button></div><div class="player"><img class="avatar" id="oppimg" alt="Foto do adversário"><div class="playerinfo"><span class="presence-dot presence-offline" id="opppresence" role="img" aria-label="Offline" title="Offline"></span><strong id="oppname"></strong><div class="meta"><span id="opprating"></span><span id="oppping"></span></div><div class="captured" id="oppcaptured"></div></div><span class="clock" id="oppclock"></span></div><div id="board"></div><div id="spectatorPanel" class="panel"><span id="spectatorCount"></span> <button id="flipWatch" hidden>Inverter tabuleiro</button></div><div class="player"><img class="avatar" id="selfimg" alt="Sua foto de perfil"><div class="playerinfo"><span class="presence-dot presence-offline" id="selfpresence" role="img" aria-label="Offline" title="Offline"></span><strong id="selfname"></strong><div class="meta"><span id="selfrating"></span><span id="selfping"></span></div><div class="captured" id="selfcaptured"></div></div><span class="clock" id="selfclock"></span></div><div id="status"></div><div id="drawAsk" hidden role="alertdialog" aria-label="Proposta de empate"><strong>O adversário propôs empate</strong><p>Você concorda em encerrar a partida empatada?</p><div class="row"><button id="drawYes">Sim</button><button id="drawNo">Não</button></div></div><div id="rematchAsk" hidden role="alertdialog" aria-label="Pedido de revanche"><strong>O adversário pediu revanche</strong><p>Quer jogar de novo? As cores invertem.</p><div class="row"><button id="rematchYes">Sim</button><button id="rematchNo">Não</button></div></div><div class="review"><button id="prev">❮</button><button id="next">❯</button></div><div class="movebox"><h3>Histórico de movimentos</h3><div id="notation"></div></div><div class="row"><button id="cancelRoom" hidden>Encerrar partida</button><button id="resign">Desistir</button><button id="draw">Empate</button><button id="rematch">Revanche</button></div></section><section id="training" hidden></section><nav id="drawer" hidden aria-label="Menu principal"><button data-page="home"><span class="drawer-ic" aria-hidden="true">⌂</span>Início</button><button data-page="history"><span class="drawer-ic" aria-hidden="true">▦</span>Partidas <span id="gameBadge" class="request-count" hidden></span></button><button data-page="friends"><span class="drawer-ic" aria-hidden="true">♟</span>Amigos <span id="notice"></span></button><button data-page="training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2 9l10 5 10-5-10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>Treinamento</button></nav></section><dialog id="cropDialog" aria-label="Enquadramento da foto"><div class="cropHead"><button id="cropCancel" aria-label="Cancelar">✕</button><h3>Enquadramento</h3><button id="cropApply" aria-label="Confirmar">✓</button></div><div id="cropStage"><canvas id="cropCanvas" width="720" height="720"></canvas><div id="cropFrame"><span class="corner tl" data-corner="tl"></span><span class="corner tr" data-corner="tr"></span><span class="corner bl" data-corner="bl"></span><span class="corner br" data-corner="br"></span></div></div><p class="muted" style="text-align:center">Arraste a foto, arraste os cantos para ajustar o corte e use a pinça para dar zoom.</p><div class="cropRuler"><span aria-hidden="true">⟲</span><input id="cropRotate" type="range" min="-30" max="30" step="0.5" value="0" aria-label="Endireitar a foto"><span aria-hidden="true">⟳</span></div></dialog><dialog id="promoDialog" aria-label="Escolher peça da promoção"><h3>Promoção do peão</h3><p>Toque na peça que você quer colocar no tabuleiro.</p><div id="promoChoices"></div><button id="promoCancel">Cancelar</button></dialog><dialog id="feedback"><h2 id="feedbackText"></h2><button id="feedbackClose" class="primary">OK</button></dialog><aside id="toast46" hidden role="status" aria-live="polite"></aside></main><script>(()=>{const cur='20261223-3';const limpar=()=>{try{const u=new URL(location.href);if(u.searchParams.has('atualizado')||u.searchParams.has('t')){u.searchParams.delete('atualizado');u.searchParams.delete('t');history.replaceState(null,'',u)}}catch{}};const conferir=()=>{try{fetch(location.pathname+'?versao='+Date.now(),{cache:'no-cache'}).then(r=>r.text()).then(t=>{const m=/scene3d\.js\?v=([\w-]+)/.exec(t);const u=new URL(location.href);if(m&&m[1]!==cur&&u.searchParams.get('atualizado')!==m[1]){u.searchParams.set('atualizado',m[1]);u.searchParams.set('t',Date.now());location.replace(u)}else limpar()}).catch(()=>limpar())}catch{}};conferir();window.addEventListener('pageshow',e=>{if(e.persisted)conferir()})})();</script><script>window.addEventListener('error',e=>{document.getElementById('msg').textContent='Erro: '+e.message});window.addEventListener('unhandledrejection',e=>{document.getElementById('msg').textContent='Erro: '+(e.reason?.message||e.reason)});</script><script type="module">
+import {CHARACTERS,normalizeCharacter,charactersForRoom,planSync3,entryTransaction,entryUpdateFields,validPing,PING_TIMEOUT_MS,EMOTES,EMOTE_COOLDOWN_MS,normalizeEmote,shouldPlayEmote} from './game3d-logic.js?v=20261223-3'
+import {DEFAULT_FRAMES} from './frames-padrao.js?v=20261223-3';;
 const status=document.getElementById('msg');
 const load=async url=>{status.textContent='Carregando '+url.split('/').pop()+'…';try{return await Promise.race([import(url),new Promise((_,reject)=>setTimeout(()=>reject(Error('Tempo limite')),20000))])}catch(e){throw Error('Falha ao carregar '+url+' — '+e.message)}};
 try {
@@ -1145,7 +1152,7 @@ function loadSceneModule() {
     // game3d-logic.js ou modelos; reutilizar a query já fez um navegador
     // rodar o JS velho com os modelos novos. A tentativa entra na URL para
     // um import() que falhou não ficar em cache.
-    sceneModulePromise = import('./scene3d.js?v=20261223-2' + (attempt ? '&tentativa=' + attempt : ''))
+    sceneModulePromise = import('./scene3d.js?v=20261223-3' + (attempt ? '&tentativa=' + attempt : ''))
       .catch((e) => { sceneModulePromise = null; sceneModuleAttempt++; throw e; });
   }
   return sceneModulePromise;
@@ -1715,11 +1722,11 @@ $('previewQuality').onchange = () => preview?.scene.setQuality($('previewQuality
    Código, textos, aulas e comentários próprios, em pt-BR. Modo isolado:
    não escreve em salas do Firebase; progresso no localStorage por usuário. */
 const TR_LEVELS=[
- {id:1,name:'Iniciante',rating:400,depth:1,time:200,blunder:.45,noise:80,desc:'Aprende junto com você e erra bastante.'},
- {id:2,name:'Fácil',rating:800,depth:2,time:300,blunder:.22,noise:40,desc:'Joga lances simples, dá pra vencer.'},
- {id:3,name:'Médio',rating:1200,depth:3,time:450,blunder:.06,noise:20,desc:'Já pune peça pendurada.'},
- {id:4,name:'Difícil',rating:1600,depth:4,time:650,blunder:.01,noise:10,desc:'Calcula combinações curtas.'},
- {id:5,name:'Mestre',rating:2000,depth:5,time:900,blunder:0,noise:0,desc:'O Ratongo de terno. Boa sorte.'}];
+ {id:1,name:'Iniciante',rating:400,depth:1,time:170,blunder:.50,errorCap:300,noise:90,mateProb:.40,think:[520,1120],desc:'Aprende junto com você e erra bastante.'},
+ {id:2,name:'Fácil',rating:800,depth:2,time:270,blunder:.28,errorCap:200,noise:50,mateProb:.60,think:[620,1420],desc:'Joga lances simples, dá pra vencer.'},
+ {id:3,name:'Médio',rating:1200,depth:3,time:390,blunder:.16,errorCap:120,noise:35,mateProb:.85,think:[760,1820],desc:'Já pune peça pendurada.'},
+ {id:4,name:'Difícil',rating:1600,depth:4,time:820,blunder:.01,errorCap:35,noise:6,mateProb:1,think:[920,2220],desc:'Calcula combinações curtas.'},
+ {id:5,name:'Mestre',rating:2000,depth:5,time:950,blunder:0,errorCap:0,noise:0,mateProb:1,think:[1020,2500],desc:'O Ratongo de terno. Boa sorte.'}];
 const TR_TRACKS=[
  {id:'zero',name:'Do zero',icon:'♟',desc:'Nunca jogou ou está começando agora.'},
  {id:'inter',name:'Intermediário',icon:'♞',desc:'Já sabe mover as peças e quer tática.'},
@@ -1812,32 +1819,56 @@ q:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,5,0,0,5,0,-10,-10,5,5,5,5,5,5,-10,0,0,5,5
 k:[20,30,10,0,0,10,30,20,20,20,0,0,0,0,20,20,-10,-20,-20,-20,-20,-20,-20,-10,-20,-30,-30,-40,-40,-30,-30,-20,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30]};
 const TR_KEG=[-50,-40,-30,-20,-20,-30,-40,-50,-30,-20,-10,0,0,-10,-20,-30,-30,-10,20,30,30,20,-10,-30,-30,-10,30,40,40,30,-10,-30,-30,-10,30,40,40,30,-10,-30,-30,-10,20,30,30,20,-10,-30,-30,-10,20,30,30,20,-10,-30,-30,-30,0,0,0,0,-30,-30,-50,-30,-30,-30,-30,-30,-30,-50];
 function trEval(c){ /* centipeões, perspectiva das brancas */
- let s=0,matW=0,matB=0,kw=null,kb=null;
+ let s=0,matW=0,matB=0,kw=null,kb=null;const pcsW=[],pcsB=[];
  if(c._board){const b=c._board;
   for(let i=0;i<128;i++){if(i&0x88)continue;const pc=b[i];if(!pc)continue;
    const f=i&7,r=i>>4; /* r=0 -> fileira 8 */
    if(pc.type==='k'){if(pc.color==='w')kw=[f,r];else kb=[f,r];continue}
    const idx=pc.color==='w'?(7-r)*8+f:r*8+f;
    const v=TR_VAL[pc.type]+TR_PST[pc.type][idx];
-   if(pc.color==='w'){s+=v;matW+=TR_VAL[pc.type]}else{s-=v;matB+=TR_VAL[pc.type]}}}
+   if(pc.color==='w'){s+=v;matW+=TR_VAL[pc.type];pcsW.push([pc.type,f,r])}else{s-=v;matB+=TR_VAL[pc.type];pcsB.push([pc.type,f,r])}}}
  else{const b=c.board();
   for(let r=0;r<8;r++)for(let f=0;f<8;f++){const pc=b[r][f];if(!pc)continue;
    if(pc.type==='k'){if(pc.color==='w')kw=[f,r];else kb=[f,r];continue}
    const idx=pc.color==='w'?(7-r)*8+f:r*8+f;
    const v=TR_VAL[pc.type]+TR_PST[pc.type][idx];
-   if(pc.color==='w'){s+=v;matW+=TR_VAL[pc.type]}else{s-=v;matB+=TR_VAL[pc.type]}}}
+   if(pc.color==='w'){s+=v;matW+=TR_VAL[pc.type];pcsW.push([pc.type,f,r])}else{s-=v;matB+=TR_VAL[pc.type];pcsB.push([pc.type,f,r])}}}
  const endgame=matW+matB<=1800;
  const kScore=(pos,color)=>{const idx=color==='w'?(7-pos[1])*8+pos[0]:pos[1]*8+pos[0];
    return endgame?TR_KEG[idx]:TR_PST.k[idx]};
  if(kw)s+=kScore(kw,'w');if(kb)s-=kScore(kb,'b');
  /* Mate de dama/torre + rei contra rei: empurra o rei inimigo pra borda
     e aproxima o próprio rei — sem isso o motor gira em círculos. */
- const mateDrive=(strong,weak,sign)=>{
+ const mateDrive=(strong,weak,sign,pieces)=>{
    const edge=Math.min(weak[0],7-weak[0],weak[1],7-weak[1]);
    const kd=Math.abs(strong[0]-weak[0])+Math.abs(strong[1]-weak[1]);
-   return sign*((3-edge)*95+(14-kd)*20)};
- if(matB===0&&matW>=500&&kw&&kb)s+=mateDrive(kw,kb,1);
- if(matW===0&&matB>=500&&kw&&kb)s+=mateDrive(kb,kw,-1);
+   /* mobilidade do rei sozinho: casa vizinha fora do tabuleiro, colada no
+      rei forte ou atacada pela dama/torre conta como fechada */
+   const occupied=new Set(pieces.map(x=>x[1]+','+x[2]));
+   occupied.add(strong[0]+','+strong[1]);
+   const attacked=(f,r)=>pieces.some(([t,pf,pr])=>{
+    if(t!=='q'&&t!=='r'&&t!=='b')return false;
+    const df=Math.sign(f-pf),dr=Math.sign(r-pr);
+    if(!df&&!dr)return false;
+    if(t==='r'&&df&&dr)return false;
+    if(t==='b'&&(!df||!dr))return false;
+    if(Math.abs(f-pf)!==Math.abs(r-pr)&&f!==pf&&r!==pr)return false;
+    let x=pf+df,y=pr+dr;
+    while(x!==f||y!==r){if(occupied.has(x+','+y))return false;x+=df;y+=dr}
+    return true});
+   let closed=0;
+   for(let df=-1;df<=1;df++)for(let dr=-1;dr<=1;dr++){
+    if(!df&&!dr)continue;
+    const f=weak[0]+df,r=weak[1]+dr;
+    if(f<0||f>7||r<0||r>7){closed++;continue}
+    if(Math.max(Math.abs(f-strong[0]),Math.abs(r-strong[1]))<=1){closed++;continue}
+    if(attacked(f,r))closed++}
+   let qd=14;
+   for(const [t,pf,pr] of pieces)if(t==='q'||t==='r')
+    qd=Math.min(qd,Math.abs(pf-weak[0])+Math.abs(pr-weak[1]));
+   return sign*((3-edge)*150+(14-kd)*(edge===0?95:42)+closed*55+(qd>=2?(10-qd)*22:-160))};
+ if(matB===0&&matW>=500&&kw&&kb)s+=mateDrive(kw,kb,1,pcsW);
+ if(matW===0&&matB>=500&&kw&&kb)s+=mateDrive(kb,kw,-1,pcsB);
  return s}
 /* Busca negamax alfa-beta com quiescência e aprofundamento iterativo.
    Usa a API interna do chess.js 1.4.0 (versão fixada no CDN) só dentro da
@@ -1850,7 +1881,9 @@ function trOrder(moves){moves.sort((a,b)=>{
  const va=(a.captured?10*TR_VAL[a.captured]-TR_VAL[a.piece]/10:0)+(a.promotion?900:0);
  const vb=(b.captured?10*TR_VAL[b.captured]-TR_VAL[b.piece]/10:0)+(b.promotion?900:0);
  return vb-va})}
+const trIsRepeat=c=>{try{return (c._positionCount?.get(c._hash)||0)>=2}catch{return false}};
 function trQSearch(c,alpha,beta,ply){
+ if(ply>0&&trIsRepeat(c))return 0;
  if((++trNodes&1023)===0&&Date.now()>trDeadline)throw 'timeout';
  const inCheck=c._isKingAttacked(c._turn);
  const stand=(c._turn==='w'?1:-1)*trEval(c);
@@ -1868,6 +1901,7 @@ function trQSearch(c,alpha,beta,ply){
   if(sc>=beta)return sc;if(sc>alpha)alpha=sc}
  return best}
 function trSearch(c,depth,alpha,beta,ply){
+ if(ply>0&&trIsRepeat(c))return 0;
  if(depth===0)return trQSearch(c,alpha,beta,ply);
  if((++trNodes&1023)===0&&Date.now()>trDeadline)throw 'timeout';
  const moves=c._moves();
@@ -1891,24 +1925,45 @@ function trRootScoreOne(c,m,depth,alpha){
   if(sc>=alpha&&alpha>-1e9)sc=depth<=1?-trQSearch(c,-1e9,1e9,1):-trSearch(c,depth-1,-1e9,1e9,1);
   return sc;
  }finally{c._undoMove()}}
+/* A primeira passada usa janela alfa (rápida), mas os escores abaixo do
+   melhor são só limites superiores — sem corrigir, um lance que perde a
+   dama pode parecer "quase tão bom" e entrar no sorteio de erro/noise.
+   Por isso os candidatos perto do melhor são reavaliados com janela cheia. */
+function trRootExact(c,scored,depth){
+ scored.sort((a,b)=>b.sc-a.sc);
+ const best=scored[0].sc;
+ trDeadline=Math.max(trDeadline,Date.now()+260);
+ for(const x of scored){
+  if(x.sc>=best||x.sc<best-420)continue;
+  try{x.sc=trRootScoreOne(c,x._m,depth,-1e9)}catch{break}}
+ scored.sort((a,b)=>b.sc-a.sc);return scored}
+async function trRootExactAsync(c,scored,depth){
+ scored.sort((a,b)=>b.sc-a.sc);
+ const best=scored[0].sc;
+ trDeadline=Math.max(trDeadline,Date.now()+260);
+ for(const x of scored){
+  if(x.sc>=best||x.sc<best-420)continue;
+  try{x.sc=trRootScoreOne(c,x._m,depth,-1e9)}catch{break}
+  await trYield()}
+ scored.sort((a,b)=>b.sc-a.sc);return scored}
 function trRootScores(c,depth){
  const moves=c._moves();trOrder(moves);
  const scored=[];let alpha=-1e9;
  for(const m of moves){
   if((scored.length&7)===0&&Date.now()>trDeadline)throw 'timeout';
   const sc=trRootScoreOne(c,m,depth,alpha);
-  scored.push({m:trMoveOut(m),sc});if(sc>alpha)alpha=sc}
- scored.sort((a,b)=>b.sc-a.sc);return scored}
+  scored.push({m:trMoveOut(m),_m:m,sc});if(sc>alpha)alpha=sc}
+ return trRootExact(c,scored,depth)}
 async function trRootScoresAsync(c,depth){
  const moves=c._moves();trOrder(moves);
  const scored=[];let alpha=-1e9,lastYield=Date.now();
  for(const m of moves){
   if(Date.now()>trDeadline)throw 'timeout';
   const sc=trRootScoreOne(c,m,depth,alpha);
-  scored.push({m:trMoveOut(m),sc});if(sc>alpha)alpha=sc;
+  scored.push({m:trMoveOut(m),_m:m,sc});if(sc>alpha)alpha=sc;
   if(Date.now()-lastYield>40){await trYield();lastYield=Date.now();
    if(Date.now()>trDeadline)throw 'timeout'}}
- scored.sort((a,b)=>b.sc-a.sc);return scored}
+ return trRootExactAsync(c,scored,depth)}
 function trStaticScores(c){ /* reserva se a API interna sumir um dia */
  return c.moves({verbose:true}).map(m=>{c.move(m);
   const sc=c.isCheckmate()?TR_MATE-1:(c.turn()==='b'?1:-1)*trEval(c);c.undo();
@@ -1945,15 +2000,111 @@ function trMateIn1(c){ /* todo nível vê mate em 1 — e dá */
   if(mate)return trMoveOut(m)}
  return null}
 function trPickFromScored(scored,level){
- if(Math.random()<level.blunder){
-  const pool=scored.slice(Math.min(3,scored.length)).filter(x=>x.sc>-TR_MATE+1000);
-  if(pool.length)return pool[Math.floor(Math.random()*pool.length)].m}
- const top=scored.filter(x=>x.sc>=scored[0].sc-(level.noise||0));
+ if(!scored||!scored.length)return null;
+ const best=scored[0].sc;
+ /* Erro proposital com teto: o lance sorteado pode perder até errorCap
+    centipeões em relação ao melhor — nunca pendura a dama do nada. */
+ if(level.blunder&&Math.random()<level.blunder){
+  const cap=level.errorCap||0;
+  let pool=scored.filter(x=>{const loss=best-x.sc;
+   return loss>Math.max(25,(level.noise||0)*.6)&&loss<=cap&&x.sc>-TR_MATE+1000});
+  if(!pool.length)pool=scored.filter(x=>{const loss=best-x.sc;
+   return loss>0&&loss<=cap&&x.sc>-TR_MATE+1000});
+  if(pool.length){
+   /* pondera pros erros menores: humano erra feio, mas nem sempre no teto */
+   const weights=pool.map(x=>1/(1+(best-x.sc)/90));
+   let roll=Math.random()*weights.reduce((a,b)=>a+b,0);
+   for(let i=0;i<pool.length;i++){roll-=weights[i];if(roll<=0)return pool[i].m}
+   return pool[pool.length-1].m}}
+ const top=scored.filter(x=>x.sc>=best-(level.noise||0));
  return top[Math.floor(Math.random()*top.length)].m}
+/* Técnica de final dama/torre contra rei sozinho: fecha a mobilidade do
+   rei fraco, empurra pra borda, aproxima o próprio rei e não repete
+   posição. A busca genérica girava em círculos perto do canto. */
+function trLoneKingMove(c){
+ const strong=c.turn(),weak=strong==='w'?'b':'w';
+ let sk=null,wk=null,piece=null,ownCount=0,oppCount=0;
+ const b=c.board();
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++){const pc=b[r][f];if(!pc)continue;
+  if(pc.type==='k'){if(pc.color===strong)sk=[f,r];else wk=[f,r];continue}
+  if(pc.color===strong){ownCount++;piece=[pc.type,f,r]}else oppCount++}
+ if(oppCount||ownCount!==1||!piece||(piece[0]!=='q'&&piece[0]!=='r')||!sk||!wk)return null;
+ let best=null,bestScore=-Infinity;
+ for(const m of c.moves({verbose:true})){
+  const clone=new Chess(c.fen());clone.move(m);
+  if(clone.isCheckmate())return{from:m.from,to:m.to,promotion:m.promotion||'q'};
+  if(clone.isStalemate()||clone.isDraw())continue;
+  let nsk=null,nwk=null,np=null;
+  const nb=clone.board();
+  for(let r=0;r<8;r++)for(let f=0;f<8;f++){const pc=nb[r][f];if(!pc)continue;
+   if(pc.type==='k'){if(pc.color===strong)nsk=[f,r];else nwk=[f,r]}
+   else if(pc.color===strong)np=[pc.type,f,r]}
+  if(!np)continue; /* perdeu a dama/torre */
+  const qAdj=Math.max(Math.abs(np[1]-nwk[0]),Math.abs(np[2]-nwk[1]))<=1;
+  const defended=Math.max(Math.abs(np[1]-nsk[0]),Math.abs(np[2]-nsk[1]))<=1;
+  if(qAdj&&!defended)continue;
+  const edge=Math.min(nwk[0],7-nwk[0],nwk[1],7-nwk[1]);
+  const kd=Math.abs(nsk[0]-nwk[0])+Math.abs(nsk[1]-nwk[1]);
+  const qd=Math.abs(np[1]-nwk[0])+Math.abs(np[2]-nwk[1]);
+  let mob=8;
+  try{mob=new Chess(clone.fen().replace(/ [wb] /,' '+weak+' ')).moves().length}catch{}
+  let sc=-edge*300-mob*160-kd*(edge===0?120:45)-Math.abs(qd-3)*35
+   +(clone.isCheck()?60:0);
+  /* não repetir posição já vista na partida */
+  try{const played=c.move(m);
+   const seen=c._positionCount?.get(c._hash)||0;c.undo();
+   if(played)sc-=Math.max(0,seen-1)*500}catch{}
+  if(sc>bestScore){bestScore=sc;best={from:m.from,to:m.to,promotion:m.promotion||'q'}}}
+ return best}
 async function trPickMoveAsync(c,level){
- const mate=trMateIn1(c);if(mate)return mate;
- const scored=await trBestMoveAsync(c,level.depth,level.time);
- return scored?trPickFromScored(scored,level):null}
+ const mate=trMateIn1(c);
+ if(mate&&Math.random()<(level.mateProb??1))return mate;
+ if(level.id>=3){const lone=trLoneKingMove(c);if(lone)return lone}
+ /* Final de dama/torre contra rei sozinho: busca mais funda pra fechar
+    o mate em vez de girar em círculos perto do canto. */
+ let depth=level.depth,timeMs=level.time;
+ try{const turn=c.turn();let own=0,opp=0;
+  for(const row of c.board())for(const pc of row){if(!pc||pc.type==='k')continue;
+   if(pc.color===turn)own+=TR_VAL[pc.type];else opp+=TR_VAL[pc.type]}
+  if(opp===0&&own>=500&&level.id>=3){
+   depth=Math.max(depth,level.id>=4?9:7);timeMs=Math.max(timeMs,750)}}catch{}
+ const scored=await trBestMoveAsync(c,depth,timeMs);
+ if(!scored)return null;
+ /* Se o nível "não viu" o mate em 1, o lance escolhido também não pode
+    ser mate — senão a probabilidade acima seria só enfeite. */
+ const semMate=scored.filter(x=>x.sc<TR_MATE-1000);
+ return trPickFromScored(semMate.length?semMate:scored,level)}
+/* Pausa total realista, sem exagero: 0,5s a 2,5s contando o cálculo.
+   Abertura/recaptura/forçado é rápido; posição complexa, xeque e captura
+   importante demoram um pouco mais; final ganho volta a ser rápido. */
+function trThinkTargetMs(c,level,mv,last){
+ const [lo,hi]=level.think||[600,1600];
+ let target=lo+Math.random()*(hi-lo);
+ const ply=c.history().length;
+ if(ply<10)target*=.68;
+ let legal=0;try{legal=c.moves().length}catch{}
+ if(legal&&legal<=6)target*=.62;
+ else if(legal>=36)target*=1.14;
+ if(c.isCheck())target*=1.16;
+ if(mv){
+  if(last&&mv.captured&&mv.to===last.to)target*=.66; /* recaptura */
+  else if(mv.captured&&TR_VAL[mv.captured]>=500)target*=1.16;
+  try{const clone=new Chess(c.fen());const played=clone.move(mv);
+   if(played&&clone.isCheck())target*=1.12}catch{}}
+ const board=c.board().flat().filter(Boolean);
+ const material=board.reduce((sum,p)=>sum+(p.type==='k'?0:TR_VAL[p.type]),0);
+ if(material<=1800){
+  const ev=(c.turn()==='w'?1:-1)*trEval(c);
+  if(ev>550)target*=.72}
+ return Math.round(Math.max(500,Math.min(2500,target)))}
+const trSleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function trWaitThinking(started,targetMs,alive){
+ while(alive()){
+  const elapsed=Date.now()-started;
+  const wait=Math.min(targetMs-elapsed,2500-elapsed);
+  if(wait<=0)return true;
+  await trSleep(Math.min(60,wait))}
+ return false}
 function trSanOf(c,m){try{const clone=new Chess(c.fen());return sanPT(clone.move(m).san)}catch{return m.from+'-'+m.to}}
 const trNick=()=>(profile?.nick||'jogador');
 /* ---- tabuleiro reutilizável do treinamento ---- */
@@ -1969,11 +2120,20 @@ function trBoard(el,c,opt={}){
   if(opt.hint===sq)b.classList.add('tr-hint');
   if(p?.type==='k'&&p.color===c.turn()&&c.isCheck())b.classList.add(c.isCheckmate()?'mate':'check');
   b.setAttribute('aria-label',sq);
-  if(p){const im=document.createElement('img');im.alt=p.color+p.type;im.src=pieceArt(p.color,p.type);b.append(im)}
+  if(p&&!(opt.anim&&opt.anim.from===sq)){const im=document.createElement('img');im.alt=p.color+p.type;im.src=pieceArt(p.color,p.type);b.append(im)}
   if(i%8===0){const a=document.createElement('small');a.textContent=rank;b.append(a)}
   if(i>=56){const a=document.createElement('small');a.className='file';a.textContent=sq[0];b.append(a)}
   b.onclick=()=>opt.onSquare&&opt.onSquare(sq);
-  el.append(b)}}
+  el.append(b)}
+ if(opt.anim){const im=document.createElement('img');im.className='tr-slide-piece';
+  im.alt=opt.anim.color+opt.anim.piece;im.src=pieceArt(opt.anim.color,opt.anim.piece);
+  const pos=sq=>{const file='abcdefgh'.indexOf(sq[0]),rank=+sq[1];
+   return orient==='w'?[file,8-rank]:[7-file,rank-1]};
+  const [fx,fy]=pos(opt.anim.from),[tx,ty]=pos(opt.anim.to);
+  im.style.transform=`translate(${fx*100}%,${fy*100}%)`;
+  el.append(im);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   im.style.transform=`translate(${tx*100}%,${ty*100}%)`}))}}
 
 /* ícones de linha no padrão dourado do site (sem emoji colorido) */
 const TR_ICONS={
@@ -2062,7 +2222,7 @@ function trNewGame(levelId,colorChoice){
  const color=colorChoice==='random'?(Math.random()<.5?'w':'b'):colorChoice;
  trGame={c:new Chess(),level,color,selected:'',over:false,result:'',hints:3,hintsUsed:0,
   comment:`Boa partida, ${trNick()}! Eu sou o Ratongo, seu coach. Jogue e eu comento os momentos importantes.`,
-  blunders:0,captures:0,last:null,hintSq:'',thinking:false,hintThinking:false,suggest:0,gen:0};
+  blunders:0,captures:0,last:null,hintSq:'',thinking:false,hintThinking:false,suggest:0,gen:0,anim:null};
  trView='ai';renderTraining();
  if(color==='b')trAiTurn()}
 function trRenderAI(root){root.replaceChildren();
@@ -2089,8 +2249,10 @@ function trRenderAI(root){root.replaceChildren();
   root.append(panel);paint();return}
  const g=trGame,c=g.c;
  const top=trEl('div','tr-match-head');
- top.append(trEl('strong','',`Ratongo · ${g.level.name} (≈${g.level.rating})`),
-  trEl('span','muted',g.over?g.result:(g.thinking?'Pensando…':c.turn()===g.color?'Sua vez':'Vez da IA')));
+ top.append(trEl('strong','',`Ratongo · ${g.level.name} (≈${g.level.rating})`));
+ if(g.thinking&&!g.over){const th=trEl('span','tr-thinking','Ratongo pensando');
+  th.append(trEl('i'),trEl('i'),trEl('i'));top.append(th)}
+ else top.append(trEl('span','muted',g.over?g.result:(c.turn()===g.color?'Sua vez':'Vez da IA')));
  root.append(top);
  const ev=trEval(c);
  let pct=50+50*Math.tanh(ev/600),evTxt;
@@ -2107,7 +2269,7 @@ function trRenderAI(root){root.replaceChildren();
  const fill=trEl('i');fill.style.width=pct+'%';evalBar.append(fill);
  evalWrap.append(evalBar,trEl('span','muted',evTxt));root.append(evalWrap);
  const board=trEl('div');root.append(board);
- trBoard(board,c,{orientation:g.color,selected:g.selected,last:g.last,hint:g.hintSq,onSquare:trAiSquare});
+ trBoard(board,c,{orientation:g.color,selected:g.selected,last:g.last,hint:g.hintSq,anim:g.anim,onSquare:trAiSquare});
  const coach=trEl('div','panel tr-coach');coach.append(trEl('strong','','Ratongo (coach): '),trEl('span','',g.comment));root.append(coach);
  const hist=c.history();const movesEl=trEl('div','tr-moves muted',
   hist.length?hist.map((m,i)=>i%2?'':(i/2+1)+'. '+sanPT(m)+(hist[i+1]?' '+sanPT(hist[i+1]):'')).filter(Boolean).join('  '):'Nenhum lance ainda.');
@@ -2116,7 +2278,7 @@ function trRenderAI(root){root.replaceChildren();
  const hintBtn=trBtn(g.hints>0?`Dica (${g.hints})`:'Sem dicas','',trAiHint);
  hintBtn.disabled=g.hints<=0||g.over||c.turn()!==g.color||g.thinking||g.hintThinking;
  const undoBtn=trBtn('Voltar lance','',trAiUndo);
- undoBtn.disabled=g.level.id>3||g.over||g.thinking||c.history().length<2;
+ undoBtn.disabled=g.level.id>3||g.over||c.history().length<(g.thinking?1:2);
  const resignBtn=trBtn('Desistir','',()=>{if(!g.over)trAiFinish(g.color==='w'?'b':'w','Você desistiu.')}); /* desistir vale mesmo com a IA pensando: o lance dela é descartado */
  resignBtn.disabled=g.over;
  row.append(hintBtn,undoBtn,resignBtn);root.append(row);
@@ -2144,7 +2306,7 @@ function trAiSquare(sq){const g=trGame;if(!g||g.over||g.thinking||g.hintThinking
  if(trAiCheckEnd()){renderTraining();return}
  renderTraining();trAiTurn({fenBefore,san:sanPT(mv.san)})}
 async function trAiTurn(coachInfo){const g=trGame;if(!g||g.over)return;
- const gen=++g.gen;g.thinking=true;renderTraining();
+ const gen=++g.gen,thinkStarted=Date.now();g.thinking=true;g.anim=null;renderTraining();
  const alive=()=>trGame===g&&!g.over&&g.gen===gen;
  await trYield();if(!alive())return;
  /* Coach: compara o melhor lance que havia com o que sobrou depois da
@@ -2163,6 +2325,13 @@ async function trAiTurn(coachInfo){const g=trGame;if(!g||g.over)return;
  if(!alive())return;
  let mv=null;try{mv=await trPickMoveAsync(g.c,g.level)}catch{}
  if(!alive())return; /* desistiu/novo jogo enquanto pensava: lance descartado */
+ if(mv){
+  const target=trThinkTargetMs(g.c,g.level,mv,g.last);
+  if(!await trWaitThinking(thinkStarted,target,alive))return;
+  const piece=g.c.get(mv.from);
+  if(piece){g.anim={from:mv.from,to:mv.to,piece:piece.type,color:piece.color};
+   g.last={from:mv.from,to:mv.to};renderTraining();
+   await trSleep(320);if(!alive())return;g.anim=null}}
  g.thinking=false;
  if(mv){const played=g.c.move(mv);g.last={from:played.from,to:played.to};
   playSound(played.captured?'capture':'move');
@@ -2173,7 +2342,7 @@ function trAiCheckEnd(){const g=trGame,c=g.c;
  if(c.isCheckmate()){trAiFinish(c.turn()==='w'?'b':'w','Xeque-mate.');return true}
  if(c.isDraw()||c.isStalemate()||c.isThreefoldRepetition()||c.isInsufficientMaterial()){trAiFinish('d','Empate.');return true}
  return false}
-function trAiFinish(winner,reason){const g=trGame;if(g.over)return;g.over=true;g.thinking=false;g.gen++;
+function trAiFinish(winner,reason){const g=trGame;if(g.over)return;g.over=true;g.thinking=false;g.anim=null;g.gen++;
  const p=trProg();trTouchDay();
  const rec=p.ai[g.level.id]||(p.ai[g.level.id]={w:0,d:0,l:0});
  let outcome;
@@ -2198,8 +2367,12 @@ async function trAiHint(){const g=trGame;
  g.hints--;g.hintsUsed++;g.hintSq=m.from;g.selected=m.from;
  g.comment=`Dica (${g.hints} restante${g.hints===1?'':'s'}): considere ${trSanOf(g.c,m)}. A casa acesa é a peça.`;
  renderTraining()}
-function trAiUndo(){const g=trGame;if(!g||g.level.id>3||g.over||g.thinking)return;
- g.gen++;g.c.undo();g.c.undo();g.selected='';g.hintSq='';g.last=null;
+function trAiUndo(){const g=trGame;if(!g||g.level.id>3||g.over)return;
+ const wasThinking=g.thinking;
+ if(g.c.history().length<(wasThinking?1:2))return;
+ g.gen++;g.thinking=false;g.anim=null;
+ g.c.undo();if(!wasThinking)g.c.undo();
+ g.selected='';g.hintSq='';g.last=null;
  g.comment='Lance desfeito. Pense de novo: xeques, capturas, ameaças.';renderTraining()}
 
 /* ---- Modo aulas ---- */
